@@ -2,172 +2,133 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { Check } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { Field } from '@/components/app/field'
 import { PageHeading } from '@/components/app/page-heading'
-import { Panel, PanelHeader } from '@/components/app/panel'
+import { Section } from '@/components/app/section'
+import {
+  useSessionUser,
+  userInitials,
+} from '@/components/auth/session-provider'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog'
 import { Input } from '@/components/ui/input'
-import { clearAccount, clearAuthCookie } from '@/lib/auth/fake-auth'
-import { useAppStore } from '@/lib/data/store'
-import { DEMO_USER } from '@/lib/data/fixtures'
+import { authClient } from '@/lib/auth/auth-client'
 
 export function Settings() {
   const router = useRouter()
-  const [name, setName] = useState(DEMO_USER.name)
-  const [email, setEmail] = useState(DEMO_USER.email)
-  const [deleteOpen, setDeleteOpen] = useState(false)
+  const user = useSessionUser()
+  const [name, setName] = useState(user.name)
+  const [saving, setSaving] = useState(false)
 
-  function deleteAccount() {
-    clearAuthCookie()
-    clearAccount()
-    useAppStore.getState().resetDemo()
-    toast('Account deleted. Signed out.')
-    router.push('/')
+  async function saveProfile() {
+    const trimmed = name.trim()
+    if (!trimmed || saving) return
+    setSaving(true)
+    try {
+      const { error } = await authClient.updateUser({ name: trimmed })
+      if (error) {
+        toast.error('Could not save your profile. Try again.')
+        return
+      }
+      setName(trimmed)
+      toast('Profile saved.')
+      router.refresh()
+    } catch {
+      toast.error('Could not save your profile. Try again.')
+    } finally {
+      setSaving(false)
+    }
   }
 
+  const profileChanged = name.trim() !== user.name && name.trim().length > 0
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <PageHeading
         eyebrow="Workspace"
         title="Settings"
-        description="Profile, template, and data."
+        description="Profile, resume template, and your data."
       />
 
-      <Panel className="p-5">
-        <PanelHeader title="Profile" />
-        <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-start">
-          <Avatar size="lg">
-            <AvatarFallback>{DEMO_USER.initials}</AvatarFallback>
-          </Avatar>
-          <div className="grid flex-1 gap-3 sm:grid-cols-2">
-            <Field label="Name">
-              <Input
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-              />
-            </Field>
-            <Field label="Email">
-              <Input
-                type="email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-              />
-            </Field>
-          </div>
-        </div>
-        <div className="mt-4 flex justify-end">
-          <Button
-            type="button"
-            size="sm"
-            onClick={() => toast('Profile saved.')}
+      <div className="grid items-start gap-6 xl:grid-cols-2">
+        <div className="space-y-6">
+          <Section
+            title="Profile"
+            description="How your name appears across the app."
+            collapsible={false}
           >
-            Save profile
-          </Button>
-        </div>
-      </Panel>
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+              <Avatar size="lg" className="size-12">
+                <AvatarFallback>{userInitials(user)}</AvatarFallback>
+              </Avatar>
+              <div className="grid flex-1 items-start gap-x-5 gap-y-4 sm:grid-cols-2">
+                <Field label="Name">
+                  <Input
+                    value={name}
+                    autoComplete="name"
+                    onChange={(event) => setName(event.target.value)}
+                  />
+                </Field>
+                <Field
+                  label="Email"
+                  hint="Email changes are not available yet."
+                >
+                  <Input
+                    type="email"
+                    value={user.email}
+                    readOnly
+                    className="text-muted-foreground bg-muted/40"
+                  />
+                </Field>
+              </div>
+            </div>
+            <div className="mt-5 flex justify-end">
+              <Button
+                type="button"
+                disabled={saving || !profileChanged}
+                onClick={() => void saveProfile()}
+              >
+                {saving ? 'Saving…' : 'Save profile'}
+              </Button>
+            </div>
+          </Section>
 
-      <Panel className="p-5">
-        <PanelHeader
-          title="Resume template"
-          description="One ATS-safe template for now."
-        />
-        <div className="border-focus/40 bg-focus/5 mt-4 flex items-center gap-3 rounded-md border p-3">
-          <span className="bg-background flex h-12 w-9 items-center justify-center rounded border text-[10px] font-bold">
-            ATS
-          </span>
-          <div className="flex-1">
-            <p className="text-sm font-medium">ATS single column</p>
-            <p className="text-muted-foreground text-xs">
-              Plain, parseable, and predictable.
-            </p>
-          </div>
-          <span className="text-focus text-xs">Selected</span>
-        </div>
-        <p className="text-muted-foreground mt-3 text-xs">
-          More templates soon.
-        </p>
-      </Panel>
-
-      {process.env.NEXT_PUBLIC_ENABLE_DEMO_TOOLS === 'true' ? (
-        <Panel className="p-5">
-          <PanelHeader
-            title="Demo data"
-            description="Preview empty states or restore the seed dataset."
+          <Section
+            title="Privacy and data"
+            description="Your account and sign-in are handled by Better Auth. Resume and job data currently stay in this browser under your account. Cloud sync, data export, and account deletion are not available yet."
+            collapsible={false}
           />
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                useAppStore.getState().clearDemo()
-                toast('Empty states enabled.')
-              }}
-            >
-              Preview empty states
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                useAppStore.getState().resetDemo()
-                toast('Demo data restored.')
-              }}
-            >
-              Reset demo data
-            </Button>
-          </div>
-        </Panel>
-      ) : null}
-
-      <Panel className="p-5">
-        <PanelHeader
-          title="Privacy and data"
-          description="Everything stays in this browser for now. Accounts, cloud storage, and data export arrive with the backend."
-        />
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Button
-            type="button"
-            variant="destructive"
-            size="sm"
-            onClick={() => setDeleteOpen(true)}
-          >
-            Delete account
-          </Button>
         </div>
-      </Panel>
 
-      <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete your account?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This clears your local data and signs you out. It cannot be
-              undone.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={deleteAccount}>
-              Delete account
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        <div className="space-y-6">
+          <Section
+            title="Resume template"
+            description="One ATS-safe template for now."
+            collapsible={false}
+          >
+            <div className="bg-muted/40 border-border/70 flex items-center gap-4 rounded-xl border p-4">
+              <span className="bg-card text-brand ring-border flex h-14 w-11 shrink-0 items-center justify-center rounded-lg font-mono text-xs font-semibold ring-1">
+                ATS
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-base font-medium">ATS single column</p>
+                <p className="text-muted-foreground mt-0.5 text-sm">
+                  Plain, parseable, and predictable.
+                </p>
+              </div>
+              <span className="text-brand inline-flex shrink-0 items-center gap-1.5 text-sm font-medium">
+                <Check className="size-4" /> Selected
+              </span>
+            </div>
+            <p className="text-muted-foreground mt-3 text-sm">
+              More templates soon.
+            </p>
+          </Section>
+        </div>
+      </div>
     </div>
   )
 }

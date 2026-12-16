@@ -1,5 +1,5 @@
-import { ResumePaper } from '@/components/app/resume-paper'
-import { SectionLabel } from '@/components/app/section-label'
+import { ResumeStage } from '@/components/app/resume-stage'
+import { Eyebrow } from '@/components/app/eyebrow'
 import type { TailoredResumeData } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
@@ -19,12 +19,18 @@ export function ResumePreviewCard({
     <div
       data-slot="resume-preview-card"
       className={cn(
-        'bg-card rounded-md border p-4 shadow-[0_18px_45px_rgba(0,0,0,0.03)]',
+        'bg-card ring-foreground/[0.07] shadow-card rounded-xl p-4 ring-1 sm:p-5',
         className,
       )}
     >
-      <SectionLabel>{label}</SectionLabel>
-      <ResumePaper data={data} compact={compact} className="mt-4" />
+      <Eyebrow>{label}</Eyebrow>
+      <ResumeStage
+        data={data}
+        compact={compact}
+        label={label}
+        className="mt-4"
+        viewportClassName="p-3"
+      />
     </div>
   )
 }

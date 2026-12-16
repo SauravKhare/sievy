@@ -1,6 +1,7 @@
 import {
   Document,
   Font,
+  Link,
   Page,
   StyleSheet,
   Text,
@@ -10,154 +11,249 @@ import {
 
 import {
   buildResumeVisual,
+  type ResumeHeader,
   type VisualEntry,
   type VisualSection,
 } from '@/lib/resume'
-import type { TailoredResumeData } from '@/lib/types'
+import {
+  parseInline,
+  parseMarkdown,
+  safeLinkHref,
+  type InlineSegment,
+} from '@/lib/markdown'
+import type { HeaderFieldVisibility, TailoredResumeData } from '@/lib/types'
+
+// Resolve the font files from the public dir in the browser and from disk when
+// rendering on the server (Phase 2's `renderToBuffer`), so preview and export
+// share one document.
+const FONT_BASE =
+  typeof window === 'undefined' ? `${process.cwd()}/public/fonts` : '/fonts'
 
 Font.register({
-  family: 'EB Garamond',
+  family: 'Liberation Serif',
   fonts: [
-    { src: '/fonts/eb-garamond-regular.ttf', fontWeight: 400 },
-    { src: '/fonts/eb-garamond-medium.ttf', fontWeight: 500 },
-    { src: '/fonts/eb-garamond-semibold.ttf', fontWeight: 600 },
-    { src: '/fonts/eb-garamond-bold.ttf', fontWeight: 700 },
+    { src: `${FONT_BASE}/liberation-serif-regular.ttf`, fontWeight: 400 },
+    { src: `${FONT_BASE}/liberation-serif-bold.ttf`, fontWeight: 700 },
     {
-      src: '/fonts/eb-garamond-italic.ttf',
+      src: `${FONT_BASE}/liberation-serif-italic.ttf`,
       fontWeight: 400,
+      fontStyle: 'italic',
+    },
+    {
+      src: `${FONT_BASE}/liberation-serif-bold-italic.ttf`,
+      fontWeight: 700,
       fontStyle: 'italic',
     },
   ],
 })
 
-const INK = '#1a1a1a'
-const MUTED = '#4a4a4a'
-const RULE = '#2b2b2b'
+// Match the reference template: wrap at spaces, never break words.
+Font.registerHyphenationCallback((word) => [word])
+
+const INK = '#000000'
+const BODY = 10.3
 
 const styles = StyleSheet.create({
   page: {
-    paddingVertical: 34,
-    paddingHorizontal: 40,
-    fontFamily: 'EB Garamond',
-    fontSize: 10,
+    paddingVertical: 42,
+    paddingHorizontal: 46,
+    fontFamily: 'Liberation Serif',
+    fontSize: BODY,
+    lineHeight: 1.36,
     color: INK,
   },
   header: {
-    marginBottom: 12,
+    marginBottom: 11,
+  },
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'baseline',
   },
   name: {
-    fontFamily: 'EB Garamond',
+    fontSize: 22,
     fontWeight: 700,
-    fontSize: 19,
-    letterSpacing: 0.2,
+    lineHeight: 1,
   },
-  headline: {
-    fontFamily: 'EB Garamond',
-    fontWeight: 400,
-    fontSize: 12,
-    color: MUTED,
-  },
-  contact: {
-    marginTop: 4,
-    fontSize: 9,
-    color: MUTED,
-  },
-  columns: {
-    flexDirection: 'row',
-    columnGap: 22,
-    marginTop: 2,
-  },
-  colLeft: {
-    flexGrow: 1.15,
-    flexBasis: 0,
-  },
-  colRight: {
-    flexGrow: 1,
-    flexBasis: 0,
-  },
-  section: {
-    marginBottom: 12,
-  },
-  heading: {
-    fontFamily: 'EB Garamond',
-    fontWeight: 700,
-    fontSize: 10.5,
-    letterSpacing: 1.1,
-    textTransform: 'uppercase',
-    marginBottom: 3,
-  },
-  rule: {
-    borderBottomWidth: 0.8,
-    borderBottomColor: RULE,
-    marginBottom: 5,
-  },
-  entry: {
-    marginBottom: 6,
-  },
-  entryHead: {
-    fontWeight: 700,
+  phone: {
     fontSize: 10,
   },
-  entryMeta: {
-    fontSize: 8.5,
-    color: MUTED,
-    marginTop: 1,
+  secondRow: {
+    marginTop: 3,
   },
-  body: {
-    fontSize: 9.5,
-    lineHeight: 1.35,
-    marginTop: 1,
+  headline: {
+    fontSize: 11,
+    fontStyle: 'italic',
   },
-  line: {
-    fontSize: 9.5,
-    lineHeight: 1.35,
+  email: {
+    fontSize: 10,
+  },
+  links: {
+    fontSize: 9.6,
+    marginTop: 2.5,
+  },
+  section: {
+    marginBottom: 4,
+  },
+  heading: {
+    fontSize: 11.5,
+    fontWeight: 700,
+    letterSpacing: 0.5,
+    textTransform: 'uppercase',
+  },
+  rule: {
+    borderBottomWidth: 0.9,
+    borderBottomColor: INK,
+    marginTop: 1.5,
+    marginBottom: 2.5,
+  },
+  entry: {
+    marginBottom: 2.5,
+  },
+  lead: {
+    fontSize: 10.5,
+    fontWeight: 700,
+  },
+  sub: {
+    fontSize: 10,
+    fontStyle: 'italic',
+  },
+  meta: {
+    fontSize: 10,
+  },
+  metaItalic: {
+    fontSize: 10,
+    fontStyle: 'italic',
+  },
+  rich: {
+    fontSize: BODY,
+  },
+  bold: {
+    fontWeight: 700,
+  },
+  italic: {
+    fontStyle: 'italic',
+  },
+  underline: {
+    textDecoration: 'underline',
+  },
+  link: {
+    textDecoration: 'underline',
+    color: INK,
   },
   bulletRow: {
     flexDirection: 'row',
-    marginTop: 1.5,
+    paddingLeft: 3.4,
+    marginTop: 0.5,
   },
   bulletMarker: {
-    width: 9,
-    fontSize: 9.5,
+    width: 11,
+    fontSize: 10,
   },
   bulletText: {
     flex: 1,
-    fontSize: 9.5,
-    lineHeight: 1.35,
+    fontSize: BODY,
+  },
+  inlineLabel: {
+    fontWeight: 700,
+    fontSize: BODY,
   },
 })
 
+function PdfInline({ segments }: { segments: InlineSegment[] }) {
+  return (
+    <>
+      {segments.map((segment, index) => {
+        const style = [
+          styles.rich,
+          segment.bold ? styles.bold : undefined,
+          segment.italic ? styles.italic : undefined,
+          segment.underline ? styles.underline : undefined,
+        ]
+        const href = segment.link ? safeLinkHref(segment.link) : undefined
+        if (href) {
+          return (
+            <Link key={index} src={href} style={styles.link}>
+              {segment.text}
+            </Link>
+          )
+        }
+        return (
+          <Text key={index} style={style}>
+            {segment.text}
+          </Text>
+        )
+      })}
+    </>
+  )
+}
+
+function RichText({ value }: { value: string }) {
+  return (
+    <Text style={styles.rich}>
+      <PdfInline segments={parseInline(value)} />
+    </Text>
+  )
+}
+
+function MarkdownBlock({ value }: { value: string }) {
+  const blocks = parseMarkdown(value)
+  return (
+    <>
+      {blocks.map((block, index) => {
+        if (block.type === 'bullet' || block.type === 'ordered') {
+          return (
+            <View key={index} style={styles.bulletRow} wrap>
+              <Text style={styles.bulletMarker}>
+                {block.type === 'bullet' ? '•' : block.marker}
+              </Text>
+              <Text style={styles.bulletText}>
+                <PdfInline segments={block.segments} />
+              </Text>
+            </View>
+          )
+        }
+        return (
+          <Text key={index} style={styles.rich}>
+            <PdfInline segments={block.segments} />
+          </Text>
+        )
+      })}
+    </>
+  )
+}
+
 function Entry({ entry }: { entry: VisualEntry }) {
+  const hasHeadRow = Boolean(entry.lead || entry.leadRight)
+  const hasSubRow = Boolean(entry.sub || entry.subRight)
+
   return (
     <View style={styles.entry} wrap>
-      {entry.head ? (
-        <Text style={styles.entryHead}>
-          {entry.head}
-          {!entry.meta && entry.lines?.length ? ': ' : ''}
-          {!entry.meta && entry.lines?.length ? entry.lines[0] : ''}
+      {hasHeadRow ? (
+        <View style={styles.row}>
+          {entry.lead ? <Text style={styles.lead}>{entry.lead}</Text> : null}
+          {entry.leadRight ? (
+            <Text style={styles.meta}>{entry.leadRight}</Text>
+          ) : null}
+        </View>
+      ) : null}
+      {hasSubRow ? (
+        <View style={styles.row}>
+          {entry.sub ? <Text style={styles.sub}>{entry.sub}</Text> : null}
+          {entry.subRight ? (
+            <Text style={styles.metaItalic}>{entry.subRight}</Text>
+          ) : null}
+        </View>
+      ) : null}
+      {entry.inline ? (
+        <Text style={styles.rich}>
+          <Text style={styles.inlineLabel}>{entry.inline.label}:</Text>{' '}
+          {entry.inline.value}
         </Text>
       ) : null}
-      {entry.meta ? <Text style={styles.entryMeta}>{entry.meta}</Text> : null}
-      {entry.head && entry.lines?.length
-        ? entry.lines.slice(entry.meta ? 0 : 1).map((line, index) => (
-            <Text key={index} style={styles.line}>
-              {line}
-            </Text>
-          ))
-        : null}
-      {!entry.head && entry.lines
-        ? entry.lines.map((line, index) => (
-            <Text key={index} style={styles.line}>
-              {line}
-            </Text>
-          ))
-        : null}
-      {entry.body ? <Text style={styles.body}>{entry.body}</Text> : null}
-      {entry.bullets?.map((bullet, index) => (
-        <View key={index} style={styles.bulletRow} wrap>
-          <Text style={styles.bulletMarker}>•</Text>
-          <Text style={styles.bulletText}>{bullet}</Text>
-        </View>
+      {entry.markdown ? <MarkdownBlock value={entry.markdown} /> : null}
+      {entry.lines?.map((line, index) => (
+        <RichText key={index} value={line} />
       ))}
     </View>
   )
@@ -175,7 +271,43 @@ function Section({ section }: { section: VisualSection }) {
   )
 }
 
-/** Two-column EB Garamond resume document shared by preview and download. */
+function Header({
+  header,
+  fields,
+}: {
+  header: ResumeHeader
+  fields: HeaderFieldVisibility
+}) {
+  const links = fields.links ? header.links.join(' | ') : ''
+  const secondRow = [
+    fields.headline ? header.headline : '',
+    fields.location ? header.location : '',
+  ]
+    .filter(Boolean)
+    .join(' | ')
+
+  return (
+    <View style={styles.header}>
+      <View style={styles.row}>
+        {header.name ? <Text style={styles.name}>{header.name}</Text> : null}
+        {fields.phone && header.phone ? (
+          <Text style={styles.phone}>Mobile: {header.phone}</Text>
+        ) : null}
+      </View>
+      {secondRow || (fields.email && header.email) ? (
+        <View style={[styles.row, styles.secondRow]}>
+          <Text style={styles.headline}>{secondRow}</Text>
+          {fields.email && header.email ? (
+            <Text style={styles.email}>Email: {header.email}</Text>
+          ) : null}
+        </View>
+      ) : null}
+      {links ? <Text style={styles.links}>{links}</Text> : null}
+    </View>
+  )
+}
+
+/** Single-column Liberation Serif resume shared by preview and download. */
 export function AtsDocument({
   data,
   fileName,
@@ -188,36 +320,15 @@ export function AtsDocument({
   return (
     <Document
       title={fileName?.replace(/\.pdf$/i, '')}
-      author={doc.name || undefined}
+      author={doc.header.name || undefined}
       subject="Tailored resume"
       creator="seewe"
     >
       <Page size="A4" style={styles.page}>
-        <View style={styles.header}>
-          <Text>
-            {doc.name ? <Text style={styles.name}>{doc.name}</Text> : null}
-            {doc.name && doc.headline ? '   ' : ''}
-            {doc.headline ? (
-              <Text style={styles.headline}>{doc.headline}</Text>
-            ) : null}
-          </Text>
-          {doc.contact ? (
-            <Text style={styles.contact}>{doc.contact}</Text>
-          ) : null}
-        </View>
-
-        <View style={styles.columns}>
-          <View style={styles.colLeft}>
-            {doc.left.map((section) => (
-              <Section key={section.key} section={section} />
-            ))}
-          </View>
-          <View style={styles.colRight}>
-            {doc.right.map((section) => (
-              <Section key={section.key} section={section} />
-            ))}
-          </View>
-        </View>
+        <Header header={doc.header} fields={doc.headerFields} />
+        {doc.sections.map((section) => (
+          <Section key={section.key} section={section} />
+        ))}
       </Page>
     </Document>
   )

@@ -1,18 +1,22 @@
+import { getSessionCookie } from 'better-auth/cookies'
 import { NextResponse, type NextRequest } from 'next/server'
 
-import { AUTH_COOKIE, isAuthenticated } from '@/lib/auth/fake-auth'
-
+/**
+ * Optimistic early redirect only. `getSessionCookie` checks that a Better Auth
+ * session cookie is present, not that the session is valid; the protected
+ * layout still verifies the real session on the server.
+ */
 export function proxy(request: NextRequest) {
-  const authed = isAuthenticated(request.cookies.get(AUTH_COOKIE)?.value)
+  if (getSessionCookie(request)) return NextResponse.next()
 
-  if (!authed) {
-    const url = request.nextUrl.clone()
-    url.pathname = '/sign-in'
-    url.searchParams.set('next', request.nextUrl.pathname)
-    return NextResponse.redirect(url)
-  }
-
-  return NextResponse.next()
+  const url = request.nextUrl.clone()
+  url.pathname = '/sign-in'
+  url.search = ''
+  url.searchParams.set(
+    'next',
+    `${request.nextUrl.pathname}${request.nextUrl.search}`,
+  )
+  return NextResponse.redirect(url)
 }
 
 export const config = {

@@ -22,11 +22,16 @@ import {
   CommandList,
   CommandSeparator,
 } from '@/components/ui/command'
+import { useSessionUser } from '@/components/auth/session-provider'
 import { useAppStore } from '@/lib/data/store'
 
 export function CommandPalette() {
   const router = useRouter()
+  const user = useSessionUser()
   const [open, setOpen] = useState(false)
+  const storeReady = useAppStore(
+    (state) => state.hydrated && state.activeUserId === user.id,
+  )
   const jobs = useAppStore((state) => state.jobs)
   const companies = useAppStore((state) => state.companies)
 
@@ -34,12 +39,13 @@ export function CommandPalette() {
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === 'k' && (event.metaKey || event.ctrlKey)) {
         event.preventDefault()
+        if (!storeReady) return
         setOpen((value) => !value)
       }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [])
+  }, [storeReady])
 
   const run = useCallback(
     (href: string) => {
@@ -57,11 +63,12 @@ export function CommandPalette() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="text-muted-foreground hover:bg-muted/60 focus-visible:ring-ring flex items-center gap-2 rounded-md border px-2.5 py-1.5 text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none md:w-64"
+        disabled={!storeReady}
+        className="text-muted-foreground hover:bg-muted/60 hover:text-foreground focus-visible:ring-ring border-input bg-card/60 flex h-10 items-center gap-2.5 rounded-lg border px-3 text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 md:w-[22rem]"
       >
-        <Search className="size-3.5" />
+        <Search className="size-4" aria-hidden="true" />
         <span className="hidden md:inline">Search jobs, companies…</span>
-        <kbd className="hidden rounded border px-1.5 font-mono text-[10px] md:ml-auto md:inline">
+        <kbd className="bg-muted/70 text-2xs hidden rounded-md border px-1.5 py-0.5 font-mono leading-none md:ml-auto md:inline">
           ⌘K
         </kbd>
       </button>
@@ -76,7 +83,7 @@ export function CommandPalette() {
         <CommandList>
           <CommandEmpty>No results found.</CommandEmpty>
           <CommandGroup heading="Jobs">
-            {jobs.map((job) => (
+            {(storeReady ? jobs : []).map((job) => (
               <CommandItem
                 key={job.id}
                 value={`${job.position} ${companyName(job.companyId)} ${job.id}`}
@@ -92,7 +99,7 @@ export function CommandPalette() {
           </CommandGroup>
           <CommandSeparator />
           <CommandGroup heading="Companies">
-            {companies.map((company) => (
+            {(storeReady ? companies : []).map((company) => (
               <CommandItem
                 key={company.id}
                 value={`${company.name} ${company.id}`}

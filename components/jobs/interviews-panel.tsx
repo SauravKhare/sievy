@@ -3,17 +3,13 @@
 import { useState } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 
+import { DataList, DataListRow } from '@/components/app/data-list'
+import { DatePicker } from '@/components/app/date-picker'
 import { Field } from '@/components/app/field'
+import { Surface } from '@/components/app/surface'
+import { FormDialog } from '@/components/app/form-dialog'
 import { SelectField } from '@/components/app/select-field'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { INTERVIEW_TYPE_LABELS } from '@/lib/constants'
@@ -45,9 +41,9 @@ export function InterviewsPanel({ jobId }: { jobId: string }) {
   }
 
   return (
-    <div className="space-y-4">
+    <Surface className="space-y-4 p-5">
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold">Interviews</h2>
+        <h2 className="text-sm font-medium">Interviews</h2>
         <Button type="button" variant="outline" size="sm" onClick={openDialog}>
           <Plus className="size-3.5" /> Add interview
         </Button>
@@ -58,12 +54,12 @@ export function InterviewsPanel({ jobId }: { jobId: string }) {
           No interviews scheduled yet.
         </p>
       ) : (
-        <ul className="divide-y rounded-md border">
+        <DataList>
           {rows
             .slice()
             .sort((a, b) => a.round - b.round)
             .map((row) => (
-              <li key={row.id} className="flex items-start gap-3 p-3">
+              <DataListRow key={row.id}>
                 <span className="bg-muted flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-medium">
                   R{row.round}
                 </span>
@@ -86,94 +82,96 @@ export function InterviewsPanel({ jobId }: { jobId: string }) {
                   variant="ghost"
                   size="icon-sm"
                   aria-label="Remove interview"
-                  onClick={() =>
-                    useAppStore.getState().removeInterview(row.id)
-                  }
+                  onClick={() => useAppStore.getState().removeInterview(row.id)}
                 >
                   <Trash2 className="size-3.5" />
                 </Button>
-              </li>
+              </DataListRow>
             ))}
-        </ul>
+        </DataList>
       )}
 
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Add interview</DialogTitle>
-            <DialogDescription>
-              Track each round and its outcome.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="grid gap-3">
-            <div className="grid grid-cols-2 gap-3">
-              <Field label="Round">
-                <Input
-                  type="number"
-                  min={1}
-                  value={draft.round}
-                  onChange={(event) =>
-                    setDraft({
-                      ...draft,
-                      round: Math.max(1, Number(event.target.value) || 1),
-                    })
-                  }
-                />
-              </Field>
-              <Field label="Type">
-                <SelectField
-                  value={draft.type}
-                  onChange={(value) =>
-                    setDraft({ ...draft, type: value as InterviewType })
-                  }
-                  options={TYPE_OPTIONS}
-                />
-              </Field>
-            </div>
-            <Field label="Scheduled">
-              <Input
-                type="datetime-local"
-                value={draft.scheduledAt ?? ''}
-                onChange={(event) =>
-                  setDraft({ ...draft, scheduledAt: event.target.value })
-                }
-              />
-            </Field>
-            <Field label="Outcome">
-              <Input
-                value={draft.outcome ?? ''}
-                placeholder="Scheduled, Passed, Failed"
-                onChange={(event) =>
-                  setDraft({ ...draft, outcome: event.target.value })
-                }
-              />
-            </Field>
-            <Field label="Notes">
-              <Textarea
-                rows={2}
-                value={draft.notes ?? ''}
-                onChange={(event) =>
-                  setDraft({ ...draft, notes: event.target.value })
-                }
-              />
-            </Field>
+      <FormDialog
+        open={open}
+        onOpenChange={setOpen}
+        title="Add interview"
+        description="Track each round and its outcome."
+        submitLabel="Add interview"
+        onSubmit={save}
+      >
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Round">
+            <Input
+              type="number"
+              min={1}
+              value={draft.round}
+              onChange={(event) =>
+                setDraft({
+                  ...draft,
+                  round: Math.max(1, Number(event.target.value) || 1),
+                })
+              }
+            />
+          </Field>
+          <Field label="Type">
+            <SelectField
+              value={draft.type}
+              onChange={(value) =>
+                setDraft({ ...draft, type: value as InterviewType })
+              }
+              options={TYPE_OPTIONS}
+            />
+          </Field>
+        </div>
+        <Field label="Scheduled">
+          <div className="grid grid-cols-[1fr_auto] gap-2">
+            <DatePicker
+              value={draft.scheduledAt?.slice(0, 10)}
+              placeholder="Pick a date"
+              onChange={(value) =>
+                setDraft({
+                  ...draft,
+                  scheduledAt: value
+                    ? `${value}T${draft.scheduledAt?.slice(11, 16) || '09:00'}`
+                    : '',
+                })
+              }
+            />
+            <Input
+              type="time"
+              aria-label="Scheduled time"
+              className="w-28"
+              disabled={!draft.scheduledAt}
+              value={draft.scheduledAt?.slice(11, 16) ?? ''}
+              onChange={(event) =>
+                setDraft({
+                  ...draft,
+                  scheduledAt: `${(draft.scheduledAt ?? '').slice(0, 10)}T${event.target.value}`,
+                })
+              }
+            />
           </div>
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setOpen(false)}
-            >
-              Cancel
-            </Button>
-            <Button type="button" size="sm" onClick={save}>
-              Add interview
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </div>
+        </Field>
+        <Field label="Outcome">
+          <Input
+            value={draft.outcome ?? ''}
+            placeholder="Scheduled, Passed, Failed"
+            onChange={(event) =>
+              setDraft({ ...draft, outcome: event.target.value })
+            }
+          />
+        </Field>
+        <Field label="Notes">
+          <Textarea
+            rows={2}
+            value={draft.notes ?? ''}
+            onChange={(event) =>
+              setDraft({ ...draft, notes: event.target.value })
+            }
+          />
+        </Field>
+      </FormDialog>
+    </Surface>
   )
 }
 

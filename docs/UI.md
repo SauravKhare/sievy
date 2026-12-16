@@ -8,11 +8,11 @@ Scope of the mockup: the core five flows. Everything else is specced here but no
 
 ## 1. Design thesis
 
-seewe exists because a machine reads your resume before a person does. The interface should feel like the tool a careful editor would use: dense, precise, high-contrast, and quiet. Nothing decorative competes with the work.
+seewe exists because a machine reads your resume before a person does. The app is a calm, careful workspace for tailoring resumes and tracking applications. The landing carries the night, warm-light atmosphere; the app borrows only its quieter materials: a warm paper canvas, ink and ochre, Instrument Serif page titles, and a warm linen mat around the white resume sheet. The auth split panel is the one place inside the app that keeps the full night treatment. Everything else stays light and utilitarian.
 
-The signature element is the **ATS parse panel**. Next to the visual resume is a monospace view of the exact plain text the parser will read. It appears on the landing page as the product demo and again inside the tailoring editor. It is the one memorable thing in the product and it doubles as proof that the output is ATS-safe.
+The signature element is the **live resume preview**: a single-column, text-based document rendered from the same model as the exported PDF. It appears on the landing page as the product demo and beside the master and tailoring editors, where it sits on a warm linen reading mat. It updates as the user types and opens in a larger proofreading dialog with a fixed header and a single scrolling viewport. Because the export is real, selectable text, the preview doubles as proof that the output stays ATS-readable.
 
-Everything else follows one rule: spend boldness in one place. Hairline borders, tight type, no gradients except where they carry meaning, no shadows except on floating surfaces.
+Everything else follows one rule: spend boldness in one place. Warm paper surfaces, hairline borders, and readable type carry the work; no gradients or shadows appear outside the preview stage and floating surfaces.
 
 ---
 
@@ -26,69 +26,66 @@ Primary surface: desktop web app. Mobile is supported for review and status upda
 
 ## 3. Design tokens
 
-### 3.1 Color (light, primary)
+### 3.1 Color (warm paper, single app theme)
 
-| Token        | Hex       | Use                                    |
-| ------------ | --------- | -------------------------------------- |
-| `canvas`     | `#FAFAFA` | App background                         |
-| `surface`    | `#FFFFFF` | Cards, panels, inputs                  |
-| `ink`        | `#0A0A0A` | Primary text, primary buttons          |
-| `muted`      | `#666666` | Secondary text, labels                 |
-| `hairline`   | `#EAEAEA` | 1px borders, dividers                  |
-| `focus`      | `#0070F3` | Focus ring, links                      |
-| `correction` | `#E5484D` | Skill gaps, removed items, destructive |
+The app ships one intentional light theme. The theme toggle was removed; the landing keeps its own fixed dark hero, paper sections, and night close.
 
-Status colors (used as pills and timeline nodes):
+| Token        | Hex       | Use                                          |
+| ------------ | --------- | -------------------------------------------- |
+| `background` | `#F5F0E7` | App canvas (warm paper)                      |
+| `card`       | `#FFFDF8` | Cards, panels, inputs                        |
+| `foreground` | `#171512` | Primary text and ink buttons                 |
+| `muted`      | `#6B645A` | Secondary text, labels                       |
+| `border`     | `#E2D9CB` | Hairlines, dividers, input strokes           |
+| `brand`      | `#845E25` | Ochre accent: links, active nav, focus rings |
+| `brand-soft` | `#F1E6D2` | Active nav tint and soft accent fills        |
+| `gold`       | `#DDB878` | Logo tile, lit-page accents, italic display  |
+| `night`      | `#0B0A09` | Preview stage, dialog backdrops, auth panel  |
+| `correction` | `#B83A41` | Skill gaps, removed items, destructive       |
+
+Status colors (used as pills, dots, and timeline nodes):
 
 | Status         | Hex       |
 | -------------- | --------- |
-| `saved`        | `#8F8F8F` |
-| `applied`      | `#30A46C` |
-| `heard_back`   | `#F5A623` |
-| `interviewing` | `#0070F3` |
-| `rejected`     | `#E5484D` |
-| `offer`        | `#0A0A0A` |
+| `saved`        | `#6B645A` |
+| `applied`      | `#2C7A57` |
+| `heard_back`   | `#95610F` |
+| `interviewing` | `#2663A3` |
+| `rejected`     | `#B83A41` |
+| `offer`        | `#171512` |
 
-Primary actions use ink on light (a black button, white label). Blue is reserved for focus and links so accent stays meaningful.
+Primary actions use ink on warm white. Ochre handles active states, links, accents, and focus. Status colors stay semantic and always ship with a text label.
 
-### 3.2 Color (dark, supported)
+### 3.2 Type
 
-| Token      | Hex       |
-| ---------- | --------- |
-| `canvas`   | `#0A0A0A` |
-| `surface`  | `#111111` |
-| `ink`      | `#FAFAFA` |
-| `muted`    | `#888888` |
-| `hairline` | `#1F1F1F` |
-| `focus`    | `#3B82F6` |
+- Page titles, empty-state titles, auth headings: **Instrument Serif** (regular 400, italic for emphasis).
+- UI and body: **Geist Sans**.
+- Data and micro-labels: **Geist Mono**, used for eyebrow labels, dates, skill tags, counts, and version numbers.
+- Resume document: **Liberation Serif** (metric match for the reference template PDF), used only inside `ResumePaper` and the exported PDF.
 
-Status colors keep their hue and shift lightness for contrast on dark.
+Scale (raised for comfortable reading; no text below `12px`):
 
-### 3.3 Type
+| Role                  | Size / line-height | Weight | Notes                               |
+| --------------------- | ------------------ | ------ | ----------------------------------- |
+| Page title            | 38–44 / 1.05       | 400    | Instrument Serif, mobile steps down |
+| Panel / section title | 18 / 1.4           | 600    | Geist Sans                          |
+| Stat value            | 34 / 1             | 600    | tabular numerals                    |
+| Body / reading        | 16 / 1.6           | 400    | long-form and editing text          |
+| UI / table            | 15 / 1.45          | 400    | Tailwind `text-sm`                  |
+| Labels / metadata     | 13 / 1.25          | 500    | Tailwind `text-xs`                  |
+| Micro / eyebrow       | 12 / 1.05          | 500    | Tailwind `text-2xs`, mono           |
 
-- Display and UI: **Geist Sans**.
-- Data and parse output: **Geist Mono**, used for the ATS panel, skill tags, dates, and version numbers.
+### 3.3 Shape, spacing, controls, motion
 
-Scale:
-
-| Role      | Size / line-height | Weight | Tracking |
-| --------- | ------------------ | ------ | -------- |
-| Display   | 32 / 40            | 600    | -0.02em  |
-| Heading 1 | 24 / 32            | 600    | -0.02em  |
-| Heading 2 | 18 / 26            | 600    | -0.01em  |
-| Body      | 14 / 22            | 400    | 0        |
-| Small     | 13 / 20            | 400    | 0        |
-| Caption   | 12 / 16            | 500    | 0        |
-
-Headings are tight. Labels are small and muted. Data is monospace.
-
-### 3.4 Shape, spacing, motion
-
-- Radius: `6px` for surfaces and controls, full pill for status and skill tags.
-- Borders: 1px hairline only. No thick borders.
-- Shadows: only on dialogs, dropdowns, popovers, and toasts.
-- Spacing scale: 4, 8, 12, 16, 24, 32, 48, 64.
-- Motion: 120 to 160ms ease-out for hover and open states. Page transitions are instant. Respect `prefers-reduced-motion`.
+- Radius: `10px` for controls, `16px` for surfaces and overlays, full pill for status and skill tags.
+- Borders: 1px warm hairline rings or borders. **Each section is its own single-level card** (`rounded-xl`, hairline ring, `--shadow-card`); repeated items use hairline dividers inside the card and never nest cards inside cards.
+- Shadows: soft and warm on cards; stronger lift on dialogs, popovers, and floating toolbars.
+- Controls: inputs, selects, comboboxes, date pickers, and default buttons are `40px` tall; compact `sm` buttons are `36px` and `xs` buttons are `32px`. Mobile touch targets are at least `40px`.
+- Spacing scale: 4, 8, 12, 16, 20, 24, 32, 48, 64.
+- Case: sentence case for headings, labels, and buttons. Uppercase mono is reserved for sparse `Eyebrow` labels.
+- Content width: **one shared outer rail** (`.app-rail`, max `1680px`, side gutters `clamp(20px, 2.5vw, 40px)`) is used by the topbar and every route. Pages choose an inner measure: prose stays near `72ch`, settings uses a two-column grid, dashboards split into 5/7 columns at `2xl`, and editors give the live preview slightly more than half the rail. There are no route-specific width caps.
+- Shared preview surface: `ResumeStage` (`components/app/resume-stage.tsx`) owns the warm linen mat (soft light, hairline ring, subtle grain, deeper paper shadow) and a separate scroll viewport. It is used by the inline editor preview, the expanded proofreading dialog, the job-detail preview, and the wizard preview card. The outer mat may clip its rounded corners; the inner viewport is the only element that scrolls (`overflow-y: auto`), so visual clipping never fights scroll utilities. Scrollable viewports are focusable regions with a visible ochre focus outline. The 240px sidebar and topbar stay on warm light surfaces.
+- Motion: 120 to 180ms ease-out for hover and open states; the landing keeps its own load and sheet animations. Respect `prefers-reduced-motion`.
 
 ---
 
@@ -97,19 +94,24 @@ Headings are tight. Labels are small and muted. Data is monospace.
 ```
 /                     Landing
 /sign-in  /sign-up    Auth (email + password)
-/onboarding           Master resume builder (required before tailoring)
+/onboarding           Redirects to the master-resume import flow
 /dashboard            Overview: status counts, follow-ups, recent applications
 /jobs                 Applications list (dense table)
 /jobs/new             New-job wizard (details -> JD -> tailor -> download -> applied)
 /jobs/[id]            Job detail (timeline, interviews, contacts, attachments, notes)
-/editor/[id]          Tailoring editor for a job (visual + ATS parse)
+/editor/[id]          Tailoring editor for a job (editor + live preview)
 /editor/new           Standalone tailoring (no job required)
 /resume               Master resume view and edit
+/resume/import        Import a PDF resume and review before filling the master
 /companies            Saved companies
+/companies/new        New company form
+/companies/[id]/edit  Edit a company
 /settings             Profile, template, appearance, privacy and data
 ```
 
-App shell: fixed left sidebar (nav: Dashboard, Jobs, Master resume, Companies, Settings), top bar (search, "New job / resume" primary button, account menu). Sidebar collapses to icons, then to a sheet on mobile.
+App shell: a 240px warm-white sidebar on the left (Dashboard, Jobs, Master resume, Companies, Settings, account block) and a 64px sticky topbar (command search, "New job / resume" as the single global primary action, account menu). The topbar's inner container and every page share `.app-rail` (max 1680px, matching gutters), so their edges always align. The sidebar collapses to a sheet below `lg`. There is no theme toggle; the app ships one warm-light theme and the landing keeps its own fixed sections.
+
+Hydration: the persisted store starts with seed fixtures and rehydrates on the client (`skipHydration: true`), while `StoreGate` holds page content behind a skeleton. Shell widgets that sit outside `StoreGate` must not render seed data before `hydrated` is true. The sidebar Jobs count is hidden until hydration; the command search trigger is disabled and its job/company groups are empty until hydration.
 
 ---
 
@@ -119,43 +121,25 @@ Each spec lists layout, components, and the states the mockup should show.
 
 ### 5.1 Landing
 
-Job: explain the problem in one breath and prove it with the parse panel.
+Job: make the visitor feel the shift from one static resume to a version shaped for each role, then prove it with the real document. The landing is art-directed and independently themed (night hero, warm paper narrative, night proof and close), so it does not follow the app light/dark switch. Tokens and styles live in `app/(marketing)/landing.css`.
 
-```
-┌───────────────────────────────────────────────────────────┐
-│ seewe            Product  How it works            Sign in │
-│                                                            │
-│  Tailor your resume          ┌───────────────────────────┐ │
-│  before the machine           │  VISUAL        ATS TEXT  │ │
-│  reads it.                    │  ┌─────────────────────┐ │ │
-│                               │  │ Jane Doe            │ │ │
-│  Paste a job description,      │  │ jane@example.com    │ │ │
-│  edit a copy of your master    │  │ EXPERIENCE          │ │ │
-│  resume to match it, and       │  │ Backend Engineer    │ │ │
-│  download a PDF any ATS        │  │ - Built ...         │ │ │
-│  can read. Your master         │  └─────────────────────┘ │ │
-│  never changes.                │  parsed as plain text    │ │
-│                               └───────────────────────────┘ │
-│  [ Start free ]  [ See a demo ]                            │
-│                                                            │
-│  ── How it works ───────────────────────────────────────── │
-│  1 Build your master        2 Tailor per job   3 Track     │
-└───────────────────────────────────────────────────────────┘
-```
+- Headline: "Same experience. Better light." Instrument Serif, with the second line in italic gold.
+- Subhead: one master resume, a focused copy for every role, source untouched, and an ATS-readable PDF on every download.
+- Primary CTA: "Start free". Secondary: "See how it works" (anchors to the process).
+- Nav: `How it works`, `The proof`, `Sign in`, and a compact `Start free` pill over the hero. No sticky nav on the landing.
+- Hero visual: a warm light beam across a live `ResumePaper` that visitors can switch between three target companies (Monogram, Halcyon, Fieldnote). Switching changes the tailored headline and summary, so the demo is the real editor component, not a screenshot.
+- "Why tailor": one master resume cannot speak to every role. Three ruled facts cover the master, each copy, and every download.
+- "How it works": three numbered rows (build the master, tailor a copy, download and track). The numbers are a real sequence.
+- "The proof": the same tailored resume shown as **Visual** (full `ResumePaper`) and **ATS text** (a scrollable monospace extraction). Three notes confirm selectable text, single-column structure, and parity between preview and PDF.
+- "After you send it": status timeline, interviews, contacts, attachments, and follow-ups, demonstrated with a paper ledger of four applications and a next follow-up.
+- Closing CTA: "Your next role deserves your best version." over a low warm horizon glow. Minimal dark footer.
 
-- Hero headline: "Tailor your resume before the machine reads it."
-- Subhead: one or two sentences.
-- Primary CTA: "Start free". Secondary: "See a demo".
-- Hero visual: the ATS parse panel with a VISUAL / ATS TEXT toggle, animating the toggle once on load.
-- How it works: three numbered steps. The numbers are real sequence, so they stay.
-- Supporting band: privacy note (RLS isolation, private storage, signed URLs).
-- Footer: minimal.
-
-States: static marketing page, no data states.
+States: role tabs (selected/unselected, keyboard arrow/Home/End navigation, `aria-selected` tab panel); the ATS text region is keyboard scrollable. Hero copy, light, and paper have a short load sequence; the sheet re-enters on role change. Reduced motion disables all animation and transitions. No external hero imagery is loaded.
 
 ### 5.2 Auth (`/sign-in`, `/sign-up`)
 
-- Centered single-column card, max width ~360px, on canvas.
+- Split layout at `lg` and above: a night panel on the left carrying the landing headline ("Same experience. Better light.") and the wordmark; on the right, a warm paper canvas with a centred card (max width ~432px). Below `lg`, the wordmark sits above the card.
+- Card: eyebrow, Instrument Serif heading ("Welcome back" / "Create your account"), one-line description, fields, ink submit button, and a single link to the other mode.
 - Fields: email, password. Sign-up adds confirm password. Password show/hide toggle.
 - Inline validation on blur. Error text in correction red under the field.
 - Link between sign-in and sign-up.
@@ -189,9 +173,11 @@ Layout: two columns. Left rail lists sections with a completion check. Right col
 
 - Sections: Headline, Summary, Contact, Experience, Education, Skills, Projects, Certifications, Languages.
 - Repeated items (experience, education, projects, certs, languages) are cards with add, edit, remove, and drag to reorder.
-- Bullets are an editable list, one line each, add and remove.
-- Skills use a combobox with autocomplete against the skill catalog, plus a proficiency select (beginner, working, proficient, expert).
+- Long text (summary, experience bodies, project descriptions) uses the markdown editor: a toolbar, a raw view, and a preview. Experience bodies are freeform — start a line with `- ` for a bullet, or write prose.
+- Skills are added in bulk (comma or newline separated) with an optional category (suggested list plus custom). Categories group the section in the PDF, and skills are saved to a reusable library.
+- Resume dates use a month/year picker; tracking dates use a day picker. Both are keyboard operable.
 - Note near the top: "This is your master resume. Tailoring always edits a copy, never this."
+- A first-time user can import a PDF resume: the file is parsed in the browser (no upload), and a review step lets them fix anything before it fills the master.
 - Completion gate: the app blocks tailoring until required sections are non-empty.
 
 States: empty section (invitation to add the first item), loading skeleton, validation errors, save success (inline check, not a toast).
@@ -235,8 +221,8 @@ States: per-step validation, disabled next until valid, generating spinner on th
 ### 5.7 Job detail (`/jobs/[id]`)
 
 - Header: company and position, status pill, applied date, and a primary "Tailor a new version" button.
-- Left column: description summary (location, work mode, employment type, salary, source), the pasted JD in a scroll box, notes.
-- Right column: the current tailored resume card (version badge, filename, download), attachments (resume, cover letter, JD), contacts.
+- Left column: role details (location, work mode, employment type, salary, source, follow-up, expected salary, equity, bonus), the pasted JD in a 48rem-max scroll box, notes capped near reading measure.
+- Right column (400px at `2xl`, 360px at `lg`): the current tailored resume in a compact `ResumeStage` linen mat (version badge, download, open editor), then the status timeline. The aside scrolls with the page rather than sticking, since its content can exceed the viewport.
 - Below header: the **status timeline**, oldest to newest, each node showing status, timestamp, and note. A control to change status opens a small dialog that requires a note and appends to history.
 - Tabs or stacked sections: Overview, Interviews (round, type, scheduled time, outcome, notes), Contacts (name, role, email, phone, notes), Attachments.
 
@@ -267,25 +253,26 @@ The core screen. Three panes and a top bar. `/editor/new` is the same editor wit
 └──────────────┴────────────────────────────────────┴───────────────────┘
 ```
 
-- **Left pane: master sections.** Toggle visibility per section (summary, contact, each section, bullets). Drag to reorder sections. The source never changes; this only affects the copy.
-- **Center pane: tailored copy.** Directly editable. Removed heading markers exist on every editable block: dropdown to restore or remove, and remove. Removed items show in correction red until committed.
+- **Left pane: master sections.** Toggle visibility per section (summary, contact, each section). Drag to reorder sections. The source never changes; this only affects the copy.
+- **Center pane: tailored copy.** Directly editable. Removed heading markers exist on every editable block: dropdown to restore or remove, and remove. Removed items show in correction red until committed. On wide screens the pane splits into the editor beside a sticky **live preview** built from `ResumePaper` on a warm linen `ResumeStage` mat. On desktop the inline preview is bounded and scrolls inside its own viewport; below `lg` it has no height cap and flows with the page. Every edit is reflected instantly without rendering a PDF. The preview header has an **Expand** button that opens a large, read-only proofreading dialog on a warm paper surface: fixed header, a 48rem-max sheet, one scrollable body (keyboard and touch reachable, `overscroll-behavior: contain`), and Escape or the close button to dismiss. On narrow screens the preview stacks beneath the editor.
+- **Layout:** the toolbar floats at `top-20` inside the rail (no full-bleed negative margins); at `lg` the grid gives the preview slightly more than half the width. On mobile, a segmented control switches between Sections, Resume, and Job, and a floating sticky bar holds Save and Download.
+- **Long text** (summary, experience bodies, project descriptions) uses a lightweight markdown editor: a formatting toolbar, a raw view, and a preview rendered from the same parser as the PDF. Supported formatting is bold, italic, underline, links, and bullet/ordered lists; all of it survives into the PDF as selectable text.
 - **Right pane: job description and gaps.** JD scroll box on top. Gap panel below: "Missing from your resume" (JD skills with no master match) and "Not in this job" (master skills absent from the JD). Each gap skill row has an insert action that adds it to the tailored copy.
-- **Top bar.** Back link, job context, version badge (v1, v2, ...), the Visual / ATS TEXT segmented toggle, save status, and a Download button.
-- **ATS TEXT mode.** Replaces the center pane with the monospace parse output, read-only, so the user can confirm the machine-readable result.
+- **Top bar.** Back link, job context, version badge (v1, v2, ...), save status, and a Download button.
 - Re-tailoring for the same job bumps the version and preserves prior PDFs.
 
 States: unsaved changes indicator, saving, save success, generating PDF, generate error, no JD attached (right pane shows an empty prompt).
 
 ### 5.9 Master resume (`/resume`)
 
-Read-first view of the master, sectioned like a document, with an "Edit" action that reopens the onboarding editor layout. A banner: "This is your master. Tailored resumes edit a copy."
+Read-first view of the master, sectioned like a document, with an "Edit" action that reopens the onboarding editor layout. A banner: "This is your master. Tailored resumes edit a copy." May include an optional export PDF preview tab; live editing uses Visual preview.
 
 ### 5.10 Settings (`/settings`)
 
-- Profile: name, email, avatar.
-- Appearance: light / dark / system toggle.
-- Resume template: the single ATS template for MVP, shown as a selected item with a disabled "more templates soon" note.
-- Privacy and data: explanation of per-user isolation, private storage, signed links. Export data, delete account.
+- Two-column card grid at `xl` inside the standard rail (no extra narrow page cap): Profile and Privacy on the left, Resume template and optional Demo data on the right. Cards use the standard Section primitive.
+- Profile: avatar, name, email, Save profile.
+- Resume template: the single ATS single-column template in a tinted row with a selected marker and a "More templates soon" note.
+- Privacy and data: plain-language explanation of local browser storage and the destructive Delete account action (confirmation alert dialog).
 - Connected accounts (social sign-in) return in Phase 3.4; the section is hidden in the MVP.
 
 ### 5.11 Companies (`/companies`)
@@ -299,7 +286,7 @@ Read-first view of the master, sectioned like a document, with an "Edit" action 
 
 Base: Button (primary, secondary, ghost, destructive), Input, Textarea, Label, Select, Combobox (async: skills, companies), Checkbox, Radio group, Switch, Dialog, Sheet, Dropdown menu, Tabs, Segmented control, Tooltip, Toast, Table, Pagination, Skeleton, Avatar, Badge.
 
-App-specific: Status pill, Status timeline, Stat card, Gap panel (missing vs not-in-job), Skill tag with proficiency, Master section rail with visibility toggles, Bullet list editor, Version badge, ATS parse panel, Stepper, JD scroll box, Attachment row.
+Shared app primitives: `Surface` (single-level card), `StatCard`, `CompanyAvatar`, `LogoMark`, `CurrencyInput`/`CurrencySelect`, `Section` (top rule + enable switch + collapse), `Field`/`FieldGrid` (auto label association), `RepeatableList`/`RepeatableItem`, `ToggleRow`, `DataList`/`DataListRow`, `FormDialog`, `PreviewAside`, `Eyebrow`, `Wordmark`, `SkillsField`, `MarkdownEditor`, `MonthYearPicker`, `DatePicker`, `PageHeading`, `EmptyState`, `StatusPill`, `StatusTimeline`, `GapPanel`, `VersionBadge`.
 
 ---
 
@@ -366,7 +353,7 @@ Status:
 - saved #8F8F8F, applied #30A46C, heard_back #F5A623, interviewing #0070F3, rejected #E5484D, offer #0A0A0A
 Correction/red for gaps and removals: #E5484D
 Colors (dark): canvas #0A0A0A, surface #111111, ink #FAFAFA, muted #888888, hairline #1F1F1F, focus #3B82F6
-Type: Geist Sans for UI and headings, Geist Mono for the ATS parse panel, skill tags, and dates. Headings tracking -0.02em. Body 14px/22px.
+Type: Geist Sans for UI and headings, Geist Mono for the ATS parse panel (supports compact mode), skill tags, and dates. Headings tracking -0.02em. Body 14px/22px.
 Shape: 6px radius for surfaces and controls; full pill for status and skill tags. 1px borders. Spacing on a 4/8/12/16/24/32/48/64 scale.
 Motion: 120-160ms ease-out on hover and open states only.
 

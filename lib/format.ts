@@ -64,7 +64,7 @@ export function formatDateRange(
 ): string {
   const from = formatMonth(start)
   const to = current ? 'Present' : formatMonth(end)
-  if (from && to) return `${from} – ${to}`
+  if (from && to) return `${from} - ${to}`
   return from || to
 }
 
@@ -75,16 +75,24 @@ export function formatSalary(
   period?: SalaryPeriod,
 ): string {
   if (min == null && max == null) return ''
-  const formatter = new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency,
-    maximumFractionDigits: 0,
-    notation: 'compact',
-  })
+
+  const format = (value: number) => {
+    try {
+      return new Intl.NumberFormat(undefined, {
+        style: 'currency',
+        currency,
+        maximumFractionDigits: 0,
+        notation: 'compact',
+      }).format(value)
+    } catch {
+      return `${currency} ${value.toLocaleString()}`
+    }
+  }
+
   const range =
     min != null && max != null
-      ? `${formatter.format(min)} – ${formatter.format(max)}`
-      : formatter.format((min ?? max) as number)
+      ? `${format(min)} – ${format(max)}`
+      : format((min ?? max) as number)
   return period ? `${range} ${SALARY_PERIOD_LABELS[period]}` : range
 }
 

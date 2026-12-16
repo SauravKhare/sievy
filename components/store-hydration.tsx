@@ -2,20 +2,17 @@
 
 import { useEffect } from 'react'
 
-import { useAppStore } from '@/lib/data/store'
+import { hydrateStoreForUser } from '@/lib/data/store'
 
 /**
- * Rehydrates the persisted store on the client, then marks the store ready.
- * SSR renders skeletons (see `StoreGate`), so persisted data never races a
- * component's initial state.
+ * Loads the local workspace that belongs to the server-verified Better Auth
+ * user. New users get the empty workspace; legacy shared demo data is never
+ * read or attached here.
  */
-export function StoreHydration() {
+export function StoreHydration({ userId }: { userId: string }) {
   useEffect(() => {
-    const result = useAppStore.persist.rehydrate()
-    void Promise.resolve(result).then(() => {
-      useAppStore.getState().setHydrated(true)
-    })
-  }, [])
+    void hydrateStoreForUser(userId)
+  }, [userId])
 
   return null
 }

@@ -3,27 +3,65 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { ArrowRight, Eye, EyeOff, FileText, Loader2 } from 'lucide-react'
+import { ArrowRight, Eye, EyeOff, Loader2 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import {
-  createAccount,
-  setAuthCookie,
-  validateCredentials,
-} from '@/lib/auth/fake-auth'
+import { authClient } from '@/lib/auth/auth-client'
+import { safeNextPath } from '@/lib/auth/redirect'
 import { cn } from '@/lib/utils'
 
 type Mode = 'sign-in' | 'sign-up'
+type FieldName = 'name' | 'email' | 'password' | 'confirm'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const PASSWORD_MIN = 8
+const PASSWORD_MAX = 128
+
+interface AuthRequestError {
+  status?: number
+  code?: string
+  message?: string
+}
+
+function isRateLimited(error: AuthRequestError): boolean {
+  return (
+    error.status === 429 ||
+    error.code === 'TOO_MANY_REQUESTS' ||
+    /too many/i.test(error.message ?? '')
+  )
+}
+
+function signInErrorMessage(error: AuthRequestError): string {
+  if (isRateLimited(error)) {
+    return 'Too many attempts. Wait a minute and try again.'
+  }
+  if (!error.status || error.status >= 500) {
+    return 'Could not sign you in right now. Try again.'
+  }
+  // Always use the same message for unknown email, wrong password, or any
+  // other credential failure so account existence is not revealed.
+  return 'Email or password is incorrect.'
+}
+
+function signUpErrorMessage(error: AuthRequestError): string {
+  if (isRateLimited(error)) {
+    return 'Too many attempts. Wait a minute and try again.'
+  }
+  if (!error.status || error.status >= 500) {
+    return 'Could not create your account right now. Try again.'
+  }
+  return 'Check your details and try again.'
+}
 
 export function AuthForm({ mode }: { mode: Mode }) {
   const router = useRouter()
   const searchParams = useSearchParams()
   const isSignUp = mode === 'sign-up'
+  const justRegistered = !isSignUp && searchParams.get('registered') === '1'
 
+  const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
@@ -31,16 +69,19 @@ export function AuthForm({ mode }: { mode: Mode }) {
   const [formError, setFormError] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
-  function validateField(
-    field: 'email' | 'password' | 'confirm',
-    value: string,
-  ) {
+  function validateField(field: FieldName, value: string) {
     let message = ''
+    if (field === 'name' && isSignUp && value.trim().length === 0) {
+      message = 'Enter your name.'
+    }
     if (field === 'email' && !EMAIL_RE.test(value.trim())) {
       message = 'Enter a valid email address.'
     }
-    if (field === 'password' && value.length < 8) {
-      message = 'Use at least 8 characters.'
+    if (
+      field === 'password' &&
+      (value.length < PASSWORD_MIN || value.length > PASSWORD_MAX)
+    ) {
+      message = `Use ${PASSWORD_MIN} to ${PASSWORD_MAX} characters.`
     }
     if (field === 'confirm' && value !== password) {
       message = 'Passwords do not match.'
@@ -48,65 +89,130 @@ export function AuthForm({ mode }: { mode: Mode }) {
     setErrors((prev) => ({ ...prev, [field]: message }))
   }
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (submitting) return
     setFormError('')
 
     const nextErrors: Record<string, string> = {}
-    if (!EMAIL_RE.test(email.trim()))
+    if (isSignUp && name.trim().length === 0) {
+      nextErrors.name = 'Enter your name.'
+    }
+    if (!EMAIL_RE.test(email.trim())) {
       nextErrors.email = 'Enter a valid email address.'
-    if (password.length < 8) nextErrors.password = 'Use at least 8 characters.'
-    if (isSignUp && confirm !== password)
+    }
+    if (password.length < PASSWORD_MIN || password.length > PASSWORD_MAX) {
+      nextErrors.password = `Use ${PASSWORD_MIN} to ${PASSWORD_MAX} characters.`
+    }
+    if (isSignUp && confirm !== password) {
       nextErrors.confirm = 'Passwords do not match.'
+    }
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length > 0) return
 
     setSubmitting(true)
-    window.setTimeout(() => {
+    try {
       if (isSignUp) {
-        if (!createAccount(email, password)) {
-          setSubmitting(false)
-          setFormError('An account with this email already exists.')
+        const { error } = await authClient.signUp.email({
+          name: name.trim(),
+          email: email.trim(),
+          password,
+        })
+        if (error) {
+          setFormError(signUpErrorMessage(error as AuthRequestError))
           return
         }
-        setAuthCookie()
-        router.push('/onboarding')
+        // With autoSignIn disabled, Better Auth returns the same success
+        // response for new and existing emails. Sign in explicitly.
+        router.replace('/sign-in?registered=1')
         return
       }
-      if (!validateCredentials(email, password)) {
-        setSubmitting(false)
-        setFormError('Email or password is incorrect.')
+
+      const { error } = await authClient.signIn.email({
+        email: email.trim(),
+        password,
+        rememberMe: true,
+      })
+      if (error) {
+        setFormError(signInErrorMessage(error as AuthRequestError))
         return
       }
-      setAuthCookie()
-      const next = searchParams.get('next')
-      router.push(next && next.startsWith('/') ? next : '/dashboard')
-    }, 500)
+
+      const fallback = justRegistered ? '/onboarding' : '/dashboard'
+      const destination = safeNextPath(searchParams.get('next'), fallback)
+      router.replace(destination)
+      router.refresh()
+    } catch {
+      setFormError(
+        'Could not reach the authentication service. Check your connection and try again.',
+      )
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
-    <div className="bg-card rounded-md border p-7">
-      <div className="text-center">
-        <span className="bg-muted text-focus mx-auto flex size-9 items-center justify-center rounded-full">
-          <FileText className="size-4" />
-        </span>
-        <h1 className="mt-3.5 text-2xl font-semibold tracking-[-0.02em]">
+    <div className="bg-card ring-foreground/[0.07] shadow-card rounded-2xl p-7 ring-1 sm:p-9">
+      <div>
+        <p className="text-brand text-2xs flex items-center gap-2 font-mono tracking-[0.12em] uppercase">
+          <span aria-hidden className="bg-gold size-1.5 rounded-full" />
+          {isSignUp ? 'Create account' : 'Sign in'}
+        </p>
+        <h1 className="font-display mt-2.5 text-[2.35rem] leading-[1.05] font-normal tracking-[-0.015em]">
           {isSignUp ? 'Create your account' : 'Welcome back'}
         </h1>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <p className="text-muted-foreground mt-2.5 text-base leading-relaxed">
           {isSignUp
-            ? 'Start tailoring with a master resume.'
+            ? 'Start tailoring with one master resume.'
             : 'Pick up where you left off.'}
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} noValidate className="grid gap-4">
-        <div className="grid gap-1.5">
-          <Label htmlFor="email">Email</Label>
+      <form onSubmit={handleSubmit} noValidate className="mt-7 grid gap-5">
+        {justRegistered ? (
+          <p
+            role="status"
+            className="border-brand/20 bg-brand-soft/60 text-foreground rounded-lg border px-3.5 py-2.5 text-sm"
+          >
+            If that email is available, your account is ready. Sign in to
+            continue.
+          </p>
+        ) : null}
+
+        {isSignUp ? (
+          <div className="grid gap-2">
+            <Label htmlFor="name" className="text-foreground/85 text-xs">
+              Name
+            </Label>
+            <Input
+              id="name"
+              name="name"
+              type="text"
+              autoComplete="name"
+              placeholder="Your name"
+              value={name}
+              aria-invalid={Boolean(errors.name)}
+              onChange={(event) => setName(event.target.value)}
+              onBlur={(event) => validateField('name', event.target.value)}
+            />
+            {errors.name ? (
+              <p role="alert" className="text-destructive text-xs">
+                {errors.name}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
+
+        <div className="grid gap-2">
+          <Label htmlFor="email" className="text-foreground/85 text-xs">
+            Email
+          </Label>
           <Input
             id="email"
+            name="email"
             type="email"
             autoComplete="email"
+            spellCheck={false}
             placeholder="you@example.com"
             value={email}
             aria-invalid={Boolean(errors.email)}
@@ -120,12 +226,15 @@ export function AuthForm({ mode }: { mode: Mode }) {
           ) : null}
         </div>
 
-        <div className="grid gap-1.5">
-          <Label htmlFor="password">Password</Label>
+        <div className="grid gap-2">
+          <Label htmlFor="password" className="text-foreground/85 text-xs">
+            Password
+          </Label>
           <PasswordInput
             id="password"
+            name="password"
             autoComplete={isSignUp ? 'new-password' : 'current-password'}
-            placeholder="At least 8 characters"
+            placeholder={`At least ${PASSWORD_MIN} characters`}
             value={password}
             aria-invalid={Boolean(errors.password)}
             onChange={(event) => setPassword(event.target.value)}
@@ -139,10 +248,13 @@ export function AuthForm({ mode }: { mode: Mode }) {
         </div>
 
         {isSignUp ? (
-          <div className="grid gap-1.5">
-            <Label htmlFor="confirm">Confirm password</Label>
+          <div className="grid gap-2">
+            <Label htmlFor="confirm" className="text-foreground/85 text-xs">
+              Confirm password
+            </Label>
             <PasswordInput
               id="confirm"
+              name="confirmPassword"
               autoComplete="new-password"
               placeholder="Repeat your password"
               value={confirm}
@@ -161,7 +273,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
         {formError ? (
           <p
             role="alert"
-            className="border-destructive/40 text-destructive rounded-md border px-3 py-2 text-xs"
+            className="border-destructive/30 bg-destructive/5 text-destructive rounded-lg border px-3.5 py-2.5 text-sm"
           >
             {formError}
           </p>
@@ -169,16 +281,22 @@ export function AuthForm({ mode }: { mode: Mode }) {
 
         <Button type="submit" disabled={submitting} className="w-full">
           {submitting ? <Loader2 className="size-4 animate-spin" /> : null}
-          {isSignUp ? 'Create account' : 'Sign in'}
+          {isSignUp
+            ? submitting
+              ? 'Creating account…'
+              : 'Create account'
+            : submitting
+              ? 'Signing in…'
+              : 'Sign in'}
           {!submitting ? <ArrowRight className="size-4" /> : null}
         </Button>
       </form>
 
-      <p className="text-muted-foreground mt-5 text-center text-xs">
+      <p className="text-muted-foreground mt-6 text-center text-sm">
         {isSignUp ? 'Already have an account?' : 'New to seewe?'}{' '}
         <Link
           href={isSignUp ? '/sign-in' : '/sign-up'}
-          className="text-focus hover:underline"
+          className="text-brand font-medium underline-offset-4 hover:underline"
         >
           {isSignUp ? 'Sign in' : 'Create an account'}
         </Link>
@@ -198,20 +316,16 @@ function PasswordInput({
       <Input
         {...props}
         type={visible ? 'text' : 'password'}
-        className={cn('pr-9', className)}
+        className={cn('pr-11', className)}
       />
       <button
         type="button"
         onClick={() => setVisible((value) => !value)}
         aria-label={visible ? 'Hide password' : 'Show password'}
         aria-pressed={visible}
-        className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 absolute top-1/2 right-1.5 -translate-y-1/2 rounded-md p-1 transition-colors focus-visible:ring-2 focus-visible:outline-none"
+        className="text-muted-foreground hover:text-foreground focus-visible:ring-ring absolute top-1/2 right-2 flex size-8 -translate-y-1/2 items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:outline-none"
       >
-        {visible ? (
-          <EyeOff className="size-3.5" />
-        ) : (
-          <Eye className="size-3.5" />
-        )}
+        {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
       </button>
     </div>
   )

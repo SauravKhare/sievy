@@ -55,7 +55,6 @@ export interface Repository {
   ): Promise<void>
   saveTailored(input: SaveTailoredInput): Promise<TailoredResume>
   listTailoredForJob(jobApplicationId: string): Promise<TailoredResume[]>
-  resetDemo(): Promise<void>
 }
 
 export function getJobDetail(id: string): JobDetail | undefined {
@@ -139,9 +138,6 @@ export const localRepository: Repository = {
       .getState()
       .tailored.filter((row) => row.jobApplicationId === jobApplicationId)
       .sort((a, b) => b.version - a.version)
-  },
-  async resetDemo() {
-    useAppStore.getState().resetDemo()
   },
 }
 

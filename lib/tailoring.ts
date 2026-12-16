@@ -1,8 +1,9 @@
 import {
+  DEFAULT_HEADER_FIELDS,
   DEFAULT_SECTION_ORDER,
   DEFAULT_SECTION_VISIBILITY,
 } from '@/lib/constants'
-import { normalizeName } from '@/lib/id'
+import { skillKeys, skillsMatch } from '@/lib/skills'
 import type {
   ListKey,
   MasterResumeData,
@@ -82,12 +83,13 @@ export function tailoredFromMaster(
       startDate: item.startDate,
       endDate: item.endDate,
       current: item.current,
-      bullets: [...item.bullets],
+      description: item.description,
     })),
     education: master.education.map((item) => ({
       school: item.school,
       degree: item.degree,
       field: item.field,
+      location: item.location,
       startDate: item.startDate,
       endDate: item.endDate,
       gpa: item.gpa,
@@ -114,7 +116,11 @@ export function tailoredFromMaster(
       proficiency: item.proficiency,
     })),
     sectionOrder: [...DEFAULT_SECTION_ORDER],
-    sectionVisibility: { ...DEFAULT_SECTION_VISIBILITY },
+    sectionVisibility: {
+      ...DEFAULT_SECTION_VISIBILITY,
+      ...master.resume.sectionVisibility,
+    },
+    headerFields: { ...DEFAULT_HEADER_FIELDS, ...master.resume.headerFields },
     removed: emptyRemoved(),
   }
 }
@@ -148,26 +154,37 @@ export function computeGaps(
   data: TailoredResumeData,
   jobSkills: { name: string; required?: boolean }[],
 ): SkillGap {
-  const resumeNames = new Set(data.skills.map((s) => normalizeName(s.name)))
-  const jobNames = new Set(jobSkills.map((s) => normalizeName(s.name)))
+  const resumeKeys = new Set<string>()
+  for (const skill of data.skills) {
+    for (const key of skillKeys(skill.name)) resumeKeys.add(key)
+  }
+  const jobKeys = new Set<string>()
+  for (const skill of jobSkills) {
+    for (const key of skillKeys(skill.name)) jobKeys.add(key)
+  }
+
+  const coversResume = (name: string) =>
+    [...skillKeys(name)].some((key) => resumeKeys.has(key))
+  const coversJob = (name: string) =>
+    [...skillKeys(name)].some((key) => jobKeys.has(key))
+
+  const pushUnique = (list: string[], name: string) => {
+    if (list.some((existing) => skillsMatch(existing, name))) return
+    list.push(name)
+  }
 
   const missingRequired: string[] = []
   const missingOptional: string[] = []
   for (const skill of jobSkills) {
-    if (resumeNames.has(normalizeName(skill.name))) continue
-    if (skill.required) missingRequired.push(skill.name)
-    else missingOptional.push(skill.name)
+    if (coversResume(skill.name)) continue
+    pushUnique(skill.required ? missingRequired : missingOptional, skill.name)
   }
 
   const notInJob: string[] = []
   for (const skill of data.skills) {
-    if (!jobNames.has(normalizeName(skill.name))) notInJob.push(skill.name)
+    if (coversJob(skill.name)) continue
+    pushUnique(notInJob, skill.name)
   }
 
-  const dedupe = (names: string[]) => [...new Set(names)]
-  return {
-    missingRequired: dedupe(missingRequired),
-    missingOptional: dedupe(missingOptional),
-    notInJob: dedupe(notInJob),
-  }
+  return { missingRequired, missingOptional, notInJob }
 }

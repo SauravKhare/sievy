@@ -1,9 +1,11 @@
 'use client'
 
 import { useState } from 'react'
+import { GripVertical } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
 
+/** A drag-and-keyboard reorderable list. */
 export function SortableList<T>({
   items,
   getId,
@@ -21,20 +23,24 @@ export function SortableList<T>({
 }) {
   const [dragId, setDragId] = useState<string | null>(null)
 
-  function moveOver(overId: string) {
-    if (!dragId || dragId === overId) return
-    const from = items.findIndex((item) => getId(item) === dragId)
-    const to = items.findIndex((item) => getId(item) === overId)
-    if (from < 0 || to < 0) return
+  function moveByIndex(from: number, to: number) {
+    if (from < 0 || to < 0 || to >= items.length) return
     const next = items.slice()
     const [moved] = next.splice(from, 1)
     next.splice(to, 0, moved)
     onReorder(next)
   }
 
+  function moveOver(overId: string) {
+    if (!dragId || dragId === overId) return
+    const from = items.findIndex((item) => getId(item) === dragId)
+    const to = items.findIndex((item) => getId(item) === overId)
+    moveByIndex(from, to)
+  }
+
   return (
     <div className={className}>
-      {items.map((item) => {
+      {items.map((item, index) => {
         const id = getId(item)
         const handle = (
           <button
@@ -43,14 +49,21 @@ export function SortableList<T>({
             aria-label={handleLabel}
             onDragStart={() => setDragId(id)}
             onDragEnd={() => setDragId(null)}
+            onKeyDown={(event) => {
+              if (event.key === 'ArrowUp') {
+                event.preventDefault()
+                moveByIndex(index, index - 1)
+              } else if (event.key === 'ArrowDown') {
+                event.preventDefault()
+                moveByIndex(index, index + 1)
+              }
+            }}
             className={cn(
-              'text-muted-foreground hover:text-foreground cursor-grab p-1 active:cursor-grabbing',
+              'text-muted-foreground hover:text-foreground focus-visible:ring-ring cursor-grab rounded p-1 focus-visible:ring-2 focus-visible:outline-none active:cursor-grabbing',
               dragId === id && 'opacity-50',
             )}
           >
-            <span aria-hidden className="text-xs">
-              ⣿
-            </span>
+            <GripVertical className="size-3.5" aria-hidden />
           </button>
         )
         return (

@@ -32,7 +32,9 @@ export function Combobox({
   searchPlaceholder = 'Search...',
   emptyText = 'No matches.',
   createLabel = 'Create',
+  id,
   className,
+  'aria-describedby': ariaDescribedBy,
 }: {
   options: ComboboxOption[]
   value?: string
@@ -42,7 +44,9 @@ export function Combobox({
   searchPlaceholder?: string
   emptyText?: string
   createLabel?: string
+  id?: string
   className?: string
+  'aria-describedby'?: string
 }) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -72,15 +76,17 @@ export function Combobox({
       }}
     >
       <PopoverTrigger
+        id={id}
+        aria-describedby={ariaDescribedBy}
         className={cn(
-          'border-input focus-visible:border-ring focus-visible:ring-ring/50 flex h-8 w-full items-center justify-between gap-2 rounded-lg border bg-transparent px-2.5 text-sm outline-none focus-visible:ring-3',
+          'border-input focus-visible:border-ring focus-visible:ring-ring/35 bg-card/60 flex h-10 w-full items-center justify-between gap-2 rounded-lg border px-3 text-sm outline-none focus-visible:ring-3',
           className,
         )}
       >
         <span className={cn('truncate', !selected && 'text-muted-foreground')}>
           {selected ? selected.label : placeholder}
         </span>
-        <ChevronsUpDown className="text-muted-foreground size-3.5 shrink-0" />
+        <ChevronsUpDown className="text-muted-foreground size-4 shrink-0" />
       </PopoverTrigger>
       <PopoverContent align="start" className="w-(--anchor-width) p-0">
         <Command shouldFilter={false}>

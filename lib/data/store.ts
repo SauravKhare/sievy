@@ -1,9 +1,18 @@
 'use client'
 
 import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
+import {
+  createJSONStorage,
+  persist,
+  type StateStorage,
+} from 'zustand/middleware'
 
+import {
+  DEFAULT_HEADER_FIELDS,
+  DEFAULT_SECTION_VISIBILITY,
+} from '@/lib/constants'
 import { normalizeJobUrl } from '@/lib/format'
+import { skillsMatch } from '@/lib/skills'
 import { createId, normalizeName } from '@/lib/id'
 import type {
   ApplicationStatus,
@@ -28,28 +37,10 @@ import type {
   Skill,
   TailoredResume,
   TailoredResumeData,
+  TailoredExperience,
   WorkMode,
 } from '@/lib/types'
-import {
-  MASTER_RESUME_ID,
-  USER_ID,
-  certifications as seedCertifications,
-  companies as seedCompanies,
-  contacts as seedContacts,
-  education as seedEducation,
-  experience as seedExperience,
-  interviews as seedInterviews,
-  jobApplications as seedJobs,
-  jobAttachments as seedAttachments,
-  jobSkills as seedJobSkills,
-  languages as seedLanguages,
-  projects as seedProjects,
-  resume as seedResume,
-  resumeSkills as seedResumeSkills,
-  skills as seedSkills,
-  statusHistory as seedStatusHistory,
-  tailoredResumes as seedTailored,
-} from './fixtures'
+import { skills as seedSkills } from './fixtures'
 
 export interface CreateJobInput {
   companyName: string
@@ -84,6 +75,8 @@ export interface SaveTailoredInput {
 
 interface AppState {
   hydrated: boolean
+  /** Signed-in Better Auth user that owns this in-memory/local workspace. */
+  activeUserId: string | null
   userId: string
   master: MasterResumeData
   skills: Skill[]
@@ -95,10 +88,6 @@ interface AppState {
   attachments: JobAttachment[]
   jobSkills: JobSkill[]
   tailored: TailoredResume[]
-
-  setHydrated: (value: boolean) => void
-  resetDemo: () => void
-  clearDemo: () => void
 
   updateMaster: (patch: Partial<MasterResumeData['resume']>) => void
 
@@ -150,6 +139,25 @@ const patched = <T extends { id: string }>(list: T[], item: T): T[] => {
 const hasText = (...values: (string | undefined | null)[]): boolean =>
   values.some((value) => (value ?? '').trim().length > 0)
 
+interface LegacyExperience {
+  bullets?: string[]
+  description?: string
+  [key: string]: unknown
+}
+
+/** v1 stored experience bullets as an array; v2 stores a markdown body. */
+function bulletsToDescription(item: LegacyExperience): LegacyExperience {
+  if (item.description !== undefined || !item.bullets) return item
+  const { bullets, ...rest } = item
+  return {
+    ...rest,
+    description: bullets
+      .filter(Boolean)
+      .map((bullet) => `- ${bullet}`)
+      .join('\n'),
+  }
+}
+
 /** A row is "untouched" when nothing in it has been filled in yet. */
 const experienceIsEmpty = (item: Experience): boolean =>
   !hasText(
@@ -158,9 +166,8 @@ const experienceIsEmpty = (item: Experience): boolean =>
     item.location,
     item.startDate,
     item.endDate,
-  ) &&
-  !item.current &&
-  !item.bullets.some((bullet) => bullet.trim().length > 0)
+    item.description,
+  ) && !item.current
 
 const educationIsEmpty = (item: Education): boolean =>
   !hasText(
@@ -182,70 +189,84 @@ const certificationIsEmpty = (item: Certification): boolean =>
 const languageIsEmpty = (item: Language): boolean =>
   !hasText(item.name, item.proficiency)
 
+/**
+ * A new authenticated account starts with an empty workspace. The skill
+ * catalog is shared reference data; resumes, jobs, companies, and tailored
+ * versions all start empty. No demo owner or sample records are seeded.
+ */
+function createEmptyAppData(userId: string) {
+  const timestamp = new Date().toISOString()
+  return {
+    userId,
+    master: {
+      resume: {
+        id: createId('resume'),
+        userId,
+        headline: '',
+        summary: '',
+        contact: {},
+        templateId: 'ats-single',
+        headerFields: { ...DEFAULT_HEADER_FIELDS },
+        sectionVisibility: { ...DEFAULT_SECTION_VISIBILITY },
+        createdAt: timestamp,
+        updatedAt: timestamp,
+      },
+      experience: [],
+      education: [],
+      skills: [],
+      projects: [],
+      certifications: [],
+      languages: [],
+    } satisfies MasterResumeData,
+    skills: structuredClone(seedSkills),
+    companies: [],
+    jobs: [],
+    statusHistory: [],
+    interviews: [],
+    contacts: [],
+    attachments: [],
+    jobSkills: [],
+    tailored: [],
+  }
+}
+
 function initialState() {
   return {
     hydrated: false,
-    userId: USER_ID,
-    master: {
-      resume: structuredClone(seedResume),
-      experience: structuredClone(seedExperience),
-      education: structuredClone(seedEducation),
-      skills: structuredClone(seedResumeSkills),
-      projects: structuredClone(seedProjects),
-      certifications: structuredClone(seedCertifications),
-      languages: structuredClone(seedLanguages),
-    },
-    skills: structuredClone(seedSkills),
-    companies: structuredClone(seedCompanies),
-    jobs: structuredClone(seedJobs),
-    statusHistory: structuredClone(seedStatusHistory),
-    interviews: structuredClone(seedInterviews),
-    contacts: structuredClone(seedContacts),
-    attachments: structuredClone(seedAttachments),
-    jobSkills: structuredClone(seedJobSkills),
-    tailored: structuredClone(seedTailored),
+    activeUserId: null as string | null,
+    ...createEmptyAppData(''),
   }
+}
+
+const STORAGE_PREFIX = 'seewe-store:'
+
+/**
+ * Per-user local persistence. Each Better Auth user gets their own localStorage
+ * key (`seewe-store:<userId>`). The legacy shared `seewe-store` key is never
+ * read or written here, so existing demo data is left untouched and is not
+ * attached to a newly registered account.
+ */
+let activeStorageKey: string | null = null
+
+const scopedStorage: StateStorage = {
+  getItem: () => {
+    if (typeof window === 'undefined' || !activeStorageKey) return null
+    return window.localStorage.getItem(activeStorageKey)
+  },
+  setItem: (_name, value) => {
+    if (typeof window === 'undefined' || !activeStorageKey) return
+    window.localStorage.setItem(activeStorageKey, value)
+  },
+  removeItem: () => {
+    if (typeof window === 'undefined' || !activeStorageKey) return
+    window.localStorage.removeItem(activeStorageKey)
+  },
 }
 
 export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
       ...initialState(),
-
-      setHydrated: (value) => set({ hydrated: value }),
-
-      resetDemo: () => set({ ...initialState(), hydrated: true }),
-
-      clearDemo: () => {
-        const timestamp = new Date().toISOString()
-        set({
-          master: {
-            resume: {
-              ...structuredClone(seedResume),
-              id: createId('resume'),
-              headline: '',
-              summary: '',
-              contact: {},
-              createdAt: timestamp,
-              updatedAt: timestamp,
-            },
-            experience: [],
-            education: [],
-            skills: [],
-            projects: [],
-            certifications: [],
-            languages: [],
-          },
-          companies: [],
-          jobs: [],
-          statusHistory: [],
-          interviews: [],
-          contacts: [],
-          attachments: [],
-          jobSkills: [],
-          tailored: [],
-        })
-      },
 
       updateMaster: (patch) =>
         set((state) => ({
@@ -424,15 +445,14 @@ export const useAppStore = create<AppState>()(
         }),
 
       ensureSkill: (name) => {
-        const normalized = normalizeName(name)
-        const existing = get().skills.find(
-          (skill) => skill.normalized === normalized,
+        const existing = get().skills.find((skill) =>
+          skillsMatch(skill.name, name),
         )
         if (existing) return existing
         const skill: Skill = {
           id: createId('skill'),
           name: name.trim(),
-          normalized,
+          normalized: normalizeName(name),
         }
         set((state) => ({ skills: [...state.skills, skill] }))
         return skill
@@ -644,7 +664,7 @@ export const useAppStore = create<AppState>()(
         const tailored: TailoredResume = {
           id: createId('tr'),
           userId: get().userId,
-          resumeId: MASTER_RESUME_ID,
+          resumeId: get().master.resume.id,
           jobApplicationId: input.jobApplicationId,
           version,
           data: structuredClone(input.data),
@@ -692,13 +712,40 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: 'seewe-store',
-      version: 1,
+      storage: createJSONStorage(() => scopedStorage),
+      version: 2,
       skipHydration: true,
+      migrate: (persistedState, version) => {
+        const state = persistedState as {
+          master?: MasterResumeData
+          tailored?: TailoredResume[]
+        }
+        if (version < 2 && state.master) {
+          state.master.experience = state.master.experience.map(
+            (item) =>
+              bulletsToDescription(
+                item as unknown as LegacyExperience,
+              ) as unknown as Experience,
+          )
+          state.tailored = state.tailored?.map((row) => ({
+            ...row,
+            data: {
+              ...row.data,
+              experience: row.data.experience.map(
+                (item) =>
+                  bulletsToDescription(
+                    item as unknown as LegacyExperience,
+                  ) as unknown as TailoredExperience,
+              ),
+            },
+          }))
+        }
+        return state as unknown as AppState
+      },
       // Only primitive/serialisable fields are written back; actions are
       // dropped by JSON.stringify on write and merged in from the initial
       // state on read.
       partialize: (state) => ({
-        hydrated: false,
         userId: state.userId,
         master: state.master,
         skills: state.skills,
@@ -711,6 +758,58 @@ export const useAppStore = create<AppState>()(
         jobSkills: state.jobSkills,
         tailored: state.tailored,
       }),
+      merge: (persistedState, currentState) => {
+        const persisted = (persistedState ?? {}) as Partial<AppState>
+        return {
+          ...currentState,
+          ...persisted,
+          hydrated: false,
+          activeUserId: currentState.activeUserId,
+          userId: currentState.userId,
+        }
+      },
     },
   ),
 )
+
+/**
+ * Switch the client workspace to an authenticated user's own local data.
+ * Safe for new users: if no namespaced data exists, they get the empty
+ * workspace. Always call with the server-verified Better Auth user id.
+ */
+export async function hydrateStoreForUser(userId: string): Promise<void> {
+  if (typeof window === 'undefined' || !userId) return
+
+  const key = `${STORAGE_PREFIX}${userId}`
+  const current = useAppStore.getState()
+  if (
+    current.hydrated &&
+    current.activeUserId === userId &&
+    activeStorageKey === key
+  ) {
+    return
+  }
+
+  // Disable persistence while resetting in-memory state so the empty state is
+  // never written over this user's saved data.
+  activeStorageKey = null
+  useAppStore.setState({
+    ...createEmptyAppData(userId),
+    activeUserId: userId,
+    hydrated: false,
+  })
+
+  activeStorageKey = key
+  try {
+    await useAppStore.persist.rehydrate()
+  } catch {
+    // Corrupt or unavailable local data falls back to the empty workspace.
+  }
+
+  if (activeStorageKey !== key) return
+  useAppStore.setState({
+    hydrated: true,
+    activeUserId: userId,
+    userId,
+  })
+}

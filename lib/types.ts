@@ -47,6 +47,12 @@ export interface ContactDetails {
   portfolio?: string
 }
 
+/** Optional resume header fields the user can show or hide. */
+export type HeaderFieldKey =
+  'headline' | 'location' | 'phone' | 'email' | 'links'
+
+export type HeaderFieldVisibility = Record<HeaderFieldKey, boolean>
+
 export interface Experience {
   id: ID
   resumeId: ID
@@ -56,7 +62,8 @@ export interface Experience {
   startDate?: string
   endDate?: string
   current: boolean
-  bullets: string[]
+  /** Freeform markdown body. `- ` lines render as bullets. */
+  description?: string
   sortOrder: number
 }
 
@@ -66,6 +73,7 @@ export interface Education {
   school: string
   degree?: string
   field?: string
+  location?: string
   startDate?: string
   endDate?: string
   gpa?: string
@@ -107,6 +115,10 @@ export interface Resume {
   summary: string
   contact: ContactDetails
   templateId: string
+  /** Which optional header fields render above the body. */
+  headerFields?: HeaderFieldVisibility
+  /** Which body sections are enabled. Absent means all enabled. */
+  sectionVisibility?: Record<ResumeSectionKey, boolean>
   createdAt: string
   updatedAt: string
 }
@@ -245,6 +257,8 @@ export interface TailoredResumeData {
   languages: TailoredLanguage[]
   sectionOrder: ResumeSectionKey[]
   sectionVisibility: Record<ResumeSectionKey, boolean>
+  /** Which header fields render; absent means all visible. */
+  headerFields?: HeaderFieldVisibility
   /** Absent on snapshots written before the removed tray existed. */
   removed?: RemovedItems
 }
@@ -256,13 +270,15 @@ export interface TailoredExperience {
   startDate?: string
   endDate?: string
   current: boolean
-  bullets: string[]
+  /** Freeform markdown body. `- ` lines render as bullets. */
+  description?: string
 }
 
 export interface TailoredEducation {
   school: string
   degree?: string
   field?: string
+  location?: string
   startDate?: string
   endDate?: string
   gpa?: string

@@ -2,6 +2,7 @@ import type {
   ApplicationStatus,
   AttachmentType,
   EmploymentType,
+  HeaderFieldVisibility,
   InterviewType,
   ResumeSectionKey,
   SalaryPeriod,
@@ -35,6 +36,16 @@ export const STATUS_DOT_CLASS: Record<ApplicationStatus, string> = {
   interviewing: 'bg-status-interviewing',
   rejected: 'bg-status-rejected',
   offer: 'bg-status-offer',
+}
+
+/** Tinted pill classes for each status. */
+export const STATUS_TINT_CLASS: Record<ApplicationStatus, string> = {
+  saved: 'bg-status-saved/10 text-status-saved',
+  applied: 'bg-status-applied/10 text-status-applied',
+  heard_back: 'bg-status-heard-back/10 text-status-heard-back',
+  interviewing: 'bg-status-interviewing/10 text-status-interviewing',
+  rejected: 'bg-status-rejected/10 text-status-rejected',
+  offer: 'bg-status-offer/10 text-status-offer',
 }
 
 export const WORK_MODE_LABELS: Record<WorkMode, string> = {
@@ -90,9 +101,9 @@ export const SECTION_LABELS: Record<ResumeSectionKey, string> = {
 export const DEFAULT_SECTION_ORDER: ResumeSectionKey[] = [
   'summary',
   'contact',
+  'skills',
   'experience',
   'education',
-  'skills',
   'projects',
   'certifications',
   'languages',
@@ -107,4 +118,21 @@ export const DEFAULT_SECTION_VISIBILITY: Record<ResumeSectionKey, boolean> = {
   projects: true,
   certifications: true,
   languages: true,
+}
+
+export const HEADER_FIELD_LABELS: Record<keyof HeaderFieldVisibility, string> =
+  {
+    headline: 'Headline',
+    location: 'Location',
+    phone: 'Phone',
+    email: 'Email',
+    links: 'Links',
+  }
+
+export const DEFAULT_HEADER_FIELDS: HeaderFieldVisibility = {
+  headline: true,
+  location: true,
+  phone: true,
+  email: true,
+  links: true,
 }

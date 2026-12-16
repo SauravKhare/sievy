@@ -17,19 +17,21 @@ export function EmptyState({
     <div
       data-slot="empty-state"
       className={cn(
-        'flex flex-col items-center justify-center gap-3 px-6 py-14 text-center',
+        'flex flex-col items-center justify-center gap-5 px-6 py-20 text-center',
         className,
       )}
     >
       {icon ? (
-        <span className="bg-muted text-muted-foreground flex size-10 items-center justify-center rounded-full [&_svg]:size-5">
+        <span className="bg-brand-soft text-brand ring-brand/15 flex size-14 items-center justify-center rounded-2xl ring-1 [&_svg]:size-6">
           {icon}
         </span>
       ) : null}
-      <div className="space-y-1">
-        <h3 className="text-sm font-semibold">{title}</h3>
+      <div className="space-y-2">
+        <h3 className="font-display text-[1.9rem] leading-tight font-normal tracking-[-0.015em]">
+          {title}
+        </h3>
         {description ? (
-          <p className="text-muted-foreground mx-auto max-w-sm text-sm">
+          <p className="text-muted-foreground mx-auto max-w-md text-base leading-relaxed">
             {description}
           </p>
         ) : null}

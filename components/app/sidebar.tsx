@@ -10,9 +10,13 @@ import {
   Settings,
 } from 'lucide-react'
 
-import { SectionLabel } from '@/components/app/section-label'
+import { Eyebrow } from '@/components/app/eyebrow'
+import { Wordmark } from '@/components/app/wordmark'
+import {
+  useSessionUser,
+  userInitials,
+} from '@/components/auth/session-provider'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
-import { DEMO_USER } from '@/lib/data/fixtures'
 import { useAppStore } from '@/lib/data/store'
 import { cn } from '@/lib/utils'
 
@@ -31,6 +35,10 @@ export function Sidebar({
   className?: string
 }) {
   const pathname = usePathname()
+  const user = useSessionUser()
+  const storeReady = useAppStore(
+    (state) => state.hydrated && state.activeUserId === user.id,
+  )
   const jobCount = useAppStore((state) => state.jobs.length)
 
   const isActive = (href: string) =>
@@ -38,15 +46,9 @@ export function Sidebar({
 
   return (
     <div className={cn('flex h-full flex-col gap-1 p-4', className)}>
-      <Link
-        href="/"
-        onClick={onNavigate}
-        className="px-2 text-lg font-bold tracking-[-0.06em]"
-      >
-        seewe<span className="text-focus">.</span>
-      </Link>
+      <Wordmark onClick={onNavigate} className="px-2.5 py-1 text-[1.2rem]" />
 
-      <SectionLabel className="mt-8 mb-1 px-2">Workspace</SectionLabel>
+      <Eyebrow className="mt-8 mb-2 px-2.5">Workspace</Eyebrow>
       {NAV_ITEMS.map((item) => {
         const active = isActive(item.href)
         return (
@@ -55,16 +57,23 @@ export function Sidebar({
             href={item.href}
             onClick={onNavigate}
             className={cn(
-              'flex items-center gap-2.5 rounded-md px-2 py-2 text-sm transition-colors',
+              'flex min-h-10 items-center gap-3 rounded-lg px-2.5 py-2 text-sm transition-colors',
               active
-                ? 'bg-muted text-foreground font-medium'
-                : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
+                ? 'bg-brand-soft text-brand font-medium'
+                : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground',
             )}
           >
-            <item.icon className="size-4" />
+            <item.icon className="size-[18px]" strokeWidth={1.8} />
             <span className="flex-1">{item.label}</span>
-            {item.href === '/jobs' && jobCount > 0 ? (
-              <span className="bg-muted text-muted-foreground rounded-full px-1.5 text-[10px] font-medium">
+            {storeReady && item.href === '/jobs' && jobCount > 0 ? (
+              <span
+                className={cn(
+                  'text-2xs min-w-5 rounded-full px-1.5 py-0.5 text-center font-mono leading-none tabular-nums',
+                  active
+                    ? 'bg-brand/15 text-brand'
+                    : 'bg-muted text-muted-foreground',
+                )}
+              >
                 {jobCount}
               </span>
             ) : null}
@@ -78,26 +87,26 @@ export function Sidebar({
         href="/settings"
         onClick={onNavigate}
         className={cn(
-          'flex items-center gap-2.5 rounded-md px-2 py-2 text-sm transition-colors',
+          'flex min-h-10 items-center gap-3 rounded-lg px-2.5 py-2 text-sm transition-colors',
           isActive('/settings')
-            ? 'bg-muted text-foreground font-medium'
-            : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
+            ? 'bg-brand-soft text-brand font-medium'
+            : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground',
         )}
       >
-        <Settings className="size-4" />
+        <Settings className="size-[18px]" strokeWidth={1.8} />
         Settings
       </Link>
 
-      <div className="mt-3 flex items-center gap-2.5 border-t pt-4">
-        <Avatar size="sm">
-          <AvatarFallback>{DEMO_USER.initials}</AvatarFallback>
+      <div className="border-border/80 mt-3 flex items-center gap-3 border-t pt-4">
+        <Avatar>
+          <AvatarFallback>{userInitials(user)}</AvatarFallback>
         </Avatar>
         <span className="min-w-0">
-          <strong className="block truncate text-xs font-medium">
-            {DEMO_USER.name}
+          <strong className="block truncate text-sm font-medium">
+            {user.name}
           </strong>
-          <small className="text-muted-foreground block text-xs">
-            Free plan
+          <small className="text-muted-foreground block truncate text-xs">
+            {user.email}
           </small>
         </span>
       </div>

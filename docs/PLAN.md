@@ -63,16 +63,16 @@ Status enum (`saved/applied/heard_back/interviewing/rejected/offer`) with an **o
 
 ## Tech stack
 
-| Area             | Choice                                                                        | Why                                                                  |
-| ---------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| Framework        | **Next.js** (App Router) + **Shadcn/ui** + **Tailwind**                       | Single deployable app                                                |
-| ORM / migrations | **Drizzle** + `drizzle-kit generate`                                          | Type-first, Postgres enums/jsonb, typed RLS-friendly                 |
-| Database         | **Postgres** (Neon prod; external local Postgres dev, no Compose)             | RLS per user, jsonb snapshots, enums                                 |
-| Auth             | **better-auth** (email+password now; Google/GitHub post-deploy)               | Postgres adapter, session cookie                                     |
-| Document storage | **Cloudflare R2** prod / **local filesystem** dev, signed URLs                | Private ATS PDFs + attachments never publicly served                 |
-| Media            | **Cloudinary** (images + video; app assets + user media)                      | Optimized transforms, no binary in git or DB                         |
-| Resume rendering | **`@react-pdf/renderer`** (client preview + server render)                    | True vector PDF; one document shared by preview and server            |
-| Deployment       | Vercel + Neon Postgres + R2 + Cloudinary                                      | Managed, cheap; local DB and FS storage for dev                      |
+| Area             | Choice                                                            | Why                                                        |
+| ---------------- | ----------------------------------------------------------------- | ---------------------------------------------------------- |
+| Framework        | **Next.js** (App Router) + **Shadcn/ui** + **Tailwind**           | Single deployable app                                      |
+| ORM / migrations | **Drizzle** + `drizzle-kit generate`                              | Type-first, Postgres enums/jsonb, typed RLS-friendly       |
+| Database         | **Postgres** (Neon prod; external local Postgres dev, no Compose) | RLS per user, jsonb snapshots, enums                       |
+| Auth             | **better-auth** (email+password now; Google/GitHub post-deploy)   | Postgres adapter, session cookie                           |
+| Document storage | **Cloudflare R2** prod / **local filesystem** dev, signed URLs    | Private ATS PDFs + attachments never publicly served       |
+| Media            | **Cloudinary** (images + video; app assets + user media)          | Optimized transforms, no binary in git or DB               |
+| Resume rendering | **`@react-pdf/renderer`** (client preview + server render)        | True vector PDF; one document shared by preview and server |
+| Deployment       | Vercel + Neon Postgres + R2 + Cloudinary                          | Managed, cheap; local DB and FS storage for dev            |
 
 ### Security model (privacy core)
 
@@ -116,3 +116,22 @@ Full data model, ERD, and Postgres schema live in **`DATABASE.md`** (companion d
 - ATS score/benchmarking.
 - Multiple "professional profiles" (masters) per user.
 - Auto-fetch of JD from URL.
+
+## Phase 1.5.6 — Homepage redesign & PDF parity
+
+- [x] **Homepage (v2)**: Rewrite `app/(marketing)/page.tsx` to match `seewe-v2-homepage/app/page.tsx` structure (Hero, Problem, Solution, Tracking, How it works). Keep only homepage touched. Treat v2 as read-only reference.
+- [x] **Compact preview**: Add `compact?: boolean` to `ResumePaper` and thread through `AtsParsePanel` (default false). For landing hero preview, use compact.
+- [x] **Landing polish**: Update `MarketingNav` and `MarketingFooter` to match v2 style while preserving existing links (`#product`, `#how`, Sign in/Start free); no rotate on hero panel; keep word count caption; minimal landing-only CSS.
+- [x] **PDF parity**: Adjust `lib/resume.ts` and `lib/pdf/ats-document.tsx` to match `Saurav_Khare_Resume_2026.pdf` (company,title order; meta line `range | location`; education comma; spacing).
+- [x] **Live editing preview (not PDF)**: Ensure Tailoring editor has a prominent real-time visual preview of current `data` (keep `ResumePaper` as Visual). If adding "Preview" pane/split, prefer live `ResumePaper` over iframe PDF. PDF toggle/view may remain as export preview (optional). Focus on making edits reflect instantly without rendering full PDF.
+- [x] **Docs**: Update `docs/DEVELOPMENT.md`, `docs/UI.md`.
+
+## Phase 1.5.7 — Reference template parity
+
+- [x] **Font**: Bundle Liberation Serif and switch the resume family from EB Garamond (`public/fonts`, `globals.css`, `lib/pdf/ats-document.tsx`).
+- [x] **Layout**: Rewrite `lib/resume.ts` to a single-column model; `ResumePaper` (DOM) and `AtsDocument` (PDF) both render the template: structured header, heading + rule per section, two-row entries with right-aligned meta.
+- [x] **Inline formatting**: `lib/markdown.ts` parses bold, italic, underline, links, and lists in the summary, experience bodies, and lines; shared by the preview and PDF.
+- [x] **Header config**: `headerFields` on `Resume` / `TailoredResumeData`, edited via a compact popover in the editor and onboarding preview.
+- [x] **Education location** field added end to end; hyphenation disabled to match wrapping.
+- [x] **Phase 1 fake login**: the temporary client-side login was replaced by Better Auth in Phase 2.1. No fixed demo account remains; see `docs/DEVELOPMENT.md` for the authentication foundation and the remaining data-layer roadmap.
+- [x] **Verify**: pixel-diff against `resume_template.pdf`; `pnpm lint`, `pnpm typecheck`, `pnpm build`.

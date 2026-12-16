@@ -193,15 +193,15 @@ export function EditorPage({ jobId }: { jobId?: string }) {
     : `${company?.name ?? 'Application'} — ${job?.position ?? ''}`
 
   return (
-    <div className="space-y-4">
-      <div className="bg-background/80 sticky top-16 z-20 -mx-4 flex flex-wrap items-center gap-3 border-b px-4 py-2.5 backdrop-blur lg:-mx-8 lg:px-8">
+    <div className="space-y-6">
+      <div className="bg-card/90 border-border/80 shadow-card sticky top-20 z-20 flex flex-wrap items-center gap-3 rounded-xl border px-4 py-2.5 backdrop-blur-md">
         <Link
           href={standalone ? '/dashboard' : `/jobs/${jobId}`}
-          className="text-muted-foreground hover:text-foreground flex items-center gap-1 text-xs"
+          className="text-muted-foreground hover:text-foreground focus-visible:ring-ring flex items-center gap-1.5 rounded-md text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none"
         >
-          <ArrowLeft className="size-3.5" /> Back
+          <ArrowLeft className="size-4" /> Back
         </Link>
-        <span className="min-w-0 truncate text-sm font-medium">
+        <span className="min-w-0 truncate text-base font-medium">
           {contextLabel}
         </span>
 
@@ -214,7 +214,7 @@ export function EditorPage({ jobId }: { jobId?: string }) {
               )}
             >
               v{version}
-              <ChevronDown className="size-3" />
+              <ChevronDown className="size-3.5" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">
               <DropdownMenuLabel>Versions</DropdownMenuLabel>
@@ -229,12 +229,12 @@ export function EditorPage({ jobId }: { jobId?: string }) {
             </DropdownMenuContent>
           </DropdownMenu>
         ) : (
-          <span className="text-muted-foreground border-border rounded-full border px-2 py-0.5 text-xs">
+          <span className="text-muted-foreground border-border rounded-full border px-2.5 py-1 text-xs leading-none">
             Draft
           </span>
         )}
 
-        <span className="text-muted-foreground hidden text-xs sm:inline">
+        <span className="text-muted-foreground hidden text-sm sm:inline">
           {dirty
             ? 'Unsaved changes'
             : version > 0
@@ -246,7 +246,6 @@ export function EditorPage({ jobId }: { jobId?: string }) {
           <Button
             type="button"
             variant="outline"
-            size="sm"
             className="hidden lg:inline-flex"
             onClick={save}
           >
@@ -254,12 +253,11 @@ export function EditorPage({ jobId }: { jobId?: string }) {
           </Button>
           <Button
             type="button"
-            size="sm"
             className="hidden lg:inline-flex"
             onClick={() => setDialogOpen(true)}
             disabled={generating}
           >
-            <Download className="size-3.5" /> Download
+            <Download className="size-4" /> Download
           </Button>
         </div>
       </div>
@@ -271,11 +269,10 @@ export function EditorPage({ jobId }: { jobId?: string }) {
         jobSkills={editorSkills}
       />
 
-      <div className="bg-background/95 sticky bottom-0 z-20 -mx-4 flex items-center gap-2 border-t px-4 py-2.5 backdrop-blur lg:hidden">
+      <div className="bg-card/95 border-border/80 shadow-lift sticky bottom-4 z-20 flex items-center gap-2.5 rounded-xl border p-2.5 backdrop-blur-md lg:hidden">
         <Button
           type="button"
           variant="outline"
-          size="sm"
           className="flex-1"
           onClick={save}
         >
@@ -283,12 +280,11 @@ export function EditorPage({ jobId }: { jobId?: string }) {
         </Button>
         <Button
           type="button"
-          size="sm"
           className="flex-1"
           onClick={() => setDialogOpen(true)}
           disabled={generating}
         >
-          <Download className="size-3.5" /> Download
+          <Download className="size-4" /> Download
         </Button>
       </div>
 

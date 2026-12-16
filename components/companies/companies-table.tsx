@@ -1,23 +1,13 @@
 'use client'
 
-import { useState } from 'react'
+import Link from 'next/link'
 import { Building2, Pencil, Plus } from 'lucide-react'
 
+import { CompanyAvatar } from '@/components/app/company-avatar'
 import { EmptyState } from '@/components/app/empty-state'
-import { Field } from '@/components/app/field'
 import { PageHeading } from '@/components/app/page-heading'
-import { Panel } from '@/components/app/panel'
-import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
-import { Textarea } from '@/components/ui/textarea'
+import { Surface } from '@/components/app/surface'
+import { buttonVariants } from '@/components/ui/button'
 import {
   Table,
   TableBody,
@@ -27,73 +17,13 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { useAppStore } from '@/lib/data/store'
-import type { Company } from '@/lib/types'
-
-interface Draft {
-  id?: string
-  name: string
-  website: string
-  careersUrl: string
-  industry: string
-  size: string
-  notes: string
-}
-
-const EMPTY: Draft = {
-  name: '',
-  website: '',
-  careersUrl: '',
-  industry: '',
-  size: '',
-  notes: '',
-}
+import { cn } from '@/lib/utils'
 
 export function CompaniesTable() {
   const companies = useAppStore((state) => state.companies)
   const jobs = useAppStore((state) => state.jobs)
 
-  const [open, setOpen] = useState(false)
-  const [draft, setDraft] = useState<Draft>(EMPTY)
-
   const sorted = [...companies].sort((a, b) => a.name.localeCompare(b.name))
-
-  function openNew() {
-    setDraft(EMPTY)
-    setOpen(true)
-  }
-
-  function openEdit(company: Company) {
-    setDraft({
-      id: company.id,
-      name: company.name,
-      website: company.website ?? '',
-      careersUrl: company.careersUrl ?? '',
-      industry: company.industry ?? '',
-      size: company.size ?? '',
-      notes: company.notes ?? '',
-    })
-    setOpen(true)
-  }
-
-  function save() {
-    if (!draft.name.trim()) return
-    const store = useAppStore.getState()
-    const patch = {
-      name: draft.name.trim(),
-      website: draft.website || undefined,
-      careersUrl: draft.careersUrl || undefined,
-      industry: draft.industry || undefined,
-      size: draft.size || undefined,
-      notes: draft.notes || undefined,
-    }
-    if (draft.id) {
-      store.updateCompany(draft.id, patch)
-    } else {
-      const created = store.createCompany(draft.name.trim())
-      store.updateCompany(created.id, patch)
-    }
-    setOpen(false)
-  }
 
   return (
     <div className="space-y-6">
@@ -102,22 +32,28 @@ export function CompaniesTable() {
         title="Companies"
         description="Reused automatically when you add a job."
         actions={
-          <Button type="button" size="sm" onClick={openNew}>
+          <Link
+            href="/companies/new"
+            className={cn(buttonVariants({ size: 'sm' }))}
+          >
             <Plus className="size-3.5" /> New company
-          </Button>
+          </Link>
         }
       />
 
-      <Panel className="overflow-hidden">
+      <Surface className="overflow-hidden">
         {sorted.length === 0 ? (
           <EmptyState
             icon={<Building2 />}
             title="No companies yet"
             description="Add a company to reuse it across applications."
             action={
-              <Button type="button" size="sm" onClick={openNew}>
+              <Link
+                href="/companies/new"
+                className={cn(buttonVariants({ size: 'sm' }))}
+              >
                 <Plus className="size-3.5" /> New company
-              </Button>
+              </Link>
             }
           />
         ) : (
@@ -139,9 +75,17 @@ export function CompaniesTable() {
                   (job) => job.companyId === company.id,
                 ).length
                 return (
-                  <TableRow key={company.id}>
+                  <TableRow key={company.id} className="relative">
                     <TableCell className="pl-5 font-medium">
-                      {company.name}
+                      <Link
+                        href={`/companies/${company.id}/edit`}
+                        aria-label={`Edit ${company.name}`}
+                        className="focus-visible:ring-ring absolute inset-0 rounded-sm focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
+                      />
+                      <span className="flex items-center gap-2.5">
+                        <CompanyAvatar name={company.name} size="sm" />
+                        {company.name}
+                      </span>
                     </TableCell>
                     <TableCell className="text-muted-foreground hidden md:table-cell">
                       {company.website || '—'}
@@ -158,16 +102,16 @@ export function CompaniesTable() {
                     <TableCell className="text-right tabular-nums">
                       {count}
                     </TableCell>
-                    <TableCell className="pr-5 text-right">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon-sm"
+                    <TableCell className="relative z-10 pr-5 text-right">
+                      <Link
+                        href={`/companies/${company.id}/edit`}
                         aria-label={`Edit ${company.name}`}
-                        onClick={() => openEdit(company)}
+                        className={cn(
+                          buttonVariants({ variant: 'ghost', size: 'icon-sm' }),
+                        )}
                       >
                         <Pencil className="size-3.5" />
-                      </Button>
+                      </Link>
                     </TableCell>
                   </TableRow>
                 )
@@ -175,94 +119,7 @@ export function CompaniesTable() {
             </TableBody>
           </Table>
         )}
-      </Panel>
-
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
-              {draft.id ? 'Edit company' : 'New company'}
-            </DialogTitle>
-            <DialogDescription>
-              Companies are reused when you add a job.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="grid gap-3">
-            <Field label="Name">
-              <Input
-                value={draft.name}
-                onChange={(event) =>
-                  setDraft({ ...draft, name: event.target.value })
-                }
-              />
-            </Field>
-            <div className="grid grid-cols-2 gap-3">
-              <Field label="Website">
-                <Input
-                  value={draft.website}
-                  onChange={(event) =>
-                    setDraft({ ...draft, website: event.target.value })
-                  }
-                />
-              </Field>
-              <Field label="Careers URL">
-                <Input
-                  value={draft.careersUrl}
-                  onChange={(event) =>
-                    setDraft({ ...draft, careersUrl: event.target.value })
-                  }
-                />
-              </Field>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <Field label="Industry">
-                <Input
-                  value={draft.industry}
-                  onChange={(event) =>
-                    setDraft({ ...draft, industry: event.target.value })
-                  }
-                />
-              </Field>
-              <Field label="Size">
-                <Input
-                  value={draft.size}
-                  placeholder="50-200"
-                  onChange={(event) =>
-                    setDraft({ ...draft, size: event.target.value })
-                  }
-                />
-              </Field>
-            </div>
-            <Field label="Notes">
-              <Textarea
-                rows={2}
-                value={draft.notes}
-                onChange={(event) =>
-                  setDraft({ ...draft, notes: event.target.value })
-                }
-              />
-            </Field>
-          </div>
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setOpen(false)}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              disabled={!draft.name.trim()}
-              onClick={save}
-            >
-              {draft.id ? 'Save company' : 'Add company'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      </Surface>
     </div>
   )
 }

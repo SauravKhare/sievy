@@ -5,17 +5,10 @@ import { Plus } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { Field } from '@/components/app/field'
+import { FormDialog } from '@/components/app/form-dialog'
 import { SelectField } from '@/components/app/select-field'
 import { StatusPill } from '@/components/app/status-pill'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
 import { Textarea } from '@/components/ui/textarea'
 import { STATUS_DOT_CLASS, STATUS_LABELS, STATUS_ORDER } from '@/lib/constants'
 import { useAppStore } from '@/lib/data/store'
@@ -58,8 +51,7 @@ export function StatusTimeline({ jobId }: { jobId: string }) {
       <p className="sr-only" role="status" aria-live="polite">
         {job ? `Current status: ${STATUS_LABELS[job.status]}` : ''}
       </p>
-      <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold">Status timeline</h2>
+      <div className="flex justify-end">
         <Button type="button" variant="outline" size="sm" onClick={openDialog}>
           <Plus className="size-3.5" /> Change status
         </Button>
@@ -68,13 +60,13 @@ export function StatusTimeline({ jobId }: { jobId: string }) {
       {entries.length === 0 ? (
         <p className="text-muted-foreground text-sm">No status history yet.</p>
       ) : (
-        <ol className="relative space-y-4 border-l pl-5">
+        <ol className="border-border relative space-y-4 border-l pl-5">
           {entries.map((entry) => (
             <li key={entry.id} className="relative">
               <span
                 aria-hidden
                 className={cn(
-                  'absolute top-1 -left-[1.4375rem] size-2.5 rounded-full ring-4 ring-background',
+                  'ring-background absolute top-1 -left-[1.4375rem] size-2.5 rounded-full ring-4',
                   STATUS_DOT_CLASS[entry.status],
                 )}
               />
@@ -85,58 +77,40 @@ export function StatusTimeline({ jobId }: { jobId: string }) {
                 </time>
               </div>
               {entry.note ? (
-                <p className="text-muted-foreground mt-1 text-sm">{entry.note}</p>
+                <p className="text-muted-foreground mt-1 text-sm">
+                  {entry.note}
+                </p>
               ) : null}
             </li>
           ))}
         </ol>
       )}
 
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Change status</DialogTitle>
-            <DialogDescription>
-              Add a note so the timeline explains why it changed.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-3">
-            <Field label="New status">
-              <SelectField
-                value={status}
-                onChange={(value) => setStatus(value as ApplicationStatus)}
-                options={STATUS_OPTIONS}
-              />
-            </Field>
-            <Field label="Note" hint="Required.">
-              <Textarea
-                rows={3}
-                value={note}
-                onChange={(event) => setNote(event.target.value)}
-                placeholder="Recruiter scheduled a technical screen."
-              />
-            </Field>
-          </div>
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setOpen(false)}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              disabled={note.trim().length === 0}
-              onClick={submit}
-            >
-              Save status
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <FormDialog
+        open={open}
+        onOpenChange={setOpen}
+        title="Change status"
+        description="Add a note so the timeline explains why it changed."
+        submitLabel="Save status"
+        submitDisabled={note.trim().length === 0}
+        onSubmit={submit}
+      >
+        <Field label="New status">
+          <SelectField
+            value={status}
+            onChange={(value) => setStatus(value as ApplicationStatus)}
+            options={STATUS_OPTIONS}
+          />
+        </Field>
+        <Field label="Note" hint="Required.">
+          <Textarea
+            rows={3}
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
+            placeholder="Recruiter scheduled a technical screen."
+          />
+        </Field>
+      </FormDialog>
     </div>
   )
 }

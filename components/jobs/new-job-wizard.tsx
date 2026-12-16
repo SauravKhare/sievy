@@ -14,10 +14,13 @@ import {
 import { toast } from 'sonner'
 
 import { Combobox } from '@/components/app/combobox'
+import { CurrencyInput, CurrencySelect } from '@/components/app/currency-input'
+import { DatePicker } from '@/components/app/date-picker'
 import { EmptyState } from '@/components/app/empty-state'
 import { Field } from '@/components/app/field'
 import { ResumePreviewCard } from '@/components/app/resume-preview-card'
-import { SectionLabel } from '@/components/app/section-label'
+import { Section } from '@/components/app/section'
+import { PageHeading } from '@/components/app/page-heading'
 import { SelectField } from '@/components/app/select-field'
 import { TailoringEditor } from '@/components/editor/tailoring-editor'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -29,6 +32,8 @@ import {
   WORK_MODE_LABELS,
 } from '@/lib/constants'
 import { useAppStore, type CreateJobInput } from '@/lib/data/store'
+import { detectCurrency } from '@/lib/currency'
+import { skillsMatch } from '@/lib/skills'
 import { hasMaster, tailoredFromMaster } from '@/lib/tailoring'
 import type {
   EmploymentType,
@@ -89,6 +94,9 @@ export function NewJobWizard({ jobId }: { jobId?: string }) {
   const [salaryMax, setSalaryMax] = useState(
     existingJob?.salaryMax ? String(existingJob.salaryMax) : '',
   )
+  const [currency, setCurrency] = useState(
+    existingJob?.salaryCurrency ?? detectCurrency(),
+  )
   const [salaryPeriod, setSalaryPeriod] = useState<SalaryPeriod>(
     existingJob?.salaryPeriod ?? 'yearly',
   )
@@ -147,7 +155,7 @@ export function NewJobWizard({ jobId }: { jobId?: string }) {
   if (!hasMaster(master)) {
     return (
       <div className="space-y-6">
-        <SectionLabel>New application</SectionLabel>
+        <PageHeading eyebrow="New application" title="New job" />
         <EmptyState
           icon={<FileText />}
           title="Build your master resume first"
@@ -193,8 +201,7 @@ export function NewJobWizard({ jobId }: { jobId?: string }) {
     companyName.trim().length > 0 && position.trim().length > 0
 
   function addSkill(name: string) {
-    if (skills.some((row) => row.name.toLowerCase() === name.toLowerCase()))
-      return
+    if (skills.some((row) => skillsMatch(row.name, name))) return
     setSkills((current) => [...current, { name, required: true }])
   }
 
@@ -213,7 +220,7 @@ export function NewJobWizard({ jobId }: { jobId?: string }) {
       employmentType: employmentType || undefined,
       salaryMin: salaryMin ? Number(salaryMin) : undefined,
       salaryMax: salaryMax ? Number(salaryMax) : undefined,
-      salaryCurrency: 'USD',
+      salaryCurrency: currency,
       salaryPeriod,
       expectedSalary: expectedSalary ? Number(expectedSalary) : undefined,
       equity: equity || undefined,
@@ -303,42 +310,38 @@ export function NewJobWizard({ jobId }: { jobId?: string }) {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <SectionLabel>
-            {existingJob ? 'Edit application' : 'New application'}
-          </SectionLabel>
-          <h1 className="text-2xl font-semibold tracking-[-0.02em]">
-            {existingJob
-              ? 'Update and tailor'
-              : 'Track a job and tailor a resume'}
-          </h1>
-        </div>
-        <Link
-          href="/jobs"
-          className="text-muted-foreground hover:text-foreground flex items-center gap-1 text-xs"
-        >
-          <ArrowLeft className="size-3.5" /> Cancel
-        </Link>
-      </div>
+    <div className="max-w-[68rem] space-y-7">
+      <PageHeading
+        eyebrow={existingJob ? 'Edit application' : 'New application'}
+        title={
+          existingJob ? 'Update and tailor' : 'Track a job and tailor a resume'
+        }
+        actions={
+          <Link
+            href="/jobs"
+            className="text-muted-foreground hover:text-foreground focus-visible:ring-ring flex items-center gap-1.5 rounded-md text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none"
+          >
+            <ArrowLeft className="size-4" /> Cancel
+          </Link>
+        }
+      />
 
-      <ol className="flex flex-wrap items-center gap-2">
+      <ol className="flex flex-wrap items-center gap-x-3 gap-y-2">
         {STEPS.map((label, index) => {
           const done = index < step
           const active = index === step
           return (
-            <li key={label} className="flex items-center gap-2">
+            <li key={label} className="flex items-center gap-2.5">
               <span
                 className={cn(
-                  'flex size-6 items-center justify-center rounded-full border text-xs',
+                  'flex size-7 items-center justify-center rounded-full border text-xs font-medium',
                   done &&
                     'bg-primary text-primary-foreground border-transparent',
                   active && 'border-focus text-focus',
                   !done && !active && 'text-muted-foreground',
                 )}
               >
-                {done ? <Check className="size-3" /> : index + 1}
+                {done ? <Check className="size-3.5" /> : index + 1}
               </span>
               <span
                 className={cn(
@@ -349,139 +352,165 @@ export function NewJobWizard({ jobId }: { jobId?: string }) {
                 {label}
               </span>
               {index < STEPS.length - 1 ? (
-                <span className="bg-border mx-1 hidden h-px w-6 sm:block" />
+                <span className="bg-border mx-1 hidden h-px w-8 sm:block" />
               ) : null}
             </li>
           )
         })}
       </ol>
 
-      <div className="bg-card rounded-md border p-5">
+      <div>
         {step === 0 ? (
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Company" hint="Suggestions reuse existing companies.">
-              <Combobox
-                options={companyOptions}
-                value={companyName}
-                onSelect={setCompanyName}
-                onCreate={setCompanyName}
-                placeholder="Select or add a company"
-                searchPlaceholder="Search companies..."
-                createLabel="Use"
-              />
-            </Field>
-            <Field label="Position">
-              <Input
-                value={position}
-                onChange={(event) => setPosition(event.target.value)}
-              />
-            </Field>
-            <Field label="Location">
-              <Input
-                value={location}
-                onChange={(event) => setLocation(event.target.value)}
-              />
-            </Field>
-            <Field label="Work mode">
-              <SelectField
-                value={workMode}
-                onChange={(value) => setWorkMode(value as WorkMode)}
-                options={WORK_MODE_OPTIONS}
-                placeholder="Select"
-              />
-            </Field>
-            <Field label="Employment type">
-              <SelectField
-                value={employmentType}
-                onChange={(value) => setEmploymentType(value as EmploymentType)}
-                options={EMPLOYMENT_OPTIONS}
-                placeholder="Select"
-              />
-            </Field>
-            <Field label="Source">
-              <Input
-                value={source}
-                placeholder="LinkedIn, referral, company site"
-                onChange={(event) => setSource(event.target.value)}
-              />
-            </Field>
-            <Field label="Job URL">
-              <Input
-                value={jobUrl}
-                placeholder="company.com/jobs/role"
-                onChange={(event) => setJobUrl(event.target.value)}
-              />
-            </Field>
-            <Field
-              label="Applied date"
-              hint="Leave empty until you have applied."
-            >
-              <Input
-                type="date"
-                value={appliedDate}
-                onChange={(event) => setAppliedDate(event.target.value)}
-              />
-            </Field>
-            <Field label="Next follow-up">
-              <Input
-                type="date"
-                value={nextFollowUpDate}
-                onChange={(event) => setNextFollowUpDate(event.target.value)}
-              />
-            </Field>
-            <Field label="Salary min">
-              <Input
-                type="number"
-                value={salaryMin}
-                onChange={(event) => setSalaryMin(event.target.value)}
-              />
-            </Field>
-            <Field label="Salary max">
-              <Input
-                type="number"
-                value={salaryMax}
-                onChange={(event) => setSalaryMax(event.target.value)}
-              />
-            </Field>
-            <Field label="Salary period">
-              <SelectField
-                value={salaryPeriod}
-                onChange={(value) => setSalaryPeriod(value as SalaryPeriod)}
-                options={PERIOD_OPTIONS}
-              />
-            </Field>
-            <Field label="Expected salary">
-              <Input
-                type="number"
-                value={expectedSalary}
-                onChange={(event) => setExpectedSalary(event.target.value)}
-              />
-            </Field>
-            <Field label="Equity">
-              <Input
-                value={equity}
-                onChange={(event) => setEquity(event.target.value)}
-              />
-            </Field>
-            <Field label="Bonus">
-              <Input
-                value={bonus}
-                onChange={(event) => setBonus(event.target.value)}
-              />
-            </Field>
-            <Field label="Benefits" className="sm:col-span-2">
-              <Input
-                value={benefits}
-                onChange={(event) => setBenefits(event.target.value)}
-              />
-            </Field>
-            <Field label="Notes" className="sm:col-span-2">
+          <div className="space-y-4">
+            <Section title="Role" collapsible={false}>
+              <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
+                <Field
+                  label="Company"
+                  hint="Suggestions reuse existing companies."
+                >
+                  <Combobox
+                    options={companyOptions}
+                    value={companyName}
+                    onSelect={setCompanyName}
+                    onCreate={setCompanyName}
+                    placeholder="Select or add a company"
+                    searchPlaceholder="Search companies..."
+                    createLabel="Use"
+                  />
+                </Field>
+                <Field label="Position">
+                  <Input
+                    value={position}
+                    onChange={(event) => setPosition(event.target.value)}
+                  />
+                </Field>
+                <Field label="Location">
+                  <Input
+                    value={location}
+                    onChange={(event) => setLocation(event.target.value)}
+                  />
+                </Field>
+                <Field label="Work mode">
+                  <SelectField
+                    value={workMode}
+                    onChange={(value) => setWorkMode(value as WorkMode)}
+                    options={WORK_MODE_OPTIONS}
+                    placeholder="Select"
+                  />
+                </Field>
+                <Field label="Employment type">
+                  <SelectField
+                    value={employmentType}
+                    onChange={(value) =>
+                      setEmploymentType(value as EmploymentType)
+                    }
+                    options={EMPLOYMENT_OPTIONS}
+                    placeholder="Select"
+                  />
+                </Field>
+                <Field label="Source">
+                  <Input
+                    value={source}
+                    placeholder="LinkedIn, referral, company site"
+                    onChange={(event) => setSource(event.target.value)}
+                  />
+                </Field>
+                <Field label="Job URL">
+                  <Input
+                    value={jobUrl}
+                    placeholder="company.com/jobs/role"
+                    onChange={(event) => setJobUrl(event.target.value)}
+                  />
+                </Field>
+                <Field
+                  label="Applied date"
+                  hint="Leave empty until you have applied."
+                >
+                  <DatePicker
+                    value={appliedDate}
+                    placeholder="Not applied yet"
+                    onChange={(value) => setAppliedDate(value ?? '')}
+                  />
+                </Field>
+                <Field label="Next follow-up">
+                  <DatePicker
+                    value={nextFollowUpDate}
+                    placeholder="No follow-up"
+                    onChange={(value) => setNextFollowUpDate(value ?? '')}
+                  />
+                </Field>
+              </div>
+            </Section>
+
+            <Section title="Compensation" collapsible={false}>
+              <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
+                <Field label="Salary min">
+                  <CurrencyInput
+                    value={salaryMin}
+                    onChange={setSalaryMin}
+                    currency={currency}
+                    placeholder="0"
+                  />
+                </Field>
+                <Field label="Salary max">
+                  <CurrencyInput
+                    value={salaryMax}
+                    onChange={setSalaryMax}
+                    currency={currency}
+                    placeholder="0"
+                  />
+                </Field>
+                <Field label="Currency">
+                  <CurrencySelect
+                    value={currency}
+                    onChange={setCurrency}
+                    aria-label="Currency"
+                  />
+                </Field>
+                <Field label="Salary period">
+                  <SelectField
+                    value={salaryPeriod}
+                    onChange={(value) => setSalaryPeriod(value as SalaryPeriod)}
+                    options={PERIOD_OPTIONS}
+                  />
+                </Field>
+                <Field label="Expected salary" className="sm:col-span-2">
+                  <CurrencyInput
+                    value={expectedSalary}
+                    onChange={setExpectedSalary}
+                    currency={currency}
+                    placeholder="0"
+                  />
+                </Field>
+                <Field label="Equity">
+                  <Input
+                    value={equity}
+                    onChange={(event) => setEquity(event.target.value)}
+                  />
+                </Field>
+                <Field label="Bonus">
+                  <Input
+                    value={bonus}
+                    onChange={(event) => setBonus(event.target.value)}
+                  />
+                </Field>
+                <Field label="Benefits" className="sm:col-span-2">
+                  <Input
+                    value={benefits}
+                    onChange={(event) => setBenefits(event.target.value)}
+                  />
+                </Field>
+              </div>
+            </Section>
+
+            <Section title="Notes" collapsible={false}>
               <Textarea
-                rows={3}
+                aria-label="Notes"
+                rows={4}
                 value={notes}
                 onChange={(event) => setNotes(event.target.value)}
               />
-            </Field>
+            </Section>
           </div>
         ) : null}
 
@@ -499,8 +528,8 @@ export function NewJobWizard({ jobId }: { jobId?: string }) {
               />
             </Field>
             <div>
-              <SectionLabel>Required skills</SectionLabel>
-              <p className="text-muted-foreground mt-1 text-xs">
+              <h3 className="text-sm font-medium">Required skills</h3>
+              <p className="text-muted-foreground mt-1 text-sm">
                 Skills are entered manually. No AI is used in this version.
               </p>
               <ul className="mt-3 space-y-2">
@@ -541,9 +570,8 @@ export function NewJobWizard({ jobId }: { jobId?: string }) {
                   options={catalog
                     .filter(
                       (skill) =>
-                        !skills.some(
-                          (row) =>
-                            row.name.toLowerCase() === skill.name.toLowerCase(),
+                        !skills.some((row) =>
+                          skillsMatch(row.name, skill.name),
                         ),
                     )
                     .map((skill) => ({ value: skill.name, label: skill.name }))}
@@ -577,25 +605,43 @@ export function NewJobWizard({ jobId }: { jobId?: string }) {
         ) : null}
 
         {step === 3 ? (
-          <div className="space-y-5">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <Field label="File name" className="w-72">
+          <div className="grid max-w-4xl gap-6 lg:grid-cols-[minmax(0,1fr)_28rem]">
+            <div className="space-y-4">
+              <Field label="File name">
                 <Input
                   value={fileName}
                   onChange={(event) => setFileName(event.target.value)}
                 />
               </Field>
-              <Button
-                type="button"
-                disabled={generating || !fileName.trim() || !data}
-                onClick={downloadAndMarkApplied}
-              >
-                <Download className="size-4" />
-                {generating ? 'Generating…' : 'Download and mark applied'}
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={!detailsValid}
+                  onClick={saveAsDraft}
+                >
+                  Save
+                </Button>
+                <Button
+                  type="button"
+                  disabled={generating || !fileName.trim() || !data}
+                  onClick={downloadAndMarkApplied}
+                >
+                  <Download className="size-4" />
+                  {generating ? 'Generating…' : 'Download and mark applied'}
+                </Button>
+              </div>
+              <p className="text-muted-foreground text-sm">
+                Save keeps this job as a draft so you can download the resume
+                later. Downloading marks it applied.
+              </p>
             </div>
             {data ? (
-              <ResumePreviewCard data={data} label="Resume preview" />
+              <ResumePreviewCard
+                data={data}
+                label="Resume preview"
+                className="max-w-md"
+              />
             ) : null}
           </div>
         ) : null}
@@ -611,14 +657,16 @@ export function NewJobWizard({ jobId }: { jobId?: string }) {
           <ArrowLeft className="size-3.5" /> Back
         </Button>
         <div className="flex items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={saveAsDraft}
-            disabled={!detailsValid}
-          >
-            Save as draft
-          </Button>
+          {step < STEPS.length - 1 ? (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={saveAsDraft}
+              disabled={!detailsValid}
+            >
+              Save as draft
+            </Button>
+          ) : null}
           {step < STEPS.length - 1 ? (
             <Button
               type="button"

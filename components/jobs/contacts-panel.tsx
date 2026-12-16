@@ -3,16 +3,11 @@
 import { useState } from 'react'
 import { Mail, Plus, Trash2 } from 'lucide-react'
 
+import { DataList, DataListRow } from '@/components/app/data-list'
 import { Field } from '@/components/app/field'
+import { Surface } from '@/components/app/surface'
+import { FormDialog } from '@/components/app/form-dialog'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { useAppStore } from '@/lib/data/store'
@@ -38,9 +33,9 @@ export function ContactsPanel({ jobId }: { jobId: string }) {
   }
 
   return (
-    <div className="space-y-4">
+    <Surface className="space-y-4 p-5">
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold">Contacts</h2>
+        <h2 className="text-sm font-medium">Contacts</h2>
         <Button type="button" variant="outline" size="sm" onClick={openDialog}>
           <Plus className="size-3.5" /> Add contact
         </Button>
@@ -49,9 +44,9 @@ export function ContactsPanel({ jobId }: { jobId: string }) {
       {rows.length === 0 ? (
         <p className="text-muted-foreground text-sm">No contacts yet.</p>
       ) : (
-        <ul className="divide-y rounded-md border">
+        <DataList>
           {rows.map((row) => (
-            <li key={row.id} className="flex items-start gap-3 p-3">
+            <DataListRow key={row.id}>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium">{row.name}</p>
                 {row.role ? (
@@ -80,87 +75,67 @@ export function ContactsPanel({ jobId }: { jobId: string }) {
               >
                 <Trash2 className="size-3.5" />
               </Button>
-            </li>
+            </DataListRow>
           ))}
-        </ul>
+        </DataList>
       )}
 
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Add contact</DialogTitle>
-            <DialogDescription>
-              Keep the people you talk to on this application.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="grid gap-3">
-            <Field label="Name">
-              <Input
-                value={draft.name}
-                onChange={(event) =>
-                  setDraft({ ...draft, name: event.target.value })
-                }
-              />
-            </Field>
-            <Field label="Role">
-              <Input
-                value={draft.role ?? ''}
-                placeholder="Technical Recruiter"
-                onChange={(event) =>
-                  setDraft({ ...draft, role: event.target.value })
-                }
-              />
-            </Field>
-            <div className="grid grid-cols-2 gap-3">
-              <Field label="Email">
-                <Input
-                  type="email"
-                  value={draft.email ?? ''}
-                  onChange={(event) =>
-                    setDraft({ ...draft, email: event.target.value })
-                  }
-                />
-              </Field>
-              <Field label="Phone">
-                <Input
-                  value={draft.phone ?? ''}
-                  onChange={(event) =>
-                    setDraft({ ...draft, phone: event.target.value })
-                  }
-                />
-              </Field>
-            </div>
-            <Field label="Notes">
-              <Textarea
-                rows={2}
-                value={draft.notes ?? ''}
-                onChange={(event) =>
-                  setDraft({ ...draft, notes: event.target.value })
-                }
-              />
-            </Field>
-          </div>
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setOpen(false)}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              disabled={draft.name.trim().length === 0}
-              onClick={save}
-            >
-              Add contact
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </div>
+      <FormDialog
+        open={open}
+        onOpenChange={setOpen}
+        title="Add contact"
+        description="Keep the people you talk to on this application."
+        submitLabel="Add contact"
+        submitDisabled={draft.name.trim().length === 0}
+        onSubmit={save}
+      >
+        <Field label="Name">
+          <Input
+            value={draft.name}
+            onChange={(event) =>
+              setDraft({ ...draft, name: event.target.value })
+            }
+          />
+        </Field>
+        <Field label="Role">
+          <Input
+            value={draft.role ?? ''}
+            placeholder="Technical Recruiter"
+            onChange={(event) =>
+              setDraft({ ...draft, role: event.target.value })
+            }
+          />
+        </Field>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Email">
+            <Input
+              type="email"
+              value={draft.email ?? ''}
+              onChange={(event) =>
+                setDraft({ ...draft, email: event.target.value })
+              }
+            />
+          </Field>
+          <Field label="Phone">
+            <Input
+              value={draft.phone ?? ''}
+              onChange={(event) =>
+                setDraft({ ...draft, phone: event.target.value })
+              }
+            />
+          </Field>
+        </div>
+        <Field label="Notes">
+          <Textarea
+            rows={2}
+            value={draft.notes ?? ''}
+            onChange={(event) =>
+              setDraft({ ...draft, notes: event.target.value })
+            }
+          />
+        </Field>
+      </FormDialog>
+    </Surface>
   )
 }
 

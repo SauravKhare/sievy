@@ -1,22 +1,35 @@
-import { formatDateRange } from '@/lib/format'
-import type { ResumeSectionKey, TailoredResumeData } from '@/lib/types'
+import { DEFAULT_HEADER_FIELDS } from '@/lib/constants'
+import { formatDateRange, formatMonth } from '@/lib/format'
+import type {
+  HeaderFieldVisibility,
+  ResumeSectionKey,
+  TailoredResumeData,
+} from '@/lib/types'
 
 /**
  * Visual resume model shared by the DOM preview (`ResumePaper`) and the PDF
  * renderer (`AtsDocument`). Keeping one builder guarantees the on-screen
  * preview matches the exported document.
+ *
+ * The layout mirrors the reference template: a single column, with each entry
+ * led by a bold title row and an italic subtitle row, both with right-aligned
+ * (muted) trailing values.
  */
 
 export interface VisualEntry {
-  /** Bold lead line, e.g. "Publicis Sapient, Senior Engineer". */
-  head?: string
-  /** Muted supporting line, e.g. "Aug 2024 – Present | Pune, India". */
-  meta?: string
-  /** Normal body copy. */
-  body?: string
-  /** Hanging-indent bullet points. */
-  bullets?: string[]
-  /** Additional normal lines. */
+  /** Bold lead line on the left, e.g. a company or school. */
+  lead?: string
+  /** Muted, right-aligned value paired with `lead`, e.g. a location. */
+  leadRight?: string
+  /** Italic second line on the left, e.g. a job title or degree. */
+  sub?: string
+  /** Muted, right-aligned value paired with `sub`, e.g. a date range. */
+  subRight?: string
+  /** Bold inline label + inline value, e.g. `Frontend: React, Next.js`. */
+  inline?: { label: string; value: string }
+  /** Markdown body rendered as paragraphs and lists. */
+  markdown?: string
+  /** Additional plain lines (support inline markdown). */
   lines?: string[]
 }
 
@@ -26,12 +39,19 @@ export interface VisualSection {
   entries: VisualEntry[]
 }
 
-export interface ResumeVisual {
+export interface ResumeHeader {
   name: string
   headline: string
-  contact: string
-  left: VisualSection[]
-  right: VisualSection[]
+  location: string
+  phone: string
+  email: string
+  links: string[]
+}
+
+export interface ResumeVisual {
+  header: ResumeHeader
+  headerFields: HeaderFieldVisibility
+  sections: VisualSection[]
 }
 
 const HEADINGS: Record<ResumeSectionKey, string> = {
@@ -39,18 +59,18 @@ const HEADINGS: Record<ResumeSectionKey, string> = {
   contact: 'Contact',
   experience: 'Experience',
   education: 'Education',
-  skills: 'Skills',
+  skills: 'Technical Skills',
   projects: 'Projects',
   certifications: 'Certifications',
   languages: 'Languages',
 }
 
-/** Sections that belong on the left by default; the rest start on the right. */
-const ANCHOR_LEFT: ResumeSectionKey[] = ['summary', 'experience']
-/** Sections that may move between columns to balance the page. */
-const MOVABLE: ResumeSectionKey[] = [
-  'education',
+/** Sections the reference template renders in this order by default. */
+const TEMPLATE_ORDER: ResumeSectionKey[] = [
+  'summary',
   'skills',
+  'experience',
+  'education',
   'projects',
   'certifications',
   'languages',
@@ -58,22 +78,20 @@ const MOVABLE: ResumeSectionKey[] = [
 
 function buildExperience(data: TailoredResumeData): VisualEntry[] {
   return data.experience.map((item) => ({
-    head: [item.company, item.title].filter(Boolean).join(', '),
-    meta:
-      [
-        formatDateRange(item.startDate, item.endDate, item.current),
-        item.location,
-      ]
-        .filter(Boolean)
-        .join(' | ') || undefined,
-    bullets: item.bullets.filter(Boolean),
+    lead: item.company,
+    leadRight: item.location,
+    sub: item.title,
+    subRight: formatDateRange(item.startDate, item.endDate, item.current),
+    markdown: item.description?.trim() || undefined,
   }))
 }
 
 function buildEducation(data: TailoredResumeData): VisualEntry[] {
   return data.education.map((item) => ({
-    head: [item.degree, item.school].filter(Boolean).join(', '),
-    meta: formatDateRange(item.startDate, item.endDate) || undefined,
+    lead: item.school,
+    leadRight: item.location,
+    sub: [item.degree, item.field].filter(Boolean).join(' '),
+    subRight: formatDateRange(item.startDate, item.endDate),
     lines: item.gpa ? [`GPA ${item.gpa}`] : undefined,
   }))
 }
@@ -81,29 +99,30 @@ function buildEducation(data: TailoredResumeData): VisualEntry[] {
 function buildSkills(data: TailoredResumeData): VisualEntry[] {
   const groups = new Map<string, string[]>()
   for (const skill of data.skills) {
-    const group = skill.category ?? 'Core'
+    const group = skill.category?.trim() ?? ''
     groups.set(group, [...(groups.get(group) ?? []), skill.name])
   }
-  return [...groups.entries()].map(([group, names]) => ({
-    head: group,
-    lines: [names.join(', ')],
-  }))
+  return [...groups.entries()].map(([group, names]) =>
+    group
+      ? { inline: { label: group, value: names.join(', ') } }
+      : { lines: [names.join(', ')] },
+  )
 }
 
 function buildProjects(data: TailoredResumeData): VisualEntry[] {
   return data.projects.map((item) => ({
-    head: item.name,
-    body: item.description || undefined,
-    lines: [item.techStack.join(', '), item.link].filter(Boolean) as string[],
+    lead: item.name,
+    leadRight: item.link,
+    markdown: item.description?.trim() || undefined,
+    lines: item.techStack.length ? [item.techStack.join(', ')] : undefined,
   }))
 }
 
 function buildCertifications(data: TailoredResumeData): VisualEntry[] {
   return data.certifications.map((item) => ({
-    lines: [
-      [item.name, item.issuer].filter(Boolean).join(' — '),
-      item.issuedDate,
-    ].filter(Boolean) as string[],
+    lead: item.name,
+    leadRight: item.issuedDate ? formatMonth(item.issuedDate) : undefined,
+    lines: item.issuer ? [item.issuer] : undefined,
   }))
 }
 
@@ -123,7 +142,7 @@ function buildSection(
   switch (key) {
     case 'summary':
       return data.summary
-        ? { key, heading, entries: [{ body: data.summary }] }
+        ? { key, heading, entries: [{ markdown: data.summary }] }
         : null
     case 'experience':
       return data.experience.length
@@ -154,62 +173,18 @@ function buildSection(
   }
 }
 
-/** Rough rendered-height score used only to balance the two columns. */
-function sectionWeight(section: VisualSection): number {
-  const body = section.entries.reduce((total, entry) => {
-    const bodyLines = entry.body
-      ? Math.min(6, Math.ceil(entry.body.length / 72))
-      : 0
-    return (
-      total +
-      1 +
-      (entry.head ? 1 : 0) +
-      (entry.meta ? 1 : 0) +
-      bodyLines +
-      (entry.bullets?.length ?? 0) * 1.1 +
-      (entry.lines?.length ?? 0) * 0.9
-    )
-  }, 0)
-  return body + 2
-}
-
-/**
- * Splits visible sections across two columns. Summary and Experience anchor
- * left; the remaining sections start on the right and the smallest movable
- * sections migrate to keep the two columns roughly even. Within each column
- * the user's `sectionOrder` is preserved.
- */
-function balanceColumns(sections: VisualSection[]): {
-  left: VisualSection[]
-  right: VisualSection[]
-} {
-  const rank = new Map(sections.map((section, index) => [section.key, index]))
-
-  const left = sections.filter((s) => ANCHOR_LEFT.includes(s.key))
-  const right = sections.filter((s) => !ANCHOR_LEFT.includes(s.key))
-
-  let leftWeight = left.reduce((sum, s) => sum + sectionWeight(s), 0)
-  let rightWeight = right.reduce((sum, s) => sum + sectionWeight(s), 0)
-
-  const threshold = 6
-  let guard = sections.length + 2
-  while (Math.abs(leftWeight - rightWeight) > threshold && guard-- > 0) {
-    const heaviest = leftWeight > rightWeight ? left : right
-    const lightest = leftWeight > rightWeight ? right : left
-    const candidates = heaviest
-      .filter((s) => MOVABLE.includes(s.key))
-      .sort((a, b) => sectionWeight(a) - sectionWeight(b))
-    if (!candidates.length) break
-    const move = candidates[0]
-    heaviest.splice(heaviest.indexOf(move), 1)
-    lightest.push(move)
-    leftWeight = left.reduce((sum, s) => sum + sectionWeight(s), 0)
-    rightWeight = right.reduce((sum, s) => sum + sectionWeight(s), 0)
-  }
-
-  const byOrder = (a: VisualSection, b: VisualSection) =>
-    (rank.get(a.key) ?? 0) - (rank.get(b.key) ?? 0)
-  return { left: left.sort(byOrder), right: right.sort(byOrder) }
+function firstLines(
+  value: string | undefined,
+  count: number,
+): string | undefined {
+  if (!value) return undefined
+  return (
+    value
+      .split('\n')
+      .filter((line) => line.trim())
+      .slice(0, count)
+      .join('\n') || undefined
+  )
 }
 
 function compactSection(section: VisualSection): VisualSection {
@@ -218,11 +193,26 @@ function compactSection(section: VisualSection): VisualSection {
       ...section,
       entries: section.entries.slice(0, 1).map((entry) => ({
         ...entry,
-        bullets: entry.bullets?.slice(0, 2),
+        markdown: firstLines(entry.markdown, 2),
       })),
     }
   }
   return section
+}
+
+/** Orders sections by the reference template, then by the user's order. */
+function orderSections(
+  sections: VisualSection[],
+  order: ResumeSectionKey[],
+): VisualSection[] {
+  const rank = new Map<ResumeSectionKey, number>()
+  order.forEach((key, index) => rank.set(key, index))
+  TEMPLATE_ORDER.forEach((key, index) => {
+    if (!rank.has(key)) rank.set(key, order.length + index)
+  })
+  return [...sections].sort(
+    (a, b) => (rank.get(a.key) ?? 0) - (rank.get(b.key) ?? 0),
+  )
 }
 
 export interface BuildResumeOptions {
@@ -235,16 +225,9 @@ export function buildResumeVisual(
   { compact = false }: BuildResumeOptions = {},
 ): ResumeVisual {
   const c = data.contact
-  const contact = [
-    c.email,
-    c.phone,
-    c.location,
-    c.linkedin,
-    c.github,
-    c.website,
-  ]
-    .filter(Boolean)
-    .join('  ·  ')
+  const links = [c.linkedin, c.github, c.website, c.portfolio].filter(
+    (value): value is string => Boolean(value),
+  )
 
   let sections: VisualSection[] = []
   for (const key of data.sectionOrder) {
@@ -261,13 +244,16 @@ export function buildResumeVisual(
       .map(compactSection)
   }
 
-  const { left, right } = balanceColumns(sections)
-
   return {
-    name: c.fullName ?? '',
-    headline: data.headline ?? '',
-    contact,
-    left,
-    right,
+    header: {
+      name: c.fullName ?? '',
+      headline: data.headline ?? '',
+      location: c.location ?? '',
+      phone: c.phone ?? '',
+      email: c.email ?? '',
+      links,
+    },
+    headerFields: { ...DEFAULT_HEADER_FIELDS, ...data.headerFields },
+    sections: orderSections(sections, data.sectionOrder),
   }
 }

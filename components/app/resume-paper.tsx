@@ -1,81 +1,142 @@
+import { MarkdownText } from '@/components/app/markdown'
 import {
   buildResumeVisual,
+  type ResumeHeader,
   type VisualEntry,
   type VisualSection,
 } from '@/lib/resume'
-import type { TailoredResumeData } from '@/lib/types'
+import { parseInline } from '@/lib/markdown'
+import type { HeaderFieldVisibility, TailoredResumeData } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
 /**
- * DOM replica of the EB Garamond two-column resume template. Used for every
- * on-screen preview so what the user sees matches the exported PDF.
+ * DOM replica of the single-column Liberation Serif resume template. Used for
+ * every on-screen preview so what the user sees matches the exported PDF.
  */
 
-function Entry({ entry }: { entry: VisualEntry }) {
-  const inlineHead = !entry.meta && entry.lines?.length
-  const trailingLines =
-    entry.head && entry.lines?.length
-      ? entry.lines.slice(entry.meta ? 0 : 1)
-      : []
+function RichText({ value }: { value: string }) {
+  const segments = parseInline(value)
+  if (segments.length === 1 && !segments[0].bold && !segments[0].italic) {
+    return <>{value}</>
+  }
   return (
-    <div className="mb-[0.6em]">
-      {entry.head ? (
-        <p className="text-[1em] leading-snug font-bold">
-          {entry.head}
-          {inlineHead ? (
-            <span className="font-normal">: {entry.lines?.[0]}</span>
+    <>
+      {segments.map((segment, index) => {
+        let node: React.ReactNode = segment.text
+        if (segment.bold) node = <strong className="font-bold">{node}</strong>
+        if (segment.italic) node = <em className="italic">{node}</em>
+        if (segment.underline) node = <u>{node}</u>
+        return <span key={index}>{node}</span>
+      })}
+    </>
+  )
+}
+
+function Entry({ entry }: { entry: VisualEntry }) {
+  const hasHeadRow = Boolean(entry.lead || entry.leadRight)
+  const hasSubRow = Boolean(entry.sub || entry.subRight)
+
+  return (
+    <div className="mb-[0.24em]">
+      {hasHeadRow ? (
+        <div className="flex items-baseline justify-between gap-[1em]">
+          <span className="text-[1.02em] font-bold">{entry.lead}</span>
+          {entry.leadRight ? (
+            <span className="shrink-0 text-right text-[0.97em]">
+              {entry.leadRight}
+            </span>
           ) : null}
+        </div>
+      ) : null}
+      {hasSubRow ? (
+        <div className="flex items-baseline justify-between gap-[1em]">
+          <span className="text-[0.97em] italic">{entry.sub}</span>
+          {entry.subRight ? (
+            <span className="shrink-0 text-right text-[0.97em] italic">
+              {entry.subRight}
+            </span>
+          ) : null}
+        </div>
+      ) : null}
+      {entry.inline ? (
+        <p>
+          <span className="font-bold">{entry.inline.label}:</span>{' '}
+          <span>{entry.inline.value}</span>
         </p>
       ) : null}
-      {entry.meta ? (
-        <p className="text-[0.85em] leading-snug text-[#4a4a4a]">
-          {entry.meta}
-        </p>
-      ) : null}
-      {trailingLines.map((line, index) => (
-        <p key={index} className="text-[0.95em] leading-snug">
-          {line}
+      {entry.markdown ? <MarkdownText value={entry.markdown} /> : null}
+      {entry.lines?.map((line, index) => (
+        <p key={index}>
+          <RichText value={line} />
         </p>
       ))}
-      {!entry.head && entry.lines
-        ? entry.lines.map((line, index) => (
-            <p key={index} className="text-[0.95em] leading-snug">
-              {line}
-            </p>
-          ))
-        : null}
-      {entry.body ? (
-        <p className="mt-[0.1em] text-[0.95em] leading-snug">{entry.body}</p>
-      ) : null}
-      {entry.bullets?.length ? (
-        <ul className="mt-[0.15em] space-y-[0.15em]">
-          {entry.bullets.map((bullet, index) => (
-            <li
-              key={index}
-              className="flex gap-[0.5em] text-[0.95em] leading-snug"
-            >
-              <span aria-hidden className="w-[0.6em] shrink-0">
-                •
-              </span>
-              <span className="flex-1">{bullet}</span>
-            </li>
-          ))}
-        </ul>
-      ) : null}
     </div>
   )
 }
 
 function Section({ section }: { section: VisualSection }) {
   return (
-    <section className="mb-[1.2em]">
-      <h5 className="mb-[0.35em] border-b border-[#2b2b2b] pb-[0.2em] text-[0.95em] font-bold tracking-[0.12em] uppercase">
+    <section className="mb-[0.76em]">
+      <h5 className="border-b border-black pb-[0.1em] text-[1.12em] font-bold tracking-[0.045em] uppercase">
         {section.heading}
       </h5>
-      {section.entries.map((entry, index) => (
-        <Entry key={index} entry={entry} />
-      ))}
+      <div className="mt-[0.42em]">
+        {section.entries.map((entry, index) => (
+          <Entry key={index} entry={entry} />
+        ))}
+      </div>
     </section>
+  )
+}
+
+function Header({
+  header,
+  fields,
+}: {
+  header: ResumeHeader
+  fields: HeaderFieldVisibility
+}) {
+  const links = fields.links ? header.links.join(' | ') : ''
+  const hasTopRow =
+    Boolean(header.name) || (fields.phone && Boolean(header.phone))
+  const hasSecondRow =
+    (fields.headline && Boolean(header.headline)) ||
+    (fields.email && Boolean(header.email))
+  const showLocation = fields.location && Boolean(header.location)
+
+  return (
+    <header className="mb-[0.9em]">
+      {hasTopRow ? (
+        <div className="flex items-baseline justify-between gap-[1em]">
+          <span className="text-[2.14em] leading-none font-bold">
+            {header.name}
+          </span>
+          {fields.phone && header.phone ? (
+            <span className="shrink-0 text-right text-[0.97em]">
+              Mobile: {header.phone}
+            </span>
+          ) : null}
+        </div>
+      ) : null}
+      {hasSecondRow ? (
+        <div className="mt-[0.3em] flex items-baseline justify-between gap-[1em]">
+          <span className="text-[1.07em] italic">
+            {[
+              fields.headline ? header.headline : '',
+              showLocation ? header.location : '',
+            ]
+              .filter(Boolean)
+              .join(' | ')}
+          </span>
+          {fields.email && header.email ? (
+            <span className="shrink-0 text-right text-[0.97em]">
+              Email: {header.email}
+            </span>
+          ) : null}
+        </div>
+      ) : null}
+      {links ? <p className="mt-[0.25em] text-[0.93em]">{links}</p> : null}
+    </header>
   )
 }
 
@@ -95,42 +156,18 @@ export function ResumePaper({
       data-slot="resume-paper"
       style={{ containerType: 'inline-size' }}
       className={cn(
-        'overflow-hidden bg-white font-serif text-[#1a1a1a] shadow-[0_1px_3px_rgba(0,0,0,0.12)] ring-1 ring-black/10',
+        'overflow-hidden bg-white font-serif text-black shadow-[0_1px_3px_rgba(0,0,0,0.12)] ring-1 ring-black/10',
         className,
       )}
     >
       <div
-        className="aspect-[210/297] w-full p-[8%]"
-        style={{ fontSize: 'clamp(5.5px, 1.75cqw, 13px)' }}
+        className="aspect-[210/297] w-full p-[7.7%] text-[1em] leading-[1.36]"
+        style={{ fontSize: 'clamp(4px, 1.68cqw, 13px)' }}
       >
-        <header className="mb-[1.2em]">
-          <p className="text-[1.75em] leading-none font-bold tracking-[0.01em]">
-            {doc.name}
-            {doc.headline ? (
-              <span className="ml-[0.6em] text-[0.62em] font-normal text-[#4a4a4a]">
-                {doc.headline}
-              </span>
-            ) : null}
-          </p>
-          {doc.contact ? (
-            <p className="mt-[0.4em] text-[0.85em] text-[#4a4a4a]">
-              {doc.contact}
-            </p>
-          ) : null}
-        </header>
-
-        <div className="flex gap-[6%]">
-          <div className="flex-[1.15]">
-            {doc.left.map((section) => (
-              <Section key={section.key} section={section} />
-            ))}
-          </div>
-          <div className="flex-1">
-            {doc.right.map((section) => (
-              <Section key={section.key} section={section} />
-            ))}
-          </div>
-        </div>
+        <Header header={doc.header} fields={doc.headerFields} />
+        {doc.sections.map((section) => (
+          <Section key={section.key} section={section} />
+        ))}
       </div>
     </article>
   )

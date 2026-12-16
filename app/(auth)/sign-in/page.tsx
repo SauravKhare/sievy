@@ -5,7 +5,8 @@ import { AuthForm } from '@/components/auth/auth-form'
 
 export const metadata: Metadata = {
   title: 'Sign in — seewe',
-  description: 'Sign in to tailor your resume before the machine reads it.',
+  description:
+    'Sign in to tailor your resume and keep every application in view.',
 }
 
 export default function SignInPage() {

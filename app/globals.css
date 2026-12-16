@@ -5,107 +5,100 @@
 @custom-variant data-horizontal (&[data-orientation='horizontal']);
 @custom-variant data-vertical (&[data-orientation='vertical']);
 
-/* EB Garamond — used by the resume template only (preview + PDF). */
+/* Instrument Serif — page titles and empty-state headlines. */
 @font-face {
-  font-family: 'EB Garamond';
+  font-family: 'Instrument Serif';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('/fonts/eb-garamond-regular.ttf') format('truetype');
+  src: url('/fonts/instrument-serif-regular.woff2') format('woff2');
 }
+
 @font-face {
-  font-family: 'EB Garamond';
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url('/fonts/eb-garamond-medium.ttf') format('truetype');
-}
-@font-face {
-  font-family: 'EB Garamond';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url('/fonts/eb-garamond-semibold.ttf') format('truetype');
-}
-@font-face {
-  font-family: 'EB Garamond';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url('/fonts/eb-garamond-bold.ttf') format('truetype');
-}
-@font-face {
-  font-family: 'EB Garamond';
+  font-family: 'Instrument Serif';
   font-style: italic;
   font-weight: 400;
   font-display: swap;
-  src: url('/fonts/eb-garamond-italic.ttf') format('truetype');
+  src: url('/fonts/instrument-serif-italic.woff2') format('woff2');
 }
 
+/* Liberation Serif — metric match for the resume template (preview + PDF). */
+@font-face {
+  font-family: 'Liberation Serif';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/liberation-serif-regular.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Liberation Serif';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/liberation-serif-bold.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Liberation Serif';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/liberation-serif-italic.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Liberation Serif';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/liberation-serif-bold-italic.ttf') format('truetype');
+}
+
+/*
+ * Warm paper workspace. One intentional light theme: the landing already owns
+ * the night-and-gold world, and the app borrows its paper, ink, and ochre.
+ */
 :root {
-  --radius: 6px;
+  --radius: 10px;
 
-  --background: #fafafa;
-  --foreground: #0a0a0a;
-  --card: #ffffff;
-  --card-foreground: #0a0a0a;
-  --popover: #ffffff;
-  --popover-foreground: #0a0a0a;
-  --primary: #0a0a0a;
-  --primary-foreground: #fafafa;
-  --secondary: #f4f4f5;
-  --secondary-foreground: #0a0a0a;
-  --muted: #f4f4f5;
-  --muted-foreground: #666666;
-  --accent: #f4f4f5;
-  --accent-foreground: #0a0a0a;
-  --destructive: #e5484d;
-  --destructive-foreground: #ffffff;
-  --border: #eaeaea;
-  --input: #eaeaea;
-  --ring: #0070f3;
+  --background: #f5f0e7;
+  --foreground: #171512;
+  --card: #fffdf8;
+  --card-foreground: #171512;
+  --popover: #fffdf8;
+  --popover-foreground: #171512;
+  --primary: #171512;
+  --primary-foreground: #f8f2e7;
+  --secondary: #ede7dc;
+  --secondary-foreground: #171512;
+  --accent: #eee6d8;
+  --accent-foreground: #171512;
+  --muted: #ece5d9;
+  --muted-foreground: #6b645a;
+  --destructive: #b83a41;
+  --destructive-foreground: #fffaf3;
+  --border: #e2d9cb;
+  --input: #d9cfbf;
+  --ring: #845e25;
 
-  --correction: #e5484d;
-  --focus: #0070f3;
+  --brand: #845e25;
+  --brand-foreground: #fffdf8;
+  --brand-soft: #f1e6d2;
 
-  --status-saved: #8f8f8f;
-  --status-applied: #30a46c;
-  --status-heard-back: #f5a623;
-  --status-interviewing: #0070f3;
-  --status-rejected: #e5484d;
-  --status-offer: #0a0a0a;
-}
+  --correction: #b83a41;
+  --focus: #845e25;
 
-.dark {
-  --background: #0a0a0a;
-  --foreground: #fafafa;
-  --card: #111111;
-  --card-foreground: #fafafa;
-  --popover: #111111;
-  --popover-foreground: #fafafa;
-  --primary: #fafafa;
-  --primary-foreground: #0a0a0a;
-  --secondary: #1c1c1c;
-  --secondary-foreground: #fafafa;
-  --muted: #1c1c1c;
-  --muted-foreground: #888888;
-  --accent: #1c1c1c;
-  --accent-foreground: #fafafa;
-  --destructive: #e5484d;
-  --destructive-foreground: #ffffff;
-  --border: #1f1f1f;
-  --input: #1f1f1f;
-  --ring: #3b82f6;
+  /* Landing-derived constants for the lit resume stage and brand mark. */
+  --gold: #ddb878;
+  --gold-soft: #efd6a6;
+  --night: #0b0a09;
+  --bone: #f4eee2;
+  --paper: #f1ece2;
 
-  --correction: #ff6369;
-  --focus: #3b82f6;
-
-  --status-saved: #8f8f8f;
-  --status-applied: #46b17b;
-  --status-heard-back: #f5a623;
-  --status-interviewing: #3b82f6;
-  --status-rejected: #ff6369;
-  --status-offer: #fafafa;
+  --status-saved: #6b645a;
+  --status-applied: #2c7a57;
+  --status-heard-back: #95610f;
+  --status-interviewing: #2663a3;
+  --status-rejected: #b83a41;
+  --status-offer: #171512;
 }
 
 @theme inline {
@@ -129,6 +122,16 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-soft: var(--brand-soft);
+
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-night: var(--night);
+  --color-bone: var(--bone);
+  --color-paper: var(--paper);
+
   --color-correction: var(--correction);
   --color-focus: var(--focus);
 
@@ -139,17 +142,35 @@
   --color-status-rejected: var(--status-rejected);
   --color-status-offer: var(--status-offer);
 
-  --radius-sm: calc(var(--radius) - 2px);
-  --radius-md: var(--radius);
-  --radius-lg: calc(var(--radius) + 2px);
-  --radius-xl: calc(var(--radius) + 6px);
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 16px;
+
+  --shadow-xs: 0 1px 2px 0 rgb(42 32 16 / 0.05);
+  --shadow-card:
+    0 1px 2px 0 rgb(42 32 16 / 0.05), 0 1px 3px 0 rgb(42 32 16 / 0.04);
+  --shadow-lift: 0 16px 34px -18px rgb(42 32 16 / 0.28);
+  --shadow-paper:
+    0 1px 2px rgb(0 0 0 / 0.08), 0 18px 40px -12px rgb(0 0 0 / 0.16);
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --font-serif: 'EB Garamond', ui-serif, Georgia, Cambria, serif;
+  --font-serif: 'Liberation Serif', 'Times New Roman', Times, ui-serif, serif;
+  --font-display: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
 
+  /*
+   * Comfortable UI scale. The old app ran on 14px body + 12px metadata +
+   * 10–11px micro-labels; everything below raises the floor by one step.
+   */
+  --text-2xs: 0.75rem;
+  --text-2xs--line-height: 1.05rem;
   --text-xs: 0.8125rem;
-  --text-xs--line-height: calc(1.125 / 0.8125);
+  --text-xs--line-height: 1.25rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.45rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.6rem;
 }
 
 @layer base {
@@ -159,12 +180,14 @@
 
   html {
     scroll-behavior: smooth;
+    color-scheme: light;
   }
 
   body {
     background-color: var(--background);
     color: var(--foreground);
     font-family: var(--font-sans);
+    font-size: 1rem;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -173,41 +196,183 @@
   h3,
   h4 {
     letter-spacing: -0.02em;
+    text-wrap: balance;
   }
+
+  button,
+  [role='button'],
+  a {
+    touch-action: manipulation;
+  }
+}
+
+/* The single outer rail shared by the topbar and every app page. */
+.app-rail {
+  width: 100%;
+  max-width: 1680px;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 2.5vw, 2.5rem);
+}
+
+/* Faint dot grid for document stages. */
+.bg-grid {
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    color-mix(in oklab, var(--foreground) 9%, transparent) 1px,
+    transparent 0
+  );
+  background-size: 22px 22px;
+}
+
+/*
+ * The shared resume surface: a warm linen reading mat that makes the white
+ * sheet read as paper without putting a black box inside the light workspace.
+ * The outer mat clips its rounded corners; the inner viewport owns scrolling.
+ */
+.resume-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  color: var(--foreground);
+  background:
+    radial-gradient(
+      88% 68% at 72% -8%,
+      rgb(255 253 248 / 0.85),
+      transparent 70%
+    ),
+    radial-gradient(
+      60% 55% at 12% 108%,
+      rgb(221 184 120 / 0.18),
+      transparent 72%
+    ),
+    linear-gradient(180deg, #ede5d8 0%, #e6dccb 100%);
+  box-shadow:
+    inset 0 0 0 1px rgb(53 39 18 / 0.08),
+    inset 0 1px 0 rgb(255 255 255 / 0.7),
+    0 22px 44px -36px rgb(53 39 18 / 0.45);
+}
+
+.resume-stage::before {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.62'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  opacity: 0.06;
+  mix-blend-mode: soft-light;
+  content: '';
+  pointer-events: none;
+}
+
+.resume-stage--inline {
+  display: flex;
+  flex-direction: column;
+}
+
+.resume-stage--modal {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+@media (min-width: 1024px) {
+  .resume-stage--inline {
+    max-height: calc(100vh - 11rem);
+  }
+}
+
+.resume-stage__viewport {
+  position: relative;
+  z-index: 1;
+  min-height: 0;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.resume-stage__viewport--scroll {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: auto;
+  scrollbar-color: rgb(132 94 37 / 0.45) transparent;
+  scrollbar-width: thin;
+}
+
+.resume-stage__viewport--modal {
+  overscroll-behavior: contain;
+}
+
+.resume-stage__viewport--scroll::-webkit-scrollbar {
+  width: 7px;
+}
+
+.resume-stage__viewport--scroll::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgb(132 94 37 / 0.4);
+}
+
+.resume-stage__viewport--scroll:focus-visible {
+  border-radius: inherit;
+  outline: 2px solid var(--brand);
+  outline-offset: -3px;
+}
+
+.resume-stage__sheet {
+  min-width: 0;
+}
+
+.resume-stage__paper {
+  position: relative;
+  border-radius: 3px;
+  box-shadow:
+    0 0 0 1px rgb(53 39 18 / 0.12),
+    0 30px 55px -30px rgb(53 39 18 / 0.48),
+    0 10px 22px -14px rgb(53 39 18 / 0.26) !important;
+}
+
+/* Auth: the landing's night mood beside the warm sign-in card. */
+.auth-night {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      62% 54% at 72% 16%,
+      rgb(221 184 120 / 0.32),
+      transparent 68%
+    ),
+    radial-gradient(
+      56% 44% at 22% 92%,
+      rgb(221 184 120 / 0.1),
+      transparent 72%
+    ),
+    var(--night);
+}
+
+.auth-night::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.62'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  opacity: 0.12;
+  mix-blend-mode: soft-light;
+  content: '';
+  pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-}
 
-/* Landing-only polish (scoped to the marketing homepage). */
-.landing-solution {
-  background: linear-gradient(180deg, #eef4ff 0%, #f8fbff 100%);
-  border-color: #dfe8f7;
-}
-
-.landing-solution [data-slot='section-label'] {
-  color: #55709b;
-}
-
-.landing-solution [data-slot='resume-solution-icon'] {
-  color: var(--focus);
-  border-color: #bfd1ee;
-  background: #fff;
-}
-
-.dark .landing-solution {
-  background: linear-gradient(180deg, #0f1726 0%, #0c121d 100%);
-  border-color: #1d2b41;
-}
-
-.dark .landing-solution [data-slot='section-label'] {
-  color: #8fb0dd;
-}
-
-.dark .landing-solution [data-slot='resume-solution-icon'] {
-  border-color: #2b3d5e;
-  background: #111c2e;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
 }

@@ -1,23 +1,27 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { Plus, RotateCcw, Trash2, X } from 'lucide-react'
+import { RotateCcw } from 'lucide-react'
 
-import { BulletListEditor } from '@/components/app/bullet-list-editor'
-import { Combobox } from '@/components/app/combobox'
-import { Field } from '@/components/app/field'
+import { DataList, DataListRow } from '@/components/app/data-list'
+import { MonthYearPicker } from '@/components/app/date-picker'
+import { Eyebrow } from '@/components/app/eyebrow'
+import { Field, FieldGrid } from '@/components/app/field'
 import { GapPanel } from '@/components/editor/gap-panel'
-import { ResumePaper } from '@/components/app/resume-paper'
-import { SectionLabel } from '@/components/app/section-label'
+import { MarkdownEditor } from '@/components/app/markdown-editor'
+import { PreviewAside } from '@/components/app/preview-aside'
+import { RepeatableItem, RepeatableList } from '@/components/app/repeatable'
+import { Section } from '@/components/app/section'
 import { SegmentedControl } from '@/components/app/segmented-control'
-import { SelectField } from '@/components/app/select-field'
+import { SkillsField, type SkillValue } from '@/components/app/skills-field'
 import { SortableList } from '@/components/app/sortable-list'
+import { ToggleRow } from '@/components/app/toggle-row'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Textarea } from '@/components/ui/textarea'
-import { SKILL_LEVEL_LABELS } from '@/lib/constants'
+import { Switch } from '@/components/ui/switch'
+import { DEFAULT_HEADER_FIELDS } from '@/lib/constants'
 import { useAppStore } from '@/lib/data/store'
-import { normalizeName } from '@/lib/id'
+import { skillsMatch } from '@/lib/skills'
 import {
   computeGaps,
   emptyRemoved,
@@ -25,9 +29,9 @@ import {
   restoreItem,
 } from '@/lib/tailoring'
 import type {
+  HeaderFieldKey,
   RemovedItems,
   ResumeSectionKey,
-  SkillLevel,
   TailoredCertification,
   TailoredEducation,
   TailoredExperience,
@@ -49,10 +53,6 @@ const SECTION_TITLES: Record<ResumeSectionKey, string> = {
   languages: 'Languages',
 }
 
-const LEVEL_OPTIONS = (Object.keys(SKILL_LEVEL_LABELS) as SkillLevel[]).map(
-  (level) => ({ value: level, label: SKILL_LEVEL_LABELS[level] }),
-)
-
 type Pane = 'sections' | 'resume' | 'job'
 
 const PANE_OPTIONS = [
@@ -61,7 +61,6 @@ const PANE_OPTIONS = [
   { label: 'Job', value: 'job' as const },
 ]
 
-/** Content fingerprint used as a stable React key while dragging. */
 function experienceKey(item: TailoredExperience): string {
   return [
     item.title,
@@ -70,7 +69,7 @@ function experienceKey(item: TailoredExperience): string {
     item.startDate,
     item.endDate,
     item.current ? 'current' : '',
-    item.bullets.join('|'),
+    item.description ?? '',
   ].join('#')
 }
 
@@ -83,10 +82,6 @@ function educationKey(item: TailoredEducation): string {
     item.endDate,
     item.gpa,
   ].join('#')
-}
-
-function skillKey(item: TailoredSkill): string {
-  return item.name
 }
 
 function projectKey(item: TailoredProject): string {
@@ -106,7 +101,6 @@ function languageKey(item: TailoredLanguage): string {
   return [item.name, item.proficiency].join('#')
 }
 
-/** Maps each row to an id that stays stable while its content is unchanged. */
 function stableIds<T>(items: T[], keyOf: (item: T) => string): Map<T, string> {
   const seen = new Map<string, number>()
   const ids = new Map<T, string>()
@@ -207,36 +201,6 @@ function restoreRow(
   }
 }
 
-function CardHeader({
-  handle,
-  label,
-  onRemove,
-  removeLabel,
-}: {
-  handle: React.ReactNode
-  label: string
-  onRemove: () => void
-  removeLabel: string
-}) {
-  return (
-    <div className="flex items-start justify-between gap-2">
-      <span className="text-muted-foreground flex min-w-0 items-center gap-1.5 pt-1.5 text-xs font-medium">
-        {handle}
-        <span className="truncate">{label}</span>
-      </span>
-      <Button
-        type="button"
-        variant="ghost"
-        size="xs"
-        onClick={onRemove}
-        aria-label={removeLabel}
-      >
-        <Trash2 className="size-3" /> Remove
-      </Button>
-    </div>
-  )
-}
-
 export interface EditorJobSkill {
   name: string
   required: boolean
@@ -266,13 +230,17 @@ export function TailoringEditor({
 
   const experienceIds = stableIds(data.experience, experienceKey)
   const educationIds = stableIds(data.education, educationKey)
-  const skillIds = stableIds(data.skills, skillKey)
   const projectIds = stableIds(data.projects, projectKey)
   const certificationIds = stableIds(data.certifications, certificationKey)
   const languageIds = stableIds(data.languages, languageKey)
 
   const removed = { ...emptyRemoved(), ...data.removed }
   const removedRows = collectRemoved(removed)
+  const headerFields = { ...DEFAULT_HEADER_FIELDS, ...data.headerFields }
+
+  function setHeaderField(key: HeaderFieldKey, value: boolean) {
+    setData({ headerFields: { ...headerFields, [key]: value } })
+  }
 
   const toggleVisibility = (key: ResumeSectionKey) =>
     setData({
@@ -282,14 +250,11 @@ export function TailoringEditor({
       },
     })
 
-  function addSkill(name: string) {
-    if (data.skills.some((s) => normalizeName(s.name) === normalizeName(name)))
-      return
+  function addSkill(name: string, category?: string) {
+    if (data.skills.some((s) => skillsMatch(s.name, name))) return
     const fromMaster = master.skills.find((row) => {
       const catalogSkill = catalog.find((s) => s.id === row.skillId)
-      return (
-        catalogSkill && normalizeName(catalogSkill.name) === normalizeName(name)
-      )
+      return catalogSkill && skillsMatch(catalogSkill.name, name)
     })
     onChange({
       ...data,
@@ -297,27 +262,41 @@ export function TailoringEditor({
         ...data.skills,
         {
           name,
-          category: fromMaster?.category,
+          category: category ?? fromMaster?.category,
           level: fromMaster?.level,
         },
       ],
       removed: {
         ...removed,
         skills: removed.skills.filter(
-          (skill) => normalizeName(skill.name) !== normalizeName(name),
+          (skill) => !skillsMatch(skill.name, name),
         ),
       },
     })
   }
 
+  const skillValues: SkillValue[] = data.skills.map((skill) => ({
+    id: skill.name,
+    name: skill.name,
+    category: skill.category,
+  }))
+
+  const libraryOptions = catalog
+    .filter(
+      (skill) => !data.skills.some((row) => skillsMatch(row.name, skill.name)),
+    )
+    .map((skill) => ({ value: skill.name, label: skill.name }))
+
   function renderEditable(key: ResumeSectionKey) {
     switch (key) {
       case 'summary':
         return (
-          <Textarea
-            rows={4}
+          <MarkdownEditor
+            aria-label="Summary"
             value={data.summary}
-            onChange={(event) => setData({ summary: event.target.value })}
+            rows={4}
+            placeholder="A short paragraph tailored to this role."
+            onChange={(summary) => setData({ summary })}
           />
         )
 
@@ -326,212 +305,195 @@ export function TailoringEditor({
         const set = (patch: Partial<typeof contact>) =>
           setData({ contact: { ...contact, ...patch } })
         return (
-          <div className="grid gap-2 sm:grid-cols-2">
-            <Input
-              value={contact.fullName ?? ''}
-              placeholder="Full name"
-              onChange={(event) => set({ fullName: event.target.value })}
-            />
-            <Input
-              value={contact.email ?? ''}
-              placeholder="Email"
-              onChange={(event) => set({ email: event.target.value })}
-            />
-            <Input
-              value={contact.phone ?? ''}
-              placeholder="Phone"
-              onChange={(event) => set({ phone: event.target.value })}
-            />
-            <Input
-              value={contact.location ?? ''}
-              placeholder="Location"
-              onChange={(event) => set({ location: event.target.value })}
-            />
-            <Input
-              value={contact.linkedin ?? ''}
-              placeholder="LinkedIn"
-              onChange={(event) => set({ linkedin: event.target.value })}
-            />
-            <Input
-              value={contact.github ?? ''}
-              placeholder="GitHub"
-              onChange={(event) => set({ github: event.target.value })}
-            />
+          <div className="space-y-5">
+            <FieldGrid>
+              <Field label="Full name">
+                <Input
+                  value={contact.fullName ?? ''}
+                  onChange={(event) => set({ fullName: event.target.value })}
+                />
+              </Field>
+              <Field label="Email">
+                <Input
+                  value={contact.email ?? ''}
+                  onChange={(event) => set({ email: event.target.value })}
+                />
+              </Field>
+              <Field label="Phone">
+                <Input
+                  value={contact.phone ?? ''}
+                  onChange={(event) => set({ phone: event.target.value })}
+                />
+              </Field>
+              <Field label="Location">
+                <Input
+                  value={contact.location ?? ''}
+                  onChange={(event) => set({ location: event.target.value })}
+                />
+              </Field>
+              <Field label="LinkedIn">
+                <Input
+                  value={contact.linkedin ?? ''}
+                  onChange={(event) => set({ linkedin: event.target.value })}
+                />
+              </Field>
+              <Field label="GitHub">
+                <Input
+                  value={contact.github ?? ''}
+                  onChange={(event) => set({ github: event.target.value })}
+                />
+              </Field>
+            </FieldGrid>
+            <div className="border-border border-t pt-3">
+              <Eyebrow>Show in the header</Eyebrow>
+              <div className="mt-1 divide-y">
+                <ToggleRow
+                  label="Location"
+                  checked={headerFields.location}
+                  onCheckedChange={(value) => setHeaderField('location', value)}
+                />
+                <ToggleRow
+                  label="Phone"
+                  checked={headerFields.phone}
+                  onCheckedChange={(value) => setHeaderField('phone', value)}
+                />
+                <ToggleRow
+                  label="Email"
+                  checked={headerFields.email}
+                  onCheckedChange={(value) => setHeaderField('email', value)}
+                />
+                <ToggleRow
+                  label="Links"
+                  checked={headerFields.links}
+                  onCheckedChange={(value) => setHeaderField('links', value)}
+                />
+              </div>
+            </div>
           </div>
         )
       }
 
-      case 'experience':
+      case 'experience': {
+        const missing = master.experience.filter(
+          (m) =>
+            !data.experience.some(
+              (e) => e.company === m.company && e.title === m.title,
+            ),
+        )
         return (
-          <div className="space-y-3">
-            <SortableList
-              items={data.experience}
-              getId={(item) => experienceIds.get(item) ?? experienceKey(item)}
-              onReorder={(items) => setData({ experience: items })}
-              handleLabel="Reorder experience entry"
-              className="space-y-3"
-              renderItem={(item, handle) => {
-                const set = (patch: Partial<TailoredExperience>) =>
-                  setData({
-                    experience: replaceIn(data.experience, item, patch),
-                  })
-                return (
-                  <div className="bg-card rounded-md border p-3">
-                    <CardHeader
-                      handle={handle}
-                      label={[item.title || 'Untitled role', item.company]
-                        .filter(Boolean)
-                        .join(' · ')}
-                      onRemove={() =>
-                        onChange(removeItem(data, 'experience', item))
-                      }
-                      removeLabel={`Remove ${item.title || 'experience entry'}`}
-                    />
-                    <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                      <Input
-                        value={item.title}
-                        placeholder="Title"
-                        onChange={(event) => set({ title: event.target.value })}
-                      />
-                      <Input
-                        value={item.company}
-                        placeholder="Company"
-                        onChange={(event) =>
-                          set({ company: event.target.value })
-                        }
-                      />
-                      <Input
-                        type="month"
-                        value={item.startDate ?? ''}
-                        onChange={(event) =>
-                          set({ startDate: event.target.value })
-                        }
-                      />
-                      <Input
-                        type="month"
-                        disabled={item.current}
-                        value={item.endDate ?? ''}
-                        onChange={(event) =>
-                          set({ endDate: event.target.value })
-                        }
-                      />
-                    </div>
-                    <label className="mt-3 flex items-center gap-2 text-xs">
-                      <input
-                        type="checkbox"
-                        checked={item.current}
-                        onChange={(event) =>
-                          set({ current: event.target.checked })
-                        }
-                      />
-                      Current role
-                    </label>
-                    <div className="mt-3">
-                      <BulletListEditor
-                        bullets={item.bullets}
-                        onChange={(bullets) => set({ bullets })}
-                      />
-                    </div>
-                  </div>
-                )
-              }}
-            />
-            {master.experience.some(
-              (m) =>
-                !data.experience.some(
-                  (e) => e.company === m.company && e.title === m.title,
-                ),
-            ) ? (
-              <AddFromMaster
-                label="Add experience from master"
-                onClick={() =>
-                  setData({
-                    experience: [
-                      ...data.experience,
-                      ...master.experience
-                        .filter(
-                          (m) =>
-                            !data.experience.some(
-                              (e) =>
-                                e.company === m.company && e.title === m.title,
-                            ),
-                        )
-                        .map((m) => ({
+          <RepeatableList
+            items={data.experience}
+            getId={(item) => experienceIds.get(item) ?? experienceKey(item)}
+            onReorder={(items) => setData({ experience: items })}
+            handleLabel="Reorder experience entry"
+            emptyHint="No roles in this version yet."
+            addLabel={missing.length ? 'Add experience from master' : undefined}
+            onAdd={
+              missing.length
+                ? () =>
+                    setData({
+                      experience: [
+                        ...data.experience,
+                        ...missing.map((m) => ({
                           company: m.company,
                           title: m.title,
                           location: m.location,
                           startDate: m.startDate,
                           endDate: m.endDate,
                           current: m.current,
-                          bullets: [...m.bullets],
+                          description: m.description,
                         })),
-                    ],
-                  })
-                }
-              />
-            ) : null}
-          </div>
-        )
-
-      case 'education':
-        return (
-          <div className="space-y-3">
-            <SortableList
-              items={data.education}
-              getId={(item) => educationIds.get(item) ?? educationKey(item)}
-              onReorder={(items) => setData({ education: items })}
-              handleLabel="Reorder education entry"
-              className="space-y-3"
-              renderItem={(item, handle) => {
-                const set = (patch: Partial<TailoredEducation>) =>
-                  setData({
-                    education: replaceIn(data.education, item, patch),
-                  })
-                return (
-                  <div className="bg-card rounded-md border p-3">
-                    <CardHeader
-                      handle={handle}
-                      label={item.school || 'Untitled education'}
-                      onRemove={() =>
-                        onChange(removeItem(data, 'education', item))
-                      }
-                      removeLabel={`Remove ${item.school || 'education entry'}`}
+                      ],
+                    })
+                : undefined
+            }
+            renderItem={(item, handle) => {
+              const set = (patch: Partial<TailoredExperience>) =>
+                setData({ experience: replaceIn(data.experience, item, patch) })
+              return (
+                <RepeatableItem
+                  handle={handle}
+                  title={
+                    [item.title || 'Untitled role', item.company]
+                      .filter(Boolean)
+                      .join(' · ') || 'Untitled role'
+                  }
+                  onRemove={() =>
+                    onChange(removeItem(data, 'experience', item))
+                  }
+                >
+                  <FieldGrid>
+                    <Field label="Title">
+                      <Input
+                        value={item.title}
+                        onChange={(event) => set({ title: event.target.value })}
+                      />
+                    </Field>
+                    <Field label="Company">
+                      <Input
+                        value={item.company}
+                        onChange={(event) =>
+                          set({ company: event.target.value })
+                        }
+                      />
+                    </Field>
+                    <Field label="Start">
+                      <MonthYearPicker
+                        value={item.startDate}
+                        placeholder="Start"
+                        onChange={(value) => set({ startDate: value ?? '' })}
+                      />
+                    </Field>
+                    <Field label="End">
+                      <MonthYearPicker
+                        disabled={item.current}
+                        value={item.endDate}
+                        placeholder="End"
+                        onChange={(value) => set({ endDate: value ?? '' })}
+                      />
+                    </Field>
+                  </FieldGrid>
+                  <label className="flex items-center justify-between gap-4 py-1 text-sm">
+                    <span>Current role</span>
+                    <Switch
+                      checked={item.current}
+                      onCheckedChange={(checked) => set({ current: checked })}
                     />
-                    <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                      <Input
-                        value={item.school}
-                        placeholder="School"
-                        onChange={(event) =>
-                          set({ school: event.target.value })
-                        }
-                      />
-                      <Input
-                        value={item.degree ?? ''}
-                        placeholder="Degree"
-                        onChange={(event) =>
-                          set({ degree: event.target.value })
-                        }
-                      />
-                    </div>
-                  </div>
-                )
-              }}
-            />
-            {master.education.some(
-              (m) => !data.education.some((e) => e.school === m.school),
-            ) ? (
-              <AddFromMaster
-                label="Add education from master"
-                onClick={() =>
-                  setData({
-                    education: [
-                      ...data.education,
-                      ...master.education
-                        .filter(
-                          (m) =>
-                            !data.education.some((e) => e.school === m.school),
-                        )
-                        .map((m) => ({
+                  </label>
+                  <Field label="Description">
+                    <MarkdownEditor
+                      value={item.description ?? ''}
+                      onChange={(description) => set({ description })}
+                      rows={4}
+                      placeholder="Describe the role. Start a line with - to make a bullet."
+                    />
+                  </Field>
+                </RepeatableItem>
+              )
+            }}
+          />
+        )
+      }
+
+      case 'education': {
+        const missing = master.education.filter(
+          (m) => !data.education.some((e) => e.school === m.school),
+        )
+        return (
+          <RepeatableList
+            items={data.education}
+            getId={(item) => educationIds.get(item) ?? educationKey(item)}
+            onReorder={(items) => setData({ education: items })}
+            handleLabel="Reorder education entry"
+            emptyHint="No education in this version yet."
+            addLabel={missing.length ? 'Add education from master' : undefined}
+            onAdd={
+              missing.length
+                ? () =>
+                    setData({
+                      education: [
+                        ...data.education,
+                        ...missing.map((m) => ({
                           school: m.school,
                           degree: m.degree,
                           field: m.field,
@@ -539,277 +501,251 @@ export function TailoringEditor({
                           endDate: m.endDate,
                           gpa: m.gpa,
                         })),
-                    ],
-                  })
-                }
-              />
-            ) : null}
-          </div>
-        )
-
-      case 'skills': {
-        const taken = new Set(data.skills.map((s) => normalizeName(s.name)))
-        const options = catalog
-          .filter((s) => !taken.has(normalizeName(s.name)))
-          .map((s) => ({ value: s.name, label: s.name }))
-        return (
-          <div className="space-y-3">
-            <SortableList
-              items={data.skills}
-              getId={(item) => skillIds.get(item) ?? skillKey(item)}
-              onReorder={(items) => setData({ skills: items })}
-              handleLabel="Reorder skill"
-              className="divide-y rounded-md border"
-              renderItem={(item, handle) => (
-                <div className="flex items-center gap-2 px-2.5 py-2">
-                  {handle}
-                  <span className="min-w-0 flex-1 truncate font-mono text-xs">
-                    {item.name}
-                  </span>
-                  <SelectField
-                    aria-label={`${item.name} level`}
-                    className="w-28"
-                    value={item.level ?? 'proficient'}
-                    onChange={(value) =>
-                      setData({
-                        skills: replaceIn(data.skills, item, {
-                          level: value as SkillLevel,
-                        }),
-                      })
-                    }
-                    options={LEVEL_OPTIONS}
-                  />
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-xs"
-                    aria-label={`Remove ${item.name}`}
-                    onClick={() => onChange(removeItem(data, 'skills', item))}
-                  >
-                    <X className="size-3" />
-                  </Button>
-                </div>
-              )}
-            />
-            <div className="max-w-xs">
-              <Combobox
-                options={options}
-                onSelect={addSkill}
-                onCreate={addSkill}
-                placeholder="Add skill"
-                searchPlaceholder="Search skills..."
-                createLabel="Add"
-              />
-            </div>
-          </div>
+                      ],
+                    })
+                : undefined
+            }
+            renderItem={(item, handle) => {
+              const set = (patch: Partial<TailoredEducation>) =>
+                setData({ education: replaceIn(data.education, item, patch) })
+              return (
+                <RepeatableItem
+                  handle={handle}
+                  title={item.school || 'Untitled education'}
+                  onRemove={() => onChange(removeItem(data, 'education', item))}
+                >
+                  <FieldGrid>
+                    <Field label="School">
+                      <Input
+                        value={item.school}
+                        onChange={(event) =>
+                          set({ school: event.target.value })
+                        }
+                      />
+                    </Field>
+                    <Field label="Degree">
+                      <Input
+                        value={item.degree ?? ''}
+                        onChange={(event) =>
+                          set({ degree: event.target.value })
+                        }
+                      />
+                    </Field>
+                  </FieldGrid>
+                </RepeatableItem>
+              )
+            }}
+          />
         )
       }
 
-      case 'projects':
+      case 'skills':
         return (
-          <div className="space-y-3">
-            <SortableList
-              items={data.projects}
-              getId={(item) => projectIds.get(item) ?? projectKey(item)}
-              onReorder={(items) => setData({ projects: items })}
-              handleLabel="Reorder project"
-              className="space-y-3"
-              renderItem={(item, handle) => {
-                const set = (patch: Partial<TailoredProject>) =>
-                  setData({ projects: replaceIn(data.projects, item, patch) })
-                return (
-                  <div className="bg-card rounded-md border p-3">
-                    <CardHeader
-                      handle={handle}
-                      label={item.name || 'Untitled project'}
-                      onRemove={() =>
-                        onChange(removeItem(data, 'projects', item))
-                      }
-                      removeLabel={`Remove ${item.name || 'project'}`}
-                    />
-                    <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                      <Input
-                        value={item.name}
-                        placeholder="Name"
-                        onChange={(event) => set({ name: event.target.value })}
-                      />
-                      <Input
-                        value={item.link ?? ''}
-                        placeholder="Link"
-                        onChange={(event) => set({ link: event.target.value })}
-                      />
-                    </div>
-                  </div>
-                )
-              }}
-            />
-            {master.projects.some(
-              (m) => !data.projects.some((p) => p.name === m.name),
-            ) ? (
-              <AddFromMaster
-                label="Add projects from master"
-                onClick={() =>
-                  setData({
-                    projects: [
-                      ...data.projects,
-                      ...master.projects
-                        .filter(
-                          (m) => !data.projects.some((p) => p.name === m.name),
-                        )
-                        .map((m) => ({
+          <SkillsField
+            skills={skillValues}
+            libraryOptions={libraryOptions}
+            onAdd={(names, category) => {
+              for (const name of names) addSkill(name, category)
+            }}
+            onRemove={(id) => {
+              const item = data.skills.find((skill) => skill.name === id)
+              if (item) onChange(removeItem(data, 'skills', item))
+            }}
+            onRenameCategory={(from, to) =>
+              setData({
+                skills: data.skills.map((skill) =>
+                  (skill.category?.trim() ?? '') === from
+                    ? { ...skill, category: to.trim() || undefined }
+                    : skill,
+                ),
+              })
+            }
+          />
+        )
+
+      case 'projects': {
+        const missing = master.projects.filter(
+          (m) => !data.projects.some((p) => p.name === m.name),
+        )
+        return (
+          <RepeatableList
+            items={data.projects}
+            getId={(item) => projectIds.get(item) ?? projectKey(item)}
+            onReorder={(items) => setData({ projects: items })}
+            handleLabel="Reorder project"
+            emptyHint="No projects in this version yet."
+            addLabel={missing.length ? 'Add projects from master' : undefined}
+            onAdd={
+              missing.length
+                ? () =>
+                    setData({
+                      projects: [
+                        ...data.projects,
+                        ...missing.map((m) => ({
                           name: m.name,
                           description: m.description,
                           techStack: [...m.techStack],
                           link: m.link,
                         })),
-                    ],
-                  })
-                }
-              />
-            ) : null}
-          </div>
-        )
-
-      case 'certifications':
-        return (
-          <div className="space-y-3">
-            <SortableList
-              items={data.certifications}
-              getId={(item) =>
-                certificationIds.get(item) ?? certificationKey(item)
-              }
-              onReorder={(items) => setData({ certifications: items })}
-              handleLabel="Reorder certification"
-              className="space-y-3"
-              renderItem={(item, handle) => {
-                const set = (patch: Partial<TailoredCertification>) =>
-                  setData({
-                    certifications: replaceIn(data.certifications, item, patch),
-                  })
-                return (
-                  <div className="bg-card rounded-md border p-3">
-                    <CardHeader
-                      handle={handle}
-                      label={item.name || 'Untitled certification'}
-                      onRemove={() =>
-                        onChange(removeItem(data, 'certifications', item))
-                      }
-                      removeLabel={`Remove ${item.name || 'certification'}`}
-                    />
-                    <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                      ],
+                    })
+                : undefined
+            }
+            renderItem={(item, handle) => {
+              const set = (patch: Partial<TailoredProject>) =>
+                setData({ projects: replaceIn(data.projects, item, patch) })
+              return (
+                <RepeatableItem
+                  handle={handle}
+                  title={item.name || 'Untitled project'}
+                  onRemove={() => onChange(removeItem(data, 'projects', item))}
+                >
+                  <FieldGrid>
+                    <Field label="Name">
                       <Input
                         value={item.name}
-                        placeholder="Name"
                         onChange={(event) => set({ name: event.target.value })}
                       />
+                    </Field>
+                    <Field label="Link">
                       <Input
-                        value={item.issuer ?? ''}
-                        placeholder="Issuer"
-                        onChange={(event) =>
-                          set({ issuer: event.target.value })
-                        }
+                        value={item.link ?? ''}
+                        onChange={(event) => set({ link: event.target.value })}
                       />
-                    </div>
-                  </div>
-                )
-              }}
-            />
-            {master.certifications.some(
-              (m) => !data.certifications.some((c) => c.name === m.name),
-            ) ? (
-              <AddFromMaster
-                label="Add certifications from master"
-                onClick={() =>
-                  setData({
-                    certifications: [
-                      ...data.certifications,
-                      ...master.certifications
-                        .filter(
-                          (m) =>
-                            !data.certifications.some((c) => c.name === m.name),
-                        )
-                        .map((m) => ({
+                    </Field>
+                  </FieldGrid>
+                </RepeatableItem>
+              )
+            }}
+          />
+        )
+      }
+
+      case 'certifications': {
+        const missing = master.certifications.filter(
+          (m) => !data.certifications.some((c) => c.name === m.name),
+        )
+        return (
+          <RepeatableList
+            items={data.certifications}
+            getId={(item) =>
+              certificationIds.get(item) ?? certificationKey(item)
+            }
+            onReorder={(items) => setData({ certifications: items })}
+            handleLabel="Reorder certification"
+            emptyHint="No certifications in this version yet."
+            addLabel={
+              missing.length ? 'Add certifications from master' : undefined
+            }
+            onAdd={
+              missing.length
+                ? () =>
+                    setData({
+                      certifications: [
+                        ...data.certifications,
+                        ...missing.map((m) => ({
                           name: m.name,
                           issuer: m.issuer,
                           issuedDate: m.issuedDate,
                           link: m.link,
                         })),
-                    ],
-                  })
-                }
-              />
-            ) : null}
-          </div>
+                      ],
+                    })
+                : undefined
+            }
+            renderItem={(item, handle) => {
+              const set = (patch: Partial<TailoredCertification>) =>
+                setData({
+                  certifications: replaceIn(data.certifications, item, patch),
+                })
+              return (
+                <RepeatableItem
+                  handle={handle}
+                  title={item.name || 'Untitled certification'}
+                  onRemove={() =>
+                    onChange(removeItem(data, 'certifications', item))
+                  }
+                >
+                  <FieldGrid>
+                    <Field label="Name">
+                      <Input
+                        value={item.name}
+                        onChange={(event) => set({ name: event.target.value })}
+                      />
+                    </Field>
+                    <Field label="Issuer">
+                      <Input
+                        value={item.issuer ?? ''}
+                        onChange={(event) =>
+                          set({ issuer: event.target.value })
+                        }
+                      />
+                    </Field>
+                  </FieldGrid>
+                </RepeatableItem>
+              )
+            }}
+          />
         )
+      }
 
-      case 'languages':
+      case 'languages': {
+        const missing = master.languages.filter(
+          (m) => !data.languages.some((l) => l.name === m.name),
+        )
         return (
-          <div className="space-y-3">
-            <SortableList
-              items={data.languages}
-              getId={(item) => languageIds.get(item) ?? languageKey(item)}
-              onReorder={(items) => setData({ languages: items })}
-              handleLabel="Reorder language"
-              className="space-y-3"
-              renderItem={(item, handle) => {
-                const set = (patch: Partial<TailoredLanguage>) =>
-                  setData({ languages: replaceIn(data.languages, item, patch) })
-                return (
-                  <div className="bg-card flex items-center gap-2 rounded-md border p-3">
-                    {handle}
-                    <Input
-                      value={item.name}
-                      placeholder="Language"
-                      className="min-w-0 flex-1"
-                      onChange={(event) => set({ name: event.target.value })}
-                    />
-                    <Input
-                      value={item.proficiency ?? ''}
-                      placeholder="Proficiency"
-                      className="min-w-0 flex-1"
-                      onChange={(event) =>
-                        set({ proficiency: event.target.value })
-                      }
-                    />
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-sm"
-                      aria-label={`Remove ${item.name}`}
-                      onClick={() =>
-                        onChange(removeItem(data, 'languages', item))
-                      }
-                    >
-                      <Trash2 className="size-3.5" />
-                    </Button>
-                  </div>
-                )
-              }}
-            />
-            {master.languages.some(
-              (m) => !data.languages.some((l) => l.name === m.name),
-            ) ? (
-              <AddFromMaster
-                label="Add languages from master"
-                onClick={() =>
-                  setData({
-                    languages: [
-                      ...data.languages,
-                      ...master.languages
-                        .filter(
-                          (m) => !data.languages.some((l) => l.name === m.name),
-                        )
-                        .map((m) => ({
+          <RepeatableList
+            items={data.languages}
+            getId={(item) => languageIds.get(item) ?? languageKey(item)}
+            onReorder={(items) => setData({ languages: items })}
+            handleLabel="Reorder language"
+            emptyHint="No languages in this version yet."
+            addLabel={missing.length ? 'Add languages from master' : undefined}
+            onAdd={
+              missing.length
+                ? () =>
+                    setData({
+                      languages: [
+                        ...data.languages,
+                        ...missing.map((m) => ({
                           name: m.name,
                           proficiency: m.proficiency,
                         })),
-                    ],
-                  })
-                }
-              />
-            ) : null}
-          </div>
+                      ],
+                    })
+                : undefined
+            }
+            renderItem={(item, handle) => {
+              const set = (patch: Partial<TailoredLanguage>) =>
+                setData({ languages: replaceIn(data.languages, item, patch) })
+              return (
+                <RepeatableItem
+                  handle={handle}
+                  title={item.name || 'Untitled language'}
+                  onRemove={() => onChange(removeItem(data, 'languages', item))}
+                >
+                  <FieldGrid>
+                    <Field label="Language">
+                      <Input
+                        value={item.name}
+                        onChange={(event) => set({ name: event.target.value })}
+                      />
+                    </Field>
+                    <Field label="Proficiency">
+                      <Input
+                        value={item.proficiency ?? ''}
+                        onChange={(event) =>
+                          set({ proficiency: event.target.value })
+                        }
+                      />
+                    </Field>
+                  </FieldGrid>
+                </RepeatableItem>
+              )
+            }}
+          />
         )
+      }
 
       default:
         return null
@@ -817,8 +753,13 @@ export function TailoringEditor({
   }
 
   return (
-    <div className={cn('grid gap-4 lg:grid-cols-[3fr_2fr]', className)}>
-      <div className="min-w-0 space-y-4">
+    <div
+      className={cn(
+        'grid gap-8 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] xl:gap-10',
+        className,
+      )}
+    >
+      <div className="min-w-0 space-y-5">
         <SegmentedControl
           options={PANE_OPTIONS}
           value={pane}
@@ -826,93 +767,87 @@ export function TailoringEditor({
           ariaLabel="Editor pane"
           className="w-full lg:hidden"
         />
-        <aside
-          className={cn(
-            'bg-card h-fit rounded-md border p-3',
-            pane === 'sections' ? 'block' : 'hidden',
-            'lg:block',
-          )}
+
+        <div
+          className={cn(pane === 'sections' ? 'block' : 'hidden', 'lg:block')}
         >
-          <SectionLabel>Master sections</SectionLabel>
-          <SortableList
-            items={data.sectionOrder}
-            getId={(key) => key}
-            onReorder={(order) => setData({ sectionOrder: order })}
-            className="mt-2 space-y-0.5"
-            renderItem={(key, handle) => {
-              const hidden = data.sectionVisibility[key] === false
-              return (
-                <div
-                  className={cn(
-                    'flex items-center gap-1.5 rounded-md px-1 py-1.5',
-                    hidden && 'opacity-50',
-                  )}
-                >
-                  {handle}
-                  <span className="flex-1 text-xs">{SECTION_TITLES[key]}</span>
-                  <button
-                    type="button"
-                    aria-pressed={!hidden}
-                    aria-label={`${hidden ? 'Show' : 'Hide'} ${SECTION_TITLES[key]}`}
-                    onClick={() => toggleVisibility(key)}
-                    className={cn(
-                      'focus-visible:ring-ring rounded-full border px-1.5 py-0.5 text-[10px] focus-visible:ring-2 focus-visible:outline-none',
-                      hidden
-                        ? 'text-muted-foreground'
-                        : 'border-focus/40 text-focus',
-                    )}
-                  >
-                    {hidden ? 'Show' : 'Hide'}
-                  </button>
-                </div>
-              )
-            }}
-          />
-        </aside>
+          <Section title="Master sections">
+            <SortableList
+              items={data.sectionOrder}
+              getId={(key) => key}
+              onReorder={(order) => setData({ sectionOrder: order })}
+              className="divide-border divide-y"
+              renderItem={(key, handle) => {
+                const hidden = data.sectionVisibility[key] === false
+                return (
+                  <div className="flex items-center gap-2 py-2">
+                    {handle}
+                    <span
+                      className={cn(
+                        'flex-1 text-sm',
+                        hidden && 'text-muted-foreground',
+                      )}
+                    >
+                      {SECTION_TITLES[key]}
+                    </span>
+                    <Switch
+                      checked={!hidden}
+                      onCheckedChange={() => toggleVisibility(key)}
+                      aria-label={`${hidden ? 'Show' : 'Hide'} ${SECTION_TITLES[key]}`}
+                    />
+                  </div>
+                )
+              }}
+            />
+          </Section>
+        </div>
 
         <div
           className={cn(
-            'min-w-0 space-y-4',
+            'space-y-5',
             pane === 'resume' ? 'block' : 'hidden',
             'lg:block',
           )}
         >
-          <Field label="Headline">
-            <Input
-              value={data.headline}
-              onChange={(event) => setData({ headline: event.target.value })}
-            />
-          </Field>
+          <Section title="Headline" collapsible={false}>
+            <div className="space-y-1">
+              <Input
+                aria-label="Headline"
+                value={data.headline}
+                onChange={(event) => setData({ headline: event.target.value })}
+              />
+              <ToggleRow
+                label="Show headline in the header"
+                checked={headerFields.headline}
+                onCheckedChange={(value) => setHeaderField('headline', value)}
+              />
+            </div>
+          </Section>
+
           {data.sectionOrder.map((key) => {
             if (data.sectionVisibility[key] === false) return null
             return (
-              <div key={key} className="bg-card rounded-md border p-4">
-                <div className="mb-3 flex items-center justify-between">
-                  <SectionLabel>{SECTION_TITLES[key]}</SectionLabel>
-                </div>
+              <Section key={key} title={SECTION_TITLES[key]}>
                 {renderEditable(key)}
-              </div>
+              </Section>
             )
           })}
+
           {removedRows.length > 0 ? (
-            <div className="border-destructive/30 bg-destructive/5 rounded-md border p-4">
-              <div className="flex items-center justify-between">
-                <SectionLabel>Removed</SectionLabel>
-                <span className="text-destructive text-xs">
-                  {removedRows.length}{' '}
-                  {removedRows.length === 1 ? 'item' : 'items'}
-                </span>
-              </div>
-              <ul className="mt-3 space-y-1.5">
+            <Section
+              title="Removed"
+              description={`${removedRows.length} ${
+                removedRows.length === 1 ? 'item' : 'items'
+              } taken out of this version.`}
+              collapsible={false}
+            >
+              <DataList>
                 {removedRows.map((row, index) => (
-                  <li
-                    key={`${row.section}-${index}`}
-                    className="border-destructive/30 bg-background flex items-center gap-2 rounded-md border px-2 py-1.5"
-                  >
-                    <span className="text-destructive min-w-0 flex-1 truncate text-xs">
+                  <DataListRow key={`${row.section}-${index}`}>
+                    <span className="text-destructive min-w-0 flex-1 truncate text-sm">
                       {rowLabel(row)}
                     </span>
-                    <span className="text-muted-foreground text-[10px] font-medium tracking-wide uppercase">
+                    <span className="text-muted-foreground text-2xs tracking-wide uppercase">
                       {SECTION_TITLES[row.section]}
                     </span>
                     <Button
@@ -923,73 +858,46 @@ export function TailoringEditor({
                     >
                       <RotateCcw className="size-3" /> Restore
                     </Button>
-                  </li>
+                  </DataListRow>
                 ))}
-              </ul>
-            </div>
+              </DataList>
+            </Section>
           ) : null}
         </div>
 
         <div
           className={cn(
-            'space-y-4',
+            'space-y-5',
             pane === 'job' ? 'block' : 'hidden',
             'lg:block',
           )}
         >
-          <div className="bg-card rounded-md border p-4">
-            <SectionLabel>Job description</SectionLabel>
+          <Section title="Job description" collapsible={false}>
             {jd ? (
-              <div className="bg-muted/40 mt-2 max-h-56 overflow-y-auto rounded-md border p-3">
-                <pre className="font-sans text-xs whitespace-pre-wrap">
+              <div className="bg-muted/40 max-h-80 overflow-y-auto rounded-lg p-4">
+                <pre className="font-sans text-sm leading-relaxed whitespace-pre-wrap">
                   {jd}
                 </pre>
               </div>
             ) : (
-              <p className="text-muted-foreground mt-2 text-xs">
+              <p className="text-muted-foreground text-sm">
                 No job description attached.
               </p>
             )}
-          </div>
+          </Section>
 
-          <div className="bg-card rounded-md border p-4">
-            <SectionLabel>Skill gaps</SectionLabel>
+          <Section title="Skill gaps" collapsible={false}>
             <GapPanel
-              className="mt-3"
               missingRequired={gaps.missingRequired}
               missingOptional={gaps.missingOptional}
               notInJob={gaps.notInJob}
-              onInsert={addSkill}
+              onInsert={(name) => addSkill(name)}
             />
-          </div>
+          </Section>
         </div>
       </div>
 
-      <aside className="min-w-0 lg:sticky lg:top-20 lg:self-start">
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <SectionLabel>Live preview</SectionLabel>
-            <span className="text-muted-foreground text-[11px]">
-              Updates as you edit
-            </span>
-          </div>
-          <ResumePaper data={data} />
-        </div>
-      </aside>
+      <PreviewAside data={data} caption="Updates as you edit" />
     </div>
-  )
-}
-
-function AddFromMaster({
-  label,
-  onClick,
-}: {
-  label: string
-  onClick: () => void
-}) {
-  return (
-    <Button type="button" variant="outline" size="sm" onClick={onClick}>
-      <Plus className="size-3.5" /> {label}
-    </Button>
   )
 }

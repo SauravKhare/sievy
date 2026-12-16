@@ -7,9 +7,8 @@ import { toast } from 'sonner'
 
 import { EmptyState } from '@/components/app/empty-state'
 import { PageHeading } from '@/components/app/page-heading'
-import { Panel, PanelHeader } from '@/components/app/panel'
-import { ResumePaper } from '@/components/app/resume-paper'
-import { SectionLabel } from '@/components/app/section-label'
+import { ResumeStage } from '@/components/app/resume-stage'
+import { Section } from '@/components/app/section'
 import { StatusPill } from '@/components/app/status-pill'
 import { AttachmentsPanel } from '@/components/jobs/attachments-panel'
 import { ContactsPanel } from '@/components/jobs/contacts-panel'
@@ -37,21 +36,19 @@ export function JobDetail({ jobId }: { jobId: string }) {
 
   if (!job) {
     return (
-      <Panel>
-        <EmptyState
-          icon={<FileText />}
-          title="Application not found"
-          description="It may have been deleted."
-          action={
-            <Link
-              href="/jobs"
-              className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
-            >
-              Back to jobs
-            </Link>
-          }
-        />
-      </Panel>
+      <EmptyState
+        icon={<FileText />}
+        title="Application not found"
+        description="It may have been deleted."
+        action={
+          <Link
+            href="/jobs"
+            className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
+          >
+            Back to jobs
+          </Link>
+        }
+      />
     )
   }
 
@@ -90,14 +87,14 @@ export function JobDetail({ jobId }: { jobId: string }) {
   )
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
-      <div className="min-w-0 space-y-6">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8 2xl:grid-cols-[minmax(0,1fr)_400px]">
+      <div className="min-w-0 space-y-7">
         <div>
           <Link
             href="/jobs"
-            className="text-muted-foreground hover:text-foreground mb-3 inline-flex items-center gap-1 text-xs"
+            className="text-muted-foreground hover:text-foreground focus-visible:ring-ring mb-4 inline-flex items-center gap-1.5 rounded-md text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none"
           >
-            <ArrowLeft className="size-3.5" /> All jobs
+            <ArrowLeft className="size-4" /> All jobs
           </Link>
           <PageHeading
             eyebrow={company?.name ?? 'Application'}
@@ -107,11 +104,11 @@ export function JobDetail({ jobId }: { jobId: string }) {
                 href={`/editor/${job.id}`}
                 className={cn(buttonVariants({ size: 'sm' }))}
               >
-                <Sparkles className="size-3.5" /> Tailor a new version
+                <Sparkles className="size-4" /> Tailor a new version
               </Link>
             }
           />
-          <div className="text-muted-foreground mt-2 flex flex-wrap items-center gap-2 text-sm">
+          <div className="text-muted-foreground mt-3 flex flex-wrap items-center gap-2.5 text-sm">
             <StatusPill status={job.status} />
             {appliedOn ? (
               <span>Applied {formatDate(appliedOn)}</span>
@@ -121,7 +118,7 @@ export function JobDetail({ jobId }: { jobId: string }) {
           </div>
         </div>
 
-        <Tabs defaultValue="overview" className="gap-4">
+        <Tabs defaultValue="overview" className="gap-5">
           <TabsList variant="line">
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="interviews">Interviews</TabsTrigger>
@@ -130,10 +127,9 @@ export function JobDetail({ jobId }: { jobId: string }) {
           </TabsList>
 
           <TabsContent value="overview">
-            <div className="space-y-4">
-              <Panel className="p-5">
-                <SectionLabel>Role details</SectionLabel>
-                <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
+            <div className="space-y-6">
+              <Section title="Role details" collapsible={false}>
+                <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 2xl:grid-cols-5">
                   <DetailRow label="Location" value={job.location} />
                   <DetailRow
                     label="Work mode"
@@ -157,7 +153,11 @@ export function JobDetail({ jobId }: { jobId: string }) {
                   />
                   <DetailRow
                     label="Expected"
-                    value={formatSalary(job.expectedSalary)}
+                    value={formatSalary(
+                      job.expectedSalary,
+                      undefined,
+                      job.salaryCurrency,
+                    )}
                   />
                   <DetailRow label="Equity" value={job.equity} />
                   <DetailRow label="Bonus" value={job.bonus} />
@@ -167,72 +167,68 @@ export function JobDetail({ jobId }: { jobId: string }) {
                     href={jobHref}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-focus mt-4 inline-block text-xs hover:underline"
+                    className="text-focus mt-5 inline-block text-sm font-medium underline-offset-4 hover:underline"
                   >
                     {jobUrlLabel}
                   </a>
                 ) : null}
-              </Panel>
+              </Section>
 
-              <Panel className="p-5">
-                <PanelHeader title="Job description" />
+              <Section title="Job description" collapsible={false}>
                 {job.jobDescription ? (
-                  <div className="bg-muted/40 mt-3 max-h-80 overflow-y-auto rounded-md border p-4">
-                    <pre className="font-sans text-sm whitespace-pre-wrap">
+                  <div className="bg-muted/40 max-h-[28rem] max-w-[48rem] overflow-y-auto rounded-xl p-5">
+                    <pre className="font-sans text-base leading-relaxed whitespace-pre-wrap">
                       {job.jobDescription}
                     </pre>
                   </div>
                 ) : (
-                  <p className="text-muted-foreground mt-3 text-sm">
+                  <p className="text-muted-foreground text-sm">
                     No job description saved.
                   </p>
                 )}
-              </Panel>
+              </Section>
 
               {job.notes ? (
-                <Panel className="p-5">
-                  <PanelHeader title="Notes" />
-                  <p className="text-muted-foreground mt-3 text-sm whitespace-pre-wrap">
+                <Section title="Notes" collapsible={false}>
+                  <p className="text-muted-foreground max-w-[72ch] text-base leading-relaxed whitespace-pre-wrap">
                     {job.notes}
                   </p>
-                </Panel>
+                </Section>
               ) : null}
             </div>
           </TabsContent>
 
           <TabsContent value="interviews">
-            <Panel className="p-5">
-              <InterviewsPanel jobId={job.id} />
-            </Panel>
+            <InterviewsPanel jobId={job.id} />
           </TabsContent>
 
           <TabsContent value="contacts">
-            <Panel className="p-5">
-              <ContactsPanel jobId={job.id} />
-            </Panel>
+            <ContactsPanel jobId={job.id} />
           </TabsContent>
 
           <TabsContent value="attachments">
-            <Panel className="p-5">
-              <AttachmentsPanel jobId={job.id} />
-            </Panel>
+            <AttachmentsPanel jobId={job.id} />
           </TabsContent>
         </Tabs>
       </div>
 
-      <aside className="min-w-0 space-y-6 lg:sticky lg:top-20 lg:self-start">
-        <Panel className="p-5">
-          <PanelHeader
-            title="Tailored resume"
-            actions={
-              current ? (
-                <Badge variant="secondary">v{current.version}</Badge>
-              ) : null
-            }
-          />
+      <aside className="min-w-0 space-y-6">
+        <Section
+          title="Tailored resume"
+          collapsible={false}
+          actions={
+            current ? (
+              <Badge variant="secondary">v{current.version}</Badge>
+            ) : null
+          }
+        >
           {current ? (
-            <div className="mt-3 space-y-3">
-              <ResumePaper data={current.data} />
+            <div className="space-y-4">
+              <ResumeStage
+                data={current.data}
+                label="Tailored resume preview"
+                viewportClassName="p-3"
+              />
               <div className="flex flex-wrap gap-2">
                 <Button
                   type="button"
@@ -259,7 +255,7 @@ export function JobDetail({ jobId }: { jobId: string }) {
               </p>
             </div>
           ) : (
-            <div className="mt-3 space-y-3">
+            <div className="space-y-3">
               <p className="text-muted-foreground text-sm">
                 No tailored resume yet.
               </p>
@@ -271,14 +267,11 @@ export function JobDetail({ jobId }: { jobId: string }) {
               </Link>
             </div>
           )}
-        </Panel>
+        </Section>
 
-        <Panel className="p-5">
-          <SectionLabel>Status timeline</SectionLabel>
-          <div className="mt-3">
-            <StatusTimeline jobId={job.id} />
-          </div>
-        </Panel>
+        <Section title="Status timeline" collapsible={false}>
+          <StatusTimeline jobId={job.id} />
+        </Section>
       </aside>
     </div>
   )
@@ -288,7 +281,7 @@ function DetailRow({ label, value }: { label: string; value?: string }) {
   return (
     <div>
       <dt className="text-muted-foreground text-xs">{label}</dt>
-      <dd className="text-sm">{value || '—'}</dd>
+      <dd className="mt-1 text-sm">{value || '—'}</dd>
     </div>
   )
 }

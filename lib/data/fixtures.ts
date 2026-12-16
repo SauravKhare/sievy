@@ -1,4 +1,5 @@
 import {
+  DEFAULT_HEADER_FIELDS,
   DEFAULT_SECTION_ORDER,
   DEFAULT_SECTION_VISIBILITY,
 } from '@/lib/constants'
@@ -23,15 +24,10 @@ import type {
   TailoredResumeData,
 } from '@/lib/types'
 
-export const USER_ID = 'user_demo'
-export const MASTER_RESUME_ID = 'resume_master'
-
-export const DEMO_USER = {
-  id: USER_ID,
-  name: 'Jane Doe',
-  email: 'jane@example.com',
-  initials: 'JD',
-}
+// Sample content for the public landing-page previews only. It is never
+// loaded into an authenticated user's workspace.
+const SAMPLE_PROFILE_ID = 'sample-profile'
+const SAMPLE_RESUME_ID = 'resume_master'
 
 const now = '2026-06-18T09:00:00.000Z'
 
@@ -61,8 +57,8 @@ export const skills: Skill[] = [
 ]
 
 export const resume: Resume = {
-  id: MASTER_RESUME_ID,
-  userId: USER_ID,
+  id: SAMPLE_RESUME_ID,
+  userId: SAMPLE_PROFILE_ID,
   headline: 'Senior Backend Engineer',
   summary:
     'Backend engineer with eight years building payment and infrastructure systems at scale. Comfortable owning a service from schema to production. Focused on reliability, clear APIs, and measurable performance.',
@@ -76,6 +72,7 @@ export const resume: Resume = {
     website: 'janedoe.dev',
   },
   templateId: 'ats-single',
+  headerFields: { ...DEFAULT_HEADER_FIELDS },
   createdAt: '2026-01-04T10:00:00.000Z',
   updatedAt: now,
 }
@@ -83,47 +80,40 @@ export const resume: Resume = {
 export const experience: Experience[] = [
   {
     id: 'exp_1',
-    resumeId: MASTER_RESUME_ID,
+    resumeId: SAMPLE_RESUME_ID,
     company: 'Acme',
     title: 'Senior Backend Engineer',
     location: 'San Francisco, CA',
     startDate: '2022-03',
     current: true,
-    bullets: [
-      'Led the redesign of the payments ledger, cutting reconciliation time from hours to under a minute.',
-      'Built an idempotent webhook pipeline handling 4M events per day with zero double-charges.',
-      'Mentored four engineers and introduced a service ownership model across the platform team.',
-    ],
+    description:
+      '- Led the redesign of the payments ledger, cutting reconciliation time from hours to under a minute.\n- Built an idempotent webhook pipeline handling 4M events per day with zero double-charges.\n- Mentored four engineers and introduced a service ownership model across the platform team.',
     sortOrder: 0,
   },
   {
     id: 'exp_2',
-    resumeId: MASTER_RESUME_ID,
+    resumeId: SAMPLE_RESUME_ID,
     company: 'Northwind Labs',
     title: 'Backend Engineer',
     location: 'Remote',
     startDate: '2020-01',
     endDate: '2022-02',
     current: false,
-    bullets: [
-      'Designed a multi-tenant API with row-level isolation used by 300+ enterprise accounts.',
-      'Reduced p95 latency by 42 percent through targeted caching and query tuning.',
-    ],
+    description:
+      '- Designed a multi-tenant API with row-level isolation used by 300+ enterprise accounts.\n- Reduced p95 latency by 42 percent through targeted caching and query tuning.',
     sortOrder: 1,
   },
   {
     id: 'exp_3',
-    resumeId: MASTER_RESUME_ID,
+    resumeId: SAMPLE_RESUME_ID,
     company: 'Bright Labs',
     title: 'Software Engineer',
     location: 'Berkeley, CA',
     startDate: '2018-06',
     endDate: '2019-12',
     current: false,
-    bullets: [
-      'Shipped the first version of an internal analytics service in Go.',
-      'Automated release pipelines, dropping deploy time from 40 to 6 minutes.',
-    ],
+    description:
+      '- Shipped the first version of an internal analytics service in Go.\n- Automated release pipelines, dropping deploy time from 40 to 6 minutes.',
     sortOrder: 2,
   },
 ]
@@ -131,10 +121,11 @@ export const experience: Experience[] = [
 export const education: Education[] = [
   {
     id: 'edu_1',
-    resumeId: MASTER_RESUME_ID,
+    resumeId: SAMPLE_RESUME_ID,
     school: 'Stanford University',
     degree: 'M.S.',
     field: 'Computer Science',
+    location: 'Stanford, CA',
     startDate: '2016-09',
     endDate: '2018-06',
     gpa: '3.9',
@@ -142,10 +133,11 @@ export const education: Education[] = [
   },
   {
     id: 'edu_2',
-    resumeId: MASTER_RESUME_ID,
+    resumeId: SAMPLE_RESUME_ID,
     school: 'University of California, Berkeley',
     degree: 'B.S.',
     field: 'Computer Science',
+    location: 'Berkeley, CA',
     startDate: '2012-09',
     endDate: '2016-05',
     gpa: '3.7',
@@ -156,7 +148,7 @@ export const education: Education[] = [
 export const projects: Project[] = [
   {
     id: 'proj_1',
-    resumeId: MASTER_RESUME_ID,
+    resumeId: SAMPLE_RESUME_ID,
     name: 'Ledgerlights',
     description:
       'Open-source double-entry ledger library with an event-sourced core.',
@@ -166,7 +158,7 @@ export const projects: Project[] = [
   },
   {
     id: 'proj_2',
-    resumeId: MASTER_RESUME_ID,
+    resumeId: SAMPLE_RESUME_ID,
     name: 'Openstatus',
     description: 'Self-hosted uptime and status page monitor.',
     techStack: ['Go', 'Kubernetes', 'Terraform'],
@@ -178,7 +170,7 @@ export const projects: Project[] = [
 export const certifications: Certification[] = [
   {
     id: 'cert_1',
-    resumeId: MASTER_RESUME_ID,
+    resumeId: SAMPLE_RESUME_ID,
     name: 'AWS Certified Solutions Architect',
     issuer: 'Amazon Web Services',
     issuedDate: '2023-04',
@@ -187,7 +179,7 @@ export const certifications: Certification[] = [
   },
   {
     id: 'cert_2',
-    resumeId: MASTER_RESUME_ID,
+    resumeId: SAMPLE_RESUME_ID,
     name: 'Certified Kubernetes Administrator',
     issuer: 'CNCF',
     issuedDate: '2022-08',
@@ -198,14 +190,14 @@ export const certifications: Certification[] = [
 export const languages: Language[] = [
   {
     id: 'lang_1',
-    resumeId: MASTER_RESUME_ID,
+    resumeId: SAMPLE_RESUME_ID,
     name: 'English',
     proficiency: 'Native',
     sortOrder: 0,
   },
   {
     id: 'lang_2',
-    resumeId: MASTER_RESUME_ID,
+    resumeId: SAMPLE_RESUME_ID,
     name: 'Spanish',
     proficiency: 'Professional',
     sortOrder: 1,
@@ -215,7 +207,7 @@ export const languages: Language[] = [
 export const resumeSkills: ResumeSkill[] = [
   {
     id: 'rs_ts',
-    resumeId: MASTER_RESUME_ID,
+    resumeId: SAMPLE_RESUME_ID,
     skillId: 'skill_ts',
     category: 'Languages',
     level: 'expert',
@@ -223,7 +215,7 @@ export const resumeSkills: ResumeSkill[] = [
   },
   {
     id: 'rs_go',
-    resumeId: MASTER_RESUME_ID,
+    resumeId: SAMPLE_RESUME_ID,
     skillId: 'skill_go',
     category: 'Languages',
     level: 'proficient',
@@ -231,7 +223,7 @@ export const resumeSkills: ResumeSkill[] = [
   },
   {
     id: 'rs_python',
-    resumeId: MASTER_RESUME_ID,
+    resumeId: SAMPLE_RESUME_ID,
     skillId: 'skill_python',
     category: 'Languages',
     level: 'working',
@@ -239,7 +231,7 @@ export const resumeSkills: ResumeSkill[] = [
   },
   {
     id: 'rs_postgres',
-    resumeId: MASTER_RESUME_ID,
+    resumeId: SAMPLE_RESUME_ID,
     skillId: 'skill_postgres',
     category: 'Data',
     level: 'expert',
@@ -247,7 +239,7 @@ export const resumeSkills: ResumeSkill[] = [
   },
   {
     id: 'rs_redis',
-    resumeId: MASTER_RESUME_ID,
+    resumeId: SAMPLE_RESUME_ID,
     skillId: 'skill_redis',
     category: 'Data',
     level: 'proficient',
@@ -255,7 +247,7 @@ export const resumeSkills: ResumeSkill[] = [
   },
   {
     id: 'rs_kafka',
-    resumeId: MASTER_RESUME_ID,
+    resumeId: SAMPLE_RESUME_ID,
     skillId: 'skill_kafka',
     category: 'Data',
     level: 'working',
@@ -263,7 +255,7 @@ export const resumeSkills: ResumeSkill[] = [
   },
   {
     id: 'rs_aws',
-    resumeId: MASTER_RESUME_ID,
+    resumeId: SAMPLE_RESUME_ID,
     skillId: 'skill_aws',
     category: 'Cloud',
     level: 'proficient',
@@ -271,7 +263,7 @@ export const resumeSkills: ResumeSkill[] = [
   },
   {
     id: 'rs_docker',
-    resumeId: MASTER_RESUME_ID,
+    resumeId: SAMPLE_RESUME_ID,
     skillId: 'skill_docker',
     category: 'Cloud',
     level: 'proficient',
@@ -279,7 +271,7 @@ export const resumeSkills: ResumeSkill[] = [
   },
   {
     id: 'rs_cicd',
-    resumeId: MASTER_RESUME_ID,
+    resumeId: SAMPLE_RESUME_ID,
     skillId: 'skill_cicd',
     category: 'Cloud',
     level: 'working',
@@ -287,7 +279,7 @@ export const resumeSkills: ResumeSkill[] = [
   },
   {
     id: 'rs_system',
-    resumeId: MASTER_RESUME_ID,
+    resumeId: SAMPLE_RESUME_ID,
     skillId: 'skill_system',
     category: 'Practices',
     level: 'proficient',
@@ -295,7 +287,7 @@ export const resumeSkills: ResumeSkill[] = [
   },
   {
     id: 'rs_testing',
-    resumeId: MASTER_RESUME_ID,
+    resumeId: SAMPLE_RESUME_ID,
     skillId: 'skill_testing',
     category: 'Practices',
     level: 'proficient',
@@ -303,7 +295,7 @@ export const resumeSkills: ResumeSkill[] = [
   },
   {
     id: 'rs_microservices',
-    resumeId: MASTER_RESUME_ID,
+    resumeId: SAMPLE_RESUME_ID,
     skillId: 'skill_microservices',
     category: 'Practices',
     level: 'working',
@@ -324,7 +316,7 @@ export const masterResume: MasterResumeData = {
 export const companies: Company[] = [
   {
     id: 'company_stripe',
-    userId: USER_ID,
+    userId: SAMPLE_PROFILE_ID,
     name: 'Stripe',
     normalizedName: 'stripe',
     website: 'stripe.com',
@@ -336,7 +328,7 @@ export const companies: Company[] = [
   },
   {
     id: 'company_linear',
-    userId: USER_ID,
+    userId: SAMPLE_PROFILE_ID,
     name: 'Linear',
     normalizedName: 'linear',
     website: 'linear.app',
@@ -347,7 +339,7 @@ export const companies: Company[] = [
   },
   {
     id: 'company_vercel',
-    userId: USER_ID,
+    userId: SAMPLE_PROFILE_ID,
     name: 'Vercel',
     normalizedName: 'vercel',
     website: 'vercel.com',
@@ -358,7 +350,7 @@ export const companies: Company[] = [
   },
   {
     id: 'company_notion',
-    userId: USER_ID,
+    userId: SAMPLE_PROFILE_ID,
     name: 'Notion',
     normalizedName: 'notion',
     website: 'notion.so',
@@ -369,7 +361,7 @@ export const companies: Company[] = [
   },
   {
     id: 'company_figma',
-    userId: USER_ID,
+    userId: SAMPLE_PROFILE_ID,
     name: 'Figma',
     normalizedName: 'figma',
     website: 'figma.com',
@@ -380,7 +372,7 @@ export const companies: Company[] = [
   },
   {
     id: 'company_ramp',
-    userId: USER_ID,
+    userId: SAMPLE_PROFILE_ID,
     name: 'Ramp',
     normalizedName: 'ramp',
     website: 'ramp.com',
@@ -431,7 +423,7 @@ Nice to have
 export const jobApplications: JobApplication[] = [
   {
     id: 'job_stripe',
-    userId: USER_ID,
+    userId: SAMPLE_PROFILE_ID,
     companyId: 'company_stripe',
     position: 'Backend Engineer, Payments Platform',
     jobUrl: 'stripe.com/jobs/backend-engineer-payments',
@@ -460,7 +452,7 @@ export const jobApplications: JobApplication[] = [
   },
   {
     id: 'job_linear',
-    userId: USER_ID,
+    userId: SAMPLE_PROFILE_ID,
     companyId: 'company_linear',
     position: 'Platform Engineer',
     jobDescription: LINEAR_JD,
@@ -484,7 +476,7 @@ export const jobApplications: JobApplication[] = [
   },
   {
     id: 'job_vercel',
-    userId: USER_ID,
+    userId: SAMPLE_PROFILE_ID,
     companyId: 'company_vercel',
     position: 'Software Engineer, Infrastructure',
     location: 'Remote',
@@ -502,7 +494,7 @@ export const jobApplications: JobApplication[] = [
   },
   {
     id: 'job_notion',
-    userId: USER_ID,
+    userId: SAMPLE_PROFILE_ID,
     companyId: 'company_notion',
     position: 'Product Engineer',
     location: 'San Francisco, CA',
@@ -517,7 +509,7 @@ export const jobApplications: JobApplication[] = [
   },
   {
     id: 'job_figma',
-    userId: USER_ID,
+    userId: SAMPLE_PROFILE_ID,
     companyId: 'company_figma',
     position: 'Senior Software Engineer',
     location: 'Remote',
@@ -533,7 +525,7 @@ export const jobApplications: JobApplication[] = [
   },
   {
     id: 'job_ramp',
-    userId: USER_ID,
+    userId: SAMPLE_PROFILE_ID,
     companyId: 'company_ramp',
     position: 'Infrastructure Engineer',
     location: 'New York, NY',
@@ -751,12 +743,13 @@ export function buildTailoredData(
       startDate: item.startDate,
       endDate: item.endDate,
       current: item.current,
-      bullets: [...item.bullets],
+      description: item.description,
     })),
     education: education.map((item) => ({
       school: item.school,
       degree: item.degree,
       field: item.field,
+      location: item.location,
       startDate: item.startDate,
       endDate: item.endDate,
       gpa: item.gpa,
@@ -787,6 +780,7 @@ export function buildTailoredData(
     })),
     sectionOrder: [...DEFAULT_SECTION_ORDER],
     sectionVisibility: { ...DEFAULT_SECTION_VISIBILITY },
+    headerFields: { ...DEFAULT_HEADER_FIELDS },
   }
 
   return { ...base, ...overrides }
@@ -795,8 +789,8 @@ export function buildTailoredData(
 export const tailoredResumes: TailoredResume[] = [
   {
     id: 'tr_stripe_v1',
-    userId: USER_ID,
-    resumeId: MASTER_RESUME_ID,
+    userId: SAMPLE_PROFILE_ID,
+    resumeId: SAMPLE_RESUME_ID,
     jobApplicationId: 'job_stripe',
     version: 1,
     data: buildTailoredData({
@@ -811,8 +805,8 @@ export const tailoredResumes: TailoredResume[] = [
   },
   {
     id: 'tr_stripe_v2',
-    userId: USER_ID,
-    resumeId: MASTER_RESUME_ID,
+    userId: SAMPLE_PROFILE_ID,
+    resumeId: SAMPLE_RESUME_ID,
     jobApplicationId: 'job_stripe',
     version: 2,
     data: buildTailoredData({
@@ -826,9 +820,10 @@ export const tailoredResumes: TailoredResume[] = [
         startDate: item.startDate,
         endDate: item.endDate,
         current: item.current,
-        bullets: item.bullets.filter(
-          (bullet) => !bullet.startsWith('Mentored'),
-        ),
+        description: item.description
+          ?.split('\n')
+          .filter((line) => !line.includes('Mentored'))
+          .join('\n'),
       })),
     }),
     pdfKey: 'users/user_demo/tailored/tr_stripe_v2.pdf',
@@ -838,8 +833,8 @@ export const tailoredResumes: TailoredResume[] = [
   },
   {
     id: 'tr_linear_v1',
-    userId: USER_ID,
-    resumeId: MASTER_RESUME_ID,
+    userId: SAMPLE_PROFILE_ID,
+    resumeId: SAMPLE_RESUME_ID,
     jobApplicationId: 'job_linear',
     version: 1,
     data: buildTailoredData({

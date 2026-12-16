@@ -1,5 +1,6 @@
 import { MarketingFooter } from '@/components/marketing/marketing-footer'
 import { MarketingNav } from '@/components/marketing/marketing-nav'
+import './landing.css'
 
 export default function MarketingLayout({
   children,
@@ -7,9 +8,9 @@ export default function MarketingLayout({
   children: React.ReactNode
 }) {
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="landing-page">
       <MarketingNav />
-      <div className="flex-1">{children}</div>
+      {children}
       <MarketingFooter />
     </div>
   )

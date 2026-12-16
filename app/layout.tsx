@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { GeistMono } from 'geist/font/mono'
 import { GeistSans } from 'geist/font/sans'
 
-import { StoreHydration } from '@/components/store-hydration'
+import { LegacyAuthCleanup } from '@/components/auth/legacy-auth-cleanup'
 import { ThemeProvider } from '@/components/theme-provider'
 import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
@@ -10,17 +10,14 @@ import { cn } from '@/lib/utils'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'seewe — tailor your resume before the machine reads it',
+  title: 'seewe — same experience, better light',
   description:
-    'Paste a job description, edit a copy of your master resume to match it, and download a PDF any ATS can read. Your master never changes.',
+    'One master resume. A focused copy for every role. Tailor your resume, download an ATS-readable PDF, and keep every application in view.',
 }
 
 export const viewport: Viewport = {
-  colorScheme: 'light dark',
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#fafafa' },
-    { media: '(prefers-color-scheme: dark)', color: '#0a0a0a' },
-  ],
+  colorScheme: 'light',
+  themeColor: '#f5f0e7',
 }
 
 export default function RootLayout({
@@ -34,11 +31,13 @@ export default function RootLayout({
         <ThemeProvider
           attribute="class"
           defaultTheme="light"
+          forcedTheme="light"
+          enableSystem={false}
           disableTransitionOnChange
         >
           <TooltipProvider>{children}</TooltipProvider>
           <Toaster />
-          <StoreHydration />
+          <LegacyAuthCleanup />
         </ThemeProvider>
       </body>
     </html>

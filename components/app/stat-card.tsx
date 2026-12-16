@@ -1,37 +1,45 @@
-import { ArrowRight } from 'lucide-react'
-
 import { cn } from '@/lib/utils'
 
+const SURFACE =
+  'bg-card ring-foreground/[0.07] shadow-card rounded-xl p-5 text-left ring-1'
+
+/** A KPI card: label, icon, large value, optional context. */
 export function StatCard({
   label,
-  count,
-  dotClass,
+  value,
+  icon,
+  hint,
   onClick,
   className,
 }: {
   label: string
-  count: number | string
-  dotClass: string
+  value: number | string
+  icon?: React.ReactNode
+  hint?: string
   onClick?: () => void
   className?: string
 }) {
-  const display =
-    typeof count === 'number' ? String(count).padStart(2, '0') : count
-
   const content = (
     <>
-      <span aria-hidden className={cn('size-2 rounded-full', dotClass)} />
-      <span className="text-muted-foreground text-xs">{label}</span>
-      <strong className="text-lg font-semibold tabular-nums">{display}</strong>
-      {onClick ? (
-        <ArrowRight className="text-muted-foreground ml-auto size-3.5" />
-      ) : null}
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-muted-foreground text-sm font-medium">
+          {label}
+        </span>
+        {icon ? (
+          <span className="bg-muted/70 text-brand flex size-8 items-center justify-center rounded-lg [&_svg]:size-4">
+            {icon}
+          </span>
+        ) : null}
+      </div>
+      <div className="mt-5 flex items-baseline gap-2">
+        <strong className="text-[2.15rem] leading-none font-semibold tracking-[-0.035em] tabular-nums">
+          {value}
+        </strong>
+        {hint ? (
+          <span className="text-muted-foreground text-xs">{hint}</span>
+        ) : null}
+      </div>
     </>
-  )
-
-  const shared = cn(
-    'bg-card flex items-center gap-2.5 rounded-md border px-3 py-2.5 text-left',
-    className,
   )
 
   if (onClick) {
@@ -40,8 +48,9 @@ export function StatCard({
         type="button"
         onClick={onClick}
         className={cn(
-          shared,
-          'hover:bg-muted/50 focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none',
+          SURFACE,
+          'hover:shadow-lift focus-visible:ring-ring focus-visible:ring-offset-background transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none',
+          className,
         )}
       >
         {content}
@@ -49,5 +58,5 @@ export function StatCard({
     )
   }
 
-  return <div className={shared}>{content}</div>
+  return <div className={cn(SURFACE, className)}>{content}</div>
 }

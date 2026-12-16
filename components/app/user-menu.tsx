@@ -1,57 +1,64 @@
 'use client'
 
-import { useSyncExternalStore } from 'react'
+import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { useTheme } from 'next-themes'
+import { toast } from 'sonner'
 
+import {
+  useSessionUser,
+  userInitials,
+} from '@/components/auth/session-provider'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { clearAuthCookie } from '@/lib/auth/fake-auth'
-import { DEMO_USER } from '@/lib/data/fixtures'
-
-const emptySubscribe = () => () => {}
+import { authClient } from '@/lib/auth/auth-client'
 
 export function UserMenu() {
   const router = useRouter()
-  const { theme, setTheme } = useTheme()
-  const mounted = useSyncExternalStore(
-    emptySubscribe,
-    () => true,
-    () => false,
-  )
+  const user = useSessionUser()
+  const [signingOut, setSigningOut] = useState(false)
 
-  function signOut() {
-    clearAuthCookie()
-    router.push('/sign-in')
-    router.refresh()
+  async function signOut() {
+    if (signingOut) return
+    setSigningOut(true)
+    try {
+      const { error } = await authClient.signOut()
+      if (error) {
+        toast.error('Could not sign you out. Try again.')
+        setSigningOut(false)
+        return
+      }
+      router.replace('/sign-in')
+      router.refresh()
+    } catch {
+      toast.error('Could not sign you out. Try again.')
+      setSigningOut(false)
+    }
   }
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label="Account menu"
-        className="focus-visible:ring-ring rounded-full outline-none focus-visible:ring-2"
+        className="focus-visible:ring-ring rounded-full outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
       >
-        <Avatar size="sm">
-          <AvatarFallback>{DEMO_USER.initials}</AvatarFallback>
+        <Avatar>
+          <AvatarFallback>{userInitials(user)}</AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
+      <DropdownMenuContent align="end" className="w-60">
         <DropdownMenuLabel>
           <span className="text-foreground block text-sm font-medium">
-            {DEMO_USER.name}
+            {user.name}
           </span>
           <span className="text-muted-foreground block text-xs">
-            {DEMO_USER.email}
+            {user.email}
           </span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
@@ -62,21 +69,12 @@ export function UserMenu() {
           Settings
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        {mounted ? (
-          <>
-            <DropdownMenuLabel>Theme</DropdownMenuLabel>
-            <DropdownMenuRadioGroup value={theme} onValueChange={setTheme}>
-              <DropdownMenuRadioItem value="light">Light</DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="dark">Dark</DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="system">
-                System
-              </DropdownMenuRadioItem>
-            </DropdownMenuRadioGroup>
-            <DropdownMenuSeparator />
-          </>
-        ) : null}
-        <DropdownMenuItem variant="destructive" onClick={signOut}>
-          Sign out
+        <DropdownMenuItem
+          variant="destructive"
+          disabled={signingOut}
+          onClick={() => void signOut()}
+        >
+          {signingOut ? 'Signing out…' : 'Sign out'}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

@@ -3,17 +3,12 @@
 import { useState } from 'react'
 import { FileText, Plus, Trash2 } from 'lucide-react'
 
+import { DataList, DataListRow } from '@/components/app/data-list'
 import { Field } from '@/components/app/field'
+import { Surface } from '@/components/app/surface'
+import { FormDialog } from '@/components/app/form-dialog'
 import { SelectField } from '@/components/app/select-field'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { ATTACHMENT_TYPE_LABELS } from '@/lib/constants'
 import { useAppStore } from '@/lib/data/store'
@@ -47,9 +42,9 @@ export function AttachmentsPanel({ jobId }: { jobId: string }) {
   }
 
   return (
-    <div className="space-y-4">
+    <Surface className="space-y-4 p-5">
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold">Attachments</h2>
+        <h2 className="text-sm font-medium">Attachments</h2>
         <Button type="button" variant="outline" size="sm" onClick={openDialog}>
           <Plus className="size-3.5" /> Add attachment
         </Button>
@@ -58,9 +53,9 @@ export function AttachmentsPanel({ jobId }: { jobId: string }) {
       {rows.length === 0 ? (
         <p className="text-muted-foreground text-sm">No attachments yet.</p>
       ) : (
-        <ul className="divide-y rounded-md border">
+        <DataList>
           {rows.map((row) => (
-            <li key={row.id} className="flex items-center gap-3 p-3">
+            <DataListRow key={row.id} className="items-center">
               <FileText className="text-muted-foreground size-4 shrink-0" />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{row.fileName}</p>
@@ -80,60 +75,40 @@ export function AttachmentsPanel({ jobId }: { jobId: string }) {
               >
                 <Trash2 className="size-3.5" />
               </Button>
-            </li>
+            </DataListRow>
           ))}
-        </ul>
+        </DataList>
       )}
 
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Add attachment</DialogTitle>
-            <DialogDescription>
-              Track documents by name. Real uploads arrive in Phase 2.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="grid gap-3">
-            <Field label="Type">
-              <SelectField
-                value={draft.type}
-                onChange={(value) =>
-                  setDraft({ ...draft, type: value as AttachmentType })
-                }
-                options={TYPE_OPTIONS}
-              />
-            </Field>
-            <Field label="File name">
-              <Input
-                value={draft.fileName}
-                placeholder="jane-doe-acme-resume-v1.pdf"
-                onChange={(event) =>
-                  setDraft({ ...draft, fileName: event.target.value })
-                }
-              />
-            </Field>
-          </div>
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setOpen(false)}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              disabled={draft.fileName.trim().length === 0}
-              onClick={save}
-            >
-              Add attachment
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </div>
+      <FormDialog
+        open={open}
+        onOpenChange={setOpen}
+        title="Add attachment"
+        description="Track documents by name. Real uploads arrive in Phase 2."
+        submitLabel="Add attachment"
+        submitDisabled={draft.fileName.trim().length === 0}
+        onSubmit={save}
+      >
+        <Field label="Type">
+          <SelectField
+            value={draft.type}
+            onChange={(value) =>
+              setDraft({ ...draft, type: value as AttachmentType })
+            }
+            options={TYPE_OPTIONS}
+          />
+        </Field>
+        <Field label="File name">
+          <Input
+            value={draft.fileName}
+            placeholder="jane-doe-acme-resume-v1.pdf"
+            onChange={(event) =>
+              setDraft({ ...draft, fileName: event.target.value })
+            }
+          />
+        </Field>
+      </FormDialog>
+    </Surface>
   )
 }
 

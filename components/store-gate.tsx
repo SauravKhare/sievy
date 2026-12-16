@@ -4,19 +4,24 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useAppStore } from '@/lib/data/store'
 
 /**
- * Blocks store-backed screens until the persisted store has rehydrated, so
- * component initializers never read the seed instead of the user's data.
+ * Blocks store-backed screens until the authenticated user's local workspace
+ * has hydrated. It also rejects state owned by a different user, so a previous
+ * session's in-memory workspace is never rendered for the next account.
  */
 export function StoreGate({
+  userId,
   children,
   fallback,
 }: {
+  userId: string
   children: React.ReactNode
   fallback?: React.ReactNode
 }) {
-  const hydrated = useAppStore((state) => state.hydrated)
+  const ready = useAppStore(
+    (state) => state.hydrated && state.activeUserId === userId,
+  )
 
-  if (!hydrated) return <>{fallback ?? <StoreSkeleton />}</>
+  if (!ready) return <>{fallback ?? <StoreSkeleton />}</>
   return <>{children}</>
 }
 

@@ -1,36 +1,25 @@
 import Link from 'next/link'
+import { ArrowUpRight } from 'lucide-react'
 
-import { buttonVariants } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
+import { Wordmark } from '@/components/app/wordmark'
 
 export function MarketingNav() {
   return (
-    <header className="bg-background/80 sticky top-0 z-30 border-b backdrop-blur">
-      <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-        <Link href="/" className="text-xl font-bold tracking-[-0.07em]">
-          seewe<span className="text-focus">.</span>
-        </Link>
-        <div className="text-muted-foreground flex items-center gap-6 text-sm">
-          <a
-            href="#product"
-            className="hover:text-foreground hidden transition-colors md:inline"
-          >
-            Product
-          </a>
-          <a
-            href="#how"
-            className="hover:text-foreground hidden transition-colors md:inline"
-          >
-            How it works
-          </a>
-          <Link
-            href="/sign-in"
-            className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }))}
-          >
+    <header className="landing-nav">
+      <div className="landing-wrap landing-nav-inner">
+        <Wordmark className="landing-wordmark" />
+        <nav className="landing-nav-links" aria-label="Primary">
+          <Link href="#how">How it works</Link>
+          <Link href="#proof">The proof</Link>
+          <Link href="/sign-in" className="landing-nav-signin">
             Sign in
           </Link>
-        </div>
-      </nav>
+          <Link href="/sign-up" className="landing-nav-cta">
+            Start free
+            <ArrowUpRight className="size-3.5" aria-hidden="true" />
+          </Link>
+        </nav>
+      </div>
     </header>
   )
 }
