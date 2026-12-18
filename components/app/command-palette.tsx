@@ -58,17 +58,21 @@ export function CommandPalette() {
   const companyName = (id: string) =>
     companies.find((company) => company.id === id)?.name ?? 'Unknown'
 
+  const visibleJobs = storeReady ? jobs : []
+  const visibleCompanies = storeReady ? companies : []
+  const hasEntityGroups = visibleJobs.length > 0 || visibleCompanies.length > 0
+
   return (
     <>
       <button
         type="button"
         onClick={() => setOpen(true)}
         disabled={!storeReady}
-        className="text-muted-foreground hover:bg-muted/60 hover:text-foreground focus-visible:ring-ring border-input bg-card/60 flex h-10 items-center gap-2.5 rounded-lg border px-3 text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 md:w-[22rem]"
+        className="text-muted-foreground hover:bg-hover hover:text-foreground focus-visible:ring-ring border-input bg-field flex h-10 items-center gap-2.5 rounded-lg border px-3 text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 md:w-[22rem]"
       >
         <Search className="size-4" aria-hidden="true" />
         <span className="hidden md:inline">Search jobs, companies…</span>
-        <kbd className="bg-muted/70 text-2xs hidden rounded-md border px-1.5 py-0.5 font-mono leading-none md:ml-auto md:inline">
+        <kbd className="bg-subtle border-line text-2xs hidden rounded-md border px-1.5 py-0.5 font-mono leading-none md:ml-auto md:inline">
           ⌘K
         </kbd>
       </button>
@@ -82,55 +86,70 @@ export function CommandPalette() {
         <CommandInput placeholder="Search jobs, companies…" />
         <CommandList>
           <CommandEmpty>No results found.</CommandEmpty>
-          <CommandGroup heading="Jobs">
-            {(storeReady ? jobs : []).map((job) => (
-              <CommandItem
-                key={job.id}
-                value={`${job.position} ${companyName(job.companyId)} ${job.id}`}
-                onSelect={() => run(`/jobs/${job.id}`)}
-              >
-                <BriefcaseBusiness />
-                <span className="truncate">{job.position}</span>
-                <span className="text-muted-foreground ml-auto truncate text-xs">
-                  {companyName(job.companyId)}
-                </span>
-              </CommandItem>
-            ))}
-          </CommandGroup>
-          <CommandSeparator />
-          <CommandGroup heading="Companies">
-            {(storeReady ? companies : []).map((company) => (
-              <CommandItem
-                key={company.id}
-                value={`${company.name} ${company.id}`}
-                onSelect={() =>
-                  run(`/jobs?q=${encodeURIComponent(company.name)}`)
-                }
-              >
-                <Building2 />
-                {company.name}
-              </CommandItem>
-            ))}
-          </CommandGroup>
-          <CommandSeparator />
+
+          {visibleJobs.length > 0 ? (
+            <CommandGroup heading="Jobs">
+              {visibleJobs.map((job) => (
+                <CommandItem
+                  key={job.id}
+                  value={`${job.position} ${companyName(job.companyId)} ${job.id}`}
+                  onSelect={() => run(`/jobs/${job.id}`)}
+                >
+                  <BriefcaseBusiness aria-hidden="true" />
+                  <span className="min-w-0 flex-1 truncate">
+                    {job.position}
+                  </span>
+                  <span className="text-muted-foreground max-w-[40%] shrink-0 truncate text-xs">
+                    {companyName(job.companyId)}
+                  </span>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          ) : null}
+
+          {visibleJobs.length > 0 && visibleCompanies.length > 0 ? (
+            <CommandSeparator />
+          ) : null}
+
+          {visibleCompanies.length > 0 ? (
+            <CommandGroup heading="Companies">
+              {visibleCompanies.map((company) => (
+                <CommandItem
+                  key={company.id}
+                  value={`${company.name} ${company.id}`}
+                  onSelect={() =>
+                    run(`/jobs?q=${encodeURIComponent(company.name)}`)
+                  }
+                >
+                  <Building2 aria-hidden="true" />
+                  <span className="min-w-0 flex-1 truncate">
+                    {company.name}
+                  </span>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          ) : null}
+
+          {hasEntityGroups ? <CommandSeparator /> : null}
+
           <CommandGroup heading="Go to">
             <CommandItem onSelect={() => run('/dashboard')}>
-              <LayoutDashboard /> Dashboard
+              <LayoutDashboard aria-hidden="true" /> Dashboard
             </CommandItem>
             <CommandItem onSelect={() => run('/jobs')}>
-              <BriefcaseBusiness /> Jobs
+              <BriefcaseBusiness aria-hidden="true" /> Jobs
             </CommandItem>
             <CommandItem onSelect={() => run('/resume')}>
-              <FileText /> Master resume
+              <FileText aria-hidden="true" /> Master resume
             </CommandItem>
             <CommandItem onSelect={() => run('/companies')}>
-              <ListChecks /> Companies
+              <ListChecks aria-hidden="true" /> Companies
             </CommandItem>
             <CommandItem onSelect={() => run('/settings')}>
-              <Settings /> Settings
+              <Settings aria-hidden="true" /> Settings
             </CommandItem>
             <CommandItem onSelect={() => run('/jobs/new')}>
-              <Plus /> New job / resume
+              <Plus aria-hidden="true" /> New job / resume
             </CommandItem>
           </CommandGroup>
         </CommandList>

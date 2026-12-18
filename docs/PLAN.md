@@ -1,6 +1,6 @@
-# seewe — Application Plan
+# Sievy — Application Plan
 
-**seewe** is a **resume tailor + job-application tracker** — not another generic resume builder.
+**Sievy** is a **resume tailor + job-application tracker** — not another generic resume builder.
 
 ## Problem → what it solves
 
@@ -119,7 +119,7 @@ Full data model, ERD, and Postgres schema live in **`DATABASE.md`** (companion d
 
 ## Phase 1.5.6 — Homepage redesign & PDF parity
 
-- [x] **Homepage (v2)**: Rewrite `app/(marketing)/page.tsx` to match `seewe-v2-homepage/app/page.tsx` structure (Hero, Problem, Solution, Tracking, How it works). Keep only homepage touched. Treat v2 as read-only reference.
+- [x] **Homepage**: Rewrite `app/(marketing)/page.tsx` to the v2 structure (Hero, Problem, Solution, Tracking, How it works). Keep only homepage touched.
 - [x] **Compact preview**: Add `compact?: boolean` to `ResumePaper` and thread through `AtsParsePanel` (default false). For landing hero preview, use compact.
 - [x] **Landing polish**: Update `MarketingNav` and `MarketingFooter` to match v2 style while preserving existing links (`#product`, `#how`, Sign in/Start free); no rotate on hero panel; keep word count caption; minimal landing-only CSS.
 - [x] **PDF parity**: Adjust `lib/resume.ts` and `lib/pdf/ats-document.tsx` to match `Saurav_Khare_Resume_2026.pdf` (company,title order; meta line `range | location`; education comma; spacing).

@@ -1,4 +1,4 @@
-const INTERNAL_ORIGIN = 'http://ceewe.local'
+const INTERNAL_ORIGIN = 'http://sievy.local'
 
 /**
  * Only allow same-origin relative paths after sign-in. Rejects protocol-

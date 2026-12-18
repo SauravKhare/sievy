@@ -43,7 +43,7 @@ export function JobDetail({ jobId }: { jobId: string }) {
         action={
           <Link
             href="/jobs"
-            className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
+            className={cn(buttonVariants({ variant: 'outline' }))}
           >
             Back to jobs
           </Link>
@@ -176,7 +176,7 @@ export function JobDetail({ jobId }: { jobId: string }) {
 
               <Section title="Job description" collapsible={false}>
                 {job.jobDescription ? (
-                  <div className="bg-muted/40 max-h-[28rem] max-w-[48rem] overflow-y-auto rounded-xl p-5">
+                  <div className="bg-subtle max-h-[28rem] max-w-[48rem] overflow-y-auto rounded-xl p-5">
                     <pre className="font-sans text-base leading-relaxed whitespace-pre-wrap">
                       {job.jobDescription}
                     </pre>
@@ -259,19 +259,14 @@ export function JobDetail({ jobId }: { jobId: string }) {
               <p className="text-muted-foreground text-sm">
                 No tailored resume yet.
               </p>
-              <Link
-                href={`/editor/${job.id}`}
-                className={cn(buttonVariants({ size: 'sm' }))}
-              >
+              <Link href={`/editor/${job.id}`} className={cn(buttonVariants())}>
                 Tailor a resume
               </Link>
             </div>
           )}
         </Section>
 
-        <Section title="Status timeline" collapsible={false}>
-          <StatusTimeline jobId={job.id} />
-        </Section>
+        <StatusTimeline jobId={job.id} />
       </aside>
     </div>
   )

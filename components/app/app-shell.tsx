@@ -11,7 +11,7 @@ export function AppShell({
 }) {
   return (
     <div className="flex min-h-screen">
-      <aside className="bg-card border-border/80 hidden w-60 shrink-0 border-r lg:block">
+      <aside className="bg-card border-line hidden w-60 shrink-0 border-r lg:block">
         <div className="sticky top-0 h-screen">
           <Sidebar />
         </div>

@@ -108,7 +108,7 @@ export function EditorPage({ jobId }: { jobId?: string }) {
         action={
           <Link
             href="/onboarding"
-            className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
+            className={cn(buttonVariants({ variant: 'outline' }))}
           >
             Build your master
           </Link>
@@ -126,7 +126,7 @@ export function EditorPage({ jobId }: { jobId?: string }) {
         action={
           <Link
             href="/jobs"
-            className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
+            className={cn(buttonVariants({ variant: 'outline' }))}
           >
             Back to jobs
           </Link>
@@ -193,8 +193,8 @@ export function EditorPage({ jobId }: { jobId?: string }) {
     : `${company?.name ?? 'Application'} — ${job?.position ?? ''}`
 
   return (
-    <div className="space-y-6">
-      <div className="bg-card/90 border-border/80 shadow-card sticky top-20 z-20 flex flex-wrap items-center gap-3 rounded-xl border px-4 py-2.5 backdrop-blur-md">
+    <div className="space-y-7">
+      <div className="bg-glass border-line shadow-card sticky top-20 z-20 flex flex-wrap items-center gap-3 rounded-xl border px-4 py-2.5 backdrop-blur-md">
         <Link
           href={standalone ? '/dashboard' : `/jobs/${jobId}`}
           className="text-muted-foreground hover:text-foreground focus-visible:ring-ring flex items-center gap-1.5 rounded-md text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none"
@@ -229,7 +229,7 @@ export function EditorPage({ jobId }: { jobId?: string }) {
             </DropdownMenuContent>
           </DropdownMenu>
         ) : (
-          <span className="text-muted-foreground border-border rounded-full border px-2.5 py-1 text-xs leading-none">
+          <span className="text-muted-foreground border-line rounded-full border px-2.5 py-1 text-xs leading-none">
             Draft
           </span>
         )}
@@ -269,7 +269,7 @@ export function EditorPage({ jobId }: { jobId?: string }) {
         jobSkills={editorSkills}
       />
 
-      <div className="bg-card/95 border-border/80 shadow-lift sticky bottom-4 z-20 flex items-center gap-2.5 rounded-xl border p-2.5 backdrop-blur-md lg:hidden">
+      <div className="bg-glass-strong border-line shadow-lift sticky bottom-4 z-20 flex items-center gap-2.5 rounded-xl border p-2.5 backdrop-blur-md lg:hidden">
         <Button
           type="button"
           variant="outline"
@@ -306,7 +306,6 @@ export function EditorPage({ jobId }: { jobId?: string }) {
             <Button
               type="button"
               variant="outline"
-              size="sm"
               onClick={() => setPendingHref(null)}
             >
               Stay here
@@ -314,7 +313,6 @@ export function EditorPage({ jobId }: { jobId?: string }) {
             <Button
               type="button"
               variant="destructive"
-              size="sm"
               onClick={() => {
                 const href = pendingHref
                 setPendingHref(null)
@@ -348,13 +346,12 @@ export function EditorPage({ jobId }: { jobId?: string }) {
             <Button
               type="button"
               variant="outline"
-              size="sm"
               onClick={() => setDialogOpen(false)}
             >
               Cancel
             </Button>
-            <Button type="button" size="sm" onClick={download}>
-              <Download className="size-3.5" /> Download
+            <Button type="button" onClick={download}>
+              <Download className="size-4" /> Download
             </Button>
           </DialogFooter>
         </DialogContent>

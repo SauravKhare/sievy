@@ -1,5 +1,6 @@
 import { ChevronDown } from 'lucide-react'
 
+import { controlHeight, controlSurface } from '@/components/ui/control-styles'
 import { cn } from '@/lib/utils'
 
 export function SelectField({
@@ -29,7 +30,7 @@ export function SelectField({
         aria-describedby={ariaDescribedBy}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="border-input focus-visible:border-ring focus-visible:ring-ring/35 bg-card/60 h-10 w-full appearance-none rounded-lg border px-3 pr-9 text-sm outline-none focus-visible:ring-3"
+        className={cn(controlSurface, controlHeight, 'appearance-none pr-9')}
       >
         {placeholder ? (
           <option value="" disabled>

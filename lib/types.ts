@@ -1,9 +1,9 @@
 /**
- * Domain types for seewe.
+ * Domain types for Sievy.
  *
  * These mirror the Postgres schema in docs/DATABASE.md. They are used by the
- * static (Phase 1) local repository and will be shared with the Drizzle schema
- * and server repository in Phase 2.
+ * local repository and will be shared with the Drizzle schema and server
+ * repository.
  */
 
 export type ID = string

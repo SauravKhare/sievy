@@ -26,7 +26,7 @@ export function CompaniesTable() {
   const sorted = [...companies].sort((a, b) => a.name.localeCompare(b.name))
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <PageHeading
         eyebrow="Workspace"
         title="Companies"
@@ -36,7 +36,7 @@ export function CompaniesTable() {
             href="/companies/new"
             className={cn(buttonVariants({ size: 'sm' }))}
           >
-            <Plus className="size-3.5" /> New company
+            <Plus className="size-4" /> New company
           </Link>
         }
       />
@@ -48,11 +48,8 @@ export function CompaniesTable() {
             title="No companies yet"
             description="Add a company to reuse it across applications."
             action={
-              <Link
-                href="/companies/new"
-                className={cn(buttonVariants({ size: 'sm' }))}
-              >
-                <Plus className="size-3.5" /> New company
+              <Link href="/companies/new" className={cn(buttonVariants())}>
+                <Plus className="size-4" /> New company
               </Link>
             }
           />
@@ -80,7 +77,7 @@ export function CompaniesTable() {
                       <Link
                         href={`/companies/${company.id}/edit`}
                         aria-label={`Edit ${company.name}`}
-                        className="focus-visible:ring-ring absolute inset-0 rounded-sm focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
+                        className="focus-visible:ring-ring absolute inset-0 rounded-md focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
                       />
                       <span className="flex items-center gap-2.5">
                         <CompanyAvatar name={company.name} size="sm" />

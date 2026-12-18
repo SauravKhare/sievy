@@ -1,4 +1,4 @@
-# seewe — Data Model & Database Schema (MVP)
+# Sievy — Data Model & Database Schema (MVP)
 
 Companion doc to `PLAN.md`. This is the Postgres schema for a resume **tailoring + job-application tracker**:
 
@@ -190,7 +190,7 @@ company, tailored-resume, and related tables still live in the browser-local
 Zustand repository (keyed per authenticated user locally). The RLS plan below
 applies when those tables move server-side in Phase 2.4.
 
-- **App role:** dedicated non-superuser role `ceewe_app` — **no** `BYPASSRLS` (verified for local dev). Runtime queries use `postgres.js`; every future repository call must derive the user id from the verified Better Auth session and run in a transaction that sets the GUC first (or use equivalent explicit ownership predicates):
+- **App role:** dedicated non-superuser role `sievy_app` — **no** `BYPASSRLS` (verified for local dev). Runtime queries use `postgres.js`; every future repository call must derive the user id from the verified Better Auth session and run in a transaction that sets the GUC first (or use equivalent explicit ownership predicates):
   ```sql
   -- helper, created with the policies
   CREATE FUNCTION app_current_user_id() RETURNS uuid
@@ -200,7 +200,7 @@ applies when those tables move server-side in Phase 2.4.
   -- which is what makes this safe under Neon connection pooling
   SELECT set_config('app.current_user_id', $1, true);
   ```
-- **Owner role:** (e.g. `seewe_owner`) keeps `BYPASSRLS`, used only for migrations/seeds.
+- **Owner role:** (e.g. `sievy_owner`) keeps `BYPASSRLS`, used only for migrations/seeds.
 - **Policies** on every owned table keyed to the GUC helper:
   ```sql
   CREATE POLICY "user owns company" ON company
@@ -222,12 +222,11 @@ applies when those tables move server-side in Phase 2.4.
 - **Implemented:** `auth` schema, Drizzle migrations, Better Auth email/password
   accounts, server-managed sessions, logout, server-side route protection,
   DB-backed rate limiting, and per-user local workspace keys
-  (`seewe-store:<userId>`). New accounts start with an empty workspace.
+  (`sievy-store:<userId>`). New accounts start with an empty workspace.
 - **Future Phase 2.4:** migrate resume/job/company/tailored data into `public`
   tables with server-enforced ownership, RLS or equivalent scoped queries,
   Server Actions/API routes that independently validate sessions, and an explicit
-  opt-in migration from local storage. The legacy shared `seewe-store` localStorage
-  data is intentionally preserved but not attached to new accounts.
+  opt-in migration from local storage.
 
 ## Conventions / open for implementation
 

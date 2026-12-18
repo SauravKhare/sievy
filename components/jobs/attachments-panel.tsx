@@ -5,7 +5,7 @@ import { FileText, Plus, Trash2 } from 'lucide-react'
 
 import { DataList, DataListRow } from '@/components/app/data-list'
 import { Field } from '@/components/app/field'
-import { Surface } from '@/components/app/surface'
+import { Section } from '@/components/app/section'
 import { FormDialog } from '@/components/app/form-dialog'
 import { SelectField } from '@/components/app/select-field'
 import { Button } from '@/components/ui/button'
@@ -42,14 +42,15 @@ export function AttachmentsPanel({ jobId }: { jobId: string }) {
   }
 
   return (
-    <Surface className="space-y-4 p-5">
-      <div className="flex items-center justify-between">
-        <h2 className="text-sm font-medium">Attachments</h2>
+    <Section
+      title="Attachments"
+      collapsible={false}
+      actions={
         <Button type="button" variant="outline" size="sm" onClick={openDialog}>
-          <Plus className="size-3.5" /> Add attachment
+          <Plus className="size-4" /> Add attachment
         </Button>
-      </div>
-
+      }
+    >
       {rows.length === 0 ? (
         <p className="text-muted-foreground text-sm">No attachments yet.</p>
       ) : (
@@ -84,7 +85,6 @@ export function AttachmentsPanel({ jobId }: { jobId: string }) {
         open={open}
         onOpenChange={setOpen}
         title="Add attachment"
-        description="Track documents by name. Real uploads arrive in Phase 2."
         submitLabel="Add attachment"
         submitDisabled={draft.fileName.trim().length === 0}
         onSubmit={save}
@@ -101,14 +101,14 @@ export function AttachmentsPanel({ jobId }: { jobId: string }) {
         <Field label="File name">
           <Input
             value={draft.fileName}
-            placeholder="jane-doe-acme-resume-v1.pdf"
+            placeholder="resume-v1.pdf"
             onChange={(event) =>
               setDraft({ ...draft, fileName: event.target.value })
             }
           />
         </Field>
       </FormDialog>
-    </Surface>
+    </Section>
   )
 }
 

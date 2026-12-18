@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { CompanyForm } from '@/components/companies/company-form'
 
 export const metadata: Metadata = {
-  title: 'Edit company — seewe',
+  title: 'Edit company — Sievy',
 }
 
 export default async function EditCompanyPage({

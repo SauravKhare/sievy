@@ -46,7 +46,7 @@ export function Sidebar({
 
   return (
     <div className={cn('flex h-full flex-col gap-1 p-4', className)}>
-      <Wordmark onClick={onNavigate} className="px-2.5 py-1 text-[1.2rem]" />
+      <Wordmark onClick={onNavigate} className="px-2.5 py-1 text-xl" />
 
       <Eyebrow className="mt-8 mb-2 px-2.5">Workspace</Eyebrow>
       {NAV_ITEMS.map((item) => {
@@ -60,7 +60,7 @@ export function Sidebar({
               'flex min-h-10 items-center gap-3 rounded-lg px-2.5 py-2 text-sm transition-colors',
               active
                 ? 'bg-brand-soft text-brand font-medium'
-                : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground',
+                : 'text-muted-foreground hover:bg-hover hover:text-foreground',
             )}
           >
             <item.icon className="size-[18px]" strokeWidth={1.8} />
@@ -70,8 +70,8 @@ export function Sidebar({
                 className={cn(
                   'text-2xs min-w-5 rounded-full px-1.5 py-0.5 text-center font-mono leading-none tabular-nums',
                   active
-                    ? 'bg-brand/15 text-brand'
-                    : 'bg-muted text-muted-foreground',
+                    ? 'bg-brand-soft text-brand'
+                    : 'bg-subtle text-muted-foreground',
                 )}
               >
                 {jobCount}
@@ -90,14 +90,14 @@ export function Sidebar({
           'flex min-h-10 items-center gap-3 rounded-lg px-2.5 py-2 text-sm transition-colors',
           isActive('/settings')
             ? 'bg-brand-soft text-brand font-medium'
-            : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground',
+            : 'text-muted-foreground hover:bg-hover hover:text-foreground',
         )}
       >
         <Settings className="size-[18px]" strokeWidth={1.8} />
         Settings
       </Link>
 
-      <div className="border-border/80 mt-3 flex items-center gap-3 border-t pt-4">
+      <div className="border-line mt-3 flex items-center gap-3 border-t pt-4">
         <Avatar>
           <AvatarFallback>{userInitials(user)}</AvatarFallback>
         </Avatar>

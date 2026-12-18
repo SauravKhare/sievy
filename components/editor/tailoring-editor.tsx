@@ -344,7 +344,7 @@ export function TailoringEditor({
                 />
               </Field>
             </FieldGrid>
-            <div className="border-border border-t pt-3">
+            <div className="border-line border-t pt-3">
               <Eyebrow>Show in the header</Eyebrow>
               <div className="mt-1 divide-y">
                 <ToggleRow
@@ -776,7 +776,7 @@ export function TailoringEditor({
               items={data.sectionOrder}
               getId={(key) => key}
               onReorder={(order) => setData({ sectionOrder: order })}
-              className="divide-border divide-y"
+              className="divide-line divide-y"
               renderItem={(key, handle) => {
                 const hidden = data.sectionVisibility[key] === false
                 return (
@@ -874,7 +874,7 @@ export function TailoringEditor({
         >
           <Section title="Job description" collapsible={false}>
             {jd ? (
-              <div className="bg-muted/40 max-h-80 overflow-y-auto rounded-lg p-4">
+              <div className="bg-subtle max-h-80 overflow-y-auto rounded-lg p-4">
                 <pre className="font-sans text-sm leading-relaxed whitespace-pre-wrap">
                   {jd}
                 </pre>

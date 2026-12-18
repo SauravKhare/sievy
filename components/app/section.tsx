@@ -44,9 +44,7 @@ export function Section({
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-[1.125rem] leading-snug font-semibold tracking-[-0.015em]">
-              {title}
-            </h2>
+            <h2 className="text-panel-title font-semibold">{title}</h2>
             {isOff ? (
               <span className="text-muted-foreground text-2xs font-mono tracking-[0.08em] uppercase">
                 Hidden

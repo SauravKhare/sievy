@@ -1,4 +1,4 @@
-# seewe — UI Specification (MVP)
+# Sievy — UI Specification (MVP)
 
 Companion to `PLAN.md` and `DATABASE.md`. This document defines the interface: design tokens, route map, screen-by-screen specs, component inventory, and a ready-to-paste prompt for a mockup tool such as v0.
 
@@ -8,7 +8,7 @@ Scope of the mockup: the core five flows. Everything else is specced here but no
 
 ## 1. Design thesis
 
-seewe exists because a machine reads your resume before a person does. The app is a calm, careful workspace for tailoring resumes and tracking applications. The landing carries the night, warm-light atmosphere; the app borrows only its quieter materials: a warm paper canvas, ink and ochre, Instrument Serif page titles, and a warm linen mat around the white resume sheet. The auth split panel is the one place inside the app that keeps the full night treatment. Everything else stays light and utilitarian.
+Sievy exists because a machine reads your resume before a person does. The app is a calm, careful workspace for tailoring resumes and tracking applications. The landing carries the night, warm-light atmosphere; the app borrows only its quieter materials: a warm paper canvas, ink and ochre, Instrument Serif page titles, and a warm linen mat around the white resume sheet. The auth split panel is the one place inside the app that keeps the full night treatment. Everything else stays light and utilitarian.
 
 The signature element is the **live resume preview**: a single-column, text-based document rendered from the same model as the exported PDF. It appears on the landing page as the product demo and beside the master and tailoring editors, where it sits on a warm linen reading mat. It updates as the user types and opens in a larger proofreading dialog with a fixed header and a single scrolling viewport. Because the export is real, selectable text, the preview doubles as proof that the output stays ATS-readable.
 
@@ -43,6 +43,8 @@ The app ships one intentional light theme. The theme toggle was removed; the lan
 | `night`      | `#0B0A09` | Preview stage, dialog backdrops, auth panel  |
 | `correction` | `#B83A41` | Skill gaps, removed items, destructive       |
 
+Semantic interaction tokens: surfaces and states are named (`field`, `subtle`, `hover`, `strong`, `disabled`, `glass`, `scrim`), as are lines (`line`, `line-strong`, `hairline`), ink (`ink-soft`, `night-muted`, `night-subtle`), focus rings (`ring-soft`, `brand-ring`, `destructive-ring`), destructive tints, the muted avatar palette, and status soft fills. App components use these token utilities only; do not use opacity variants of base colors, custom hex/rgb/hsl values, raw `shadow-md`/`shadow-lg`, or `rounded-2xl` in app code. Form controls share `controlSurface` and `controlHeight` from `components/ui/control-styles.ts`.
+
 Status colors (used as pills, dots, and timeline nodes):
 
 | Status         | Hex       |
@@ -62,6 +64,8 @@ Primary actions use ink on warm white. Ochre handles active states, links, accen
 - UI and body: **Geist Sans**.
 - Data and micro-labels: **Geist Mono**, used for eyebrow labels, dates, skill tags, counts, and version numbers.
 - Resume document: **Liberation Serif** (metric match for the reference template PDF), used only inside `ResumePaper` and the exported PDF.
+
+All app typography uses named theme tokens (`text-display-hero`, `text-page-title`, `text-page-title-lg`, `text-subtitle`, `text-panel-title`, `text-stat`, plus the base `2xs`–`base` scale). Do not add arbitrary `text-[...]` sizes in app components.
 
 Scale (raised for comfortable reading; no text below `12px`):
 
@@ -124,11 +128,11 @@ Each spec lists layout, components, and the states the mockup should show.
 Job: make the visitor feel the shift from one static resume to a version shaped for each role, then prove it with the real document. The landing is art-directed and independently themed (night hero, warm paper narrative, night proof and close), so it does not follow the app light/dark switch. Tokens and styles live in `app/(marketing)/landing.css`.
 
 - Headline: "Same experience. Better light." Instrument Serif, with the second line in italic gold.
-- Subhead: one master resume, a focused copy for every role, source untouched, and an ATS-readable PDF on every download.
+- Subhead: experience written down once, shaped into a focused copy for every role without changing the facts, and an ATS-readable PDF on every download.
 - Primary CTA: "Start free". Secondary: "See how it works" (anchors to the process).
 - Nav: `How it works`, `The proof`, `Sign in`, and a compact `Start free` pill over the hero. No sticky nav on the landing.
-- Hero visual: a warm light beam across a live `ResumePaper` that visitors can switch between three target companies (Monogram, Halcyon, Fieldnote). Switching changes the tailored headline and summary, so the demo is the real editor component, not a screenshot.
-- "Why tailor": one master resume cannot speak to every role. Three ruled facts cover the master, each copy, and every download.
+- Hero visual: a warm light beam across a live `ResumePaper` that visitors can switch between three target companies and roles (Monogram, Halcyon, Fieldnote). Switching changes the tailored headline and summary and updates a caption naming the role and the emphasis that changed, so the demo is the real editor component, not a screenshot.
+- "Why tailor": one resume cannot speak to every role. Three ruled facts cover the source resume, each tailored copy, and every download.
 - "How it works": three numbered rows (build the master, tailor a copy, download and track). The numbers are a real sequence.
 - "The proof": the same tailored resume shown as **Visual** (full `ResumePaper`) and **ATS text** (a scrollable monospace extraction). Three notes confirm selectable text, single-column structure, and parity between preview and PDF.
 - "After you send it": status timeline, interviews, contacts, attachments, and follow-ups, demonstrated with a paper ledger of four applications and a next follow-up.
@@ -269,10 +273,9 @@ Read-first view of the master, sectioned like a document, with an "Edit" action 
 
 ### 5.10 Settings (`/settings`)
 
-- Two-column card grid at `xl` inside the standard rail (no extra narrow page cap): Profile and Privacy on the left, Resume template and optional Demo data on the right. Cards use the standard Section primitive.
-- Profile: avatar, name, email, Save profile.
-- Resume template: the single ATS single-column template in a tinted row with a selected marker and a "More templates soon" note.
-- Privacy and data: plain-language explanation of local browser storage and the destructive Delete account action (confirmation alert dialog).
+- Two-column card grid at `xl` inside the standard rail: Profile and Resume template. Cards use the standard Section primitive.
+- Profile: avatar, name, read-only email (with a short read-only hint), Save profile. There is no Privacy and data card, Delete account action, or demo-data tooling until those backend features exist.
+- Resume template: the single ATS single-column template in a tinted row with a selected marker. No redundant section description or "More templates soon" line.
 - Connected accounts (social sign-in) return in Phase 3.4; the section is hidden in the MVP.
 
 ### 5.11 Companies (`/companies`)
@@ -336,7 +339,7 @@ These are not UI blockers, but they must be settled during M0.
 Paste the block below into v0. It targets plain React with Tailwind, static mock data, and no backend.
 
 ```text
-Build a set of static UI screens for a web app called seewe, a resume tailor and job-application tracker. Use plain React function components with Tailwind classes. No Next.js, no routing libraries, no backend, no state management beyond local useState. Use inline mock data. Render each screen as a top-level component. Include a simple screen switcher so I can flip between them.
+Build a set of static UI screens for a web app called Sievy, a resume tailor and job-application tracker. Use plain React function components with Tailwind classes. No Next.js, no routing libraries, no backend, no state management beyond local useState. Use inline mock data. Render each screen as a top-level component. Include a simple screen switcher so I can flip between them.
 
 BRAND AND FEEL
 Crisp, dense, and precise, in the spirit of Vercel. High contrast, hairline borders, tight typography, minimal shadows. Light theme is primary; also define dark theme tokens. No gradients except inside data visual cues. No decorative icons beyond simple line icons.
@@ -360,7 +363,7 @@ Motion: 120-160ms ease-out on hover and open states only.
 SCREENS TO BUILD
 
 1. Landing page
-- Top nav: wordmark "seewe" on the left; Product, How it works, Sign in on the right.
+- Top nav: wordmark "sievy" on the left; Product, How it works, Sign in on the right.
 - Hero headline: "Tailor your resume before the machine reads it."
 - Subhead: "Paste a job description, edit a copy of your master resume to match it, and download a PDF any ATS can read. Your master never changes."
 - Buttons: primary "Start free", secondary "See a demo".

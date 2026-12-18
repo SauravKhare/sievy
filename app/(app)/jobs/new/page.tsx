@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { NewJobWizard } from '@/components/jobs/new-job-wizard'
 
 export const metadata: Metadata = {
-  title: 'New job — seewe',
+  title: 'New job — Sievy',
 }
 
 export default async function NewJobPage({

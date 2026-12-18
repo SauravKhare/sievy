@@ -22,8 +22,8 @@ export function ToggleChip({
       className={cn(
         'focus-visible:ring-ring focus-visible:ring-offset-background rounded-full border px-3 py-1.5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none',
         checked
-          ? 'bg-brand/10 text-brand border-transparent'
-          : 'text-muted-foreground hover:bg-muted border-border',
+          ? 'bg-brand-soft text-brand border-transparent'
+          : 'text-muted-foreground hover:bg-hover border-line',
         className,
       )}
     >

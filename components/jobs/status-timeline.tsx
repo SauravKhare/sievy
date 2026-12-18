@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 
 import { Field } from '@/components/app/field'
 import { FormDialog } from '@/components/app/form-dialog'
+import { Section } from '@/components/app/section'
 import { SelectField } from '@/components/app/select-field'
 import { StatusPill } from '@/components/app/status-pill'
 import { Button } from '@/components/ui/button'
@@ -47,26 +48,29 @@ export function StatusTimeline({ jobId }: { jobId: string }) {
   }
 
   return (
-    <div className="space-y-4">
+    <Section
+      title="Status timeline"
+      collapsible={false}
+      actions={
+        <Button type="button" variant="outline" size="sm" onClick={openDialog}>
+          <Plus className="size-4" /> Change status
+        </Button>
+      }
+    >
       <p className="sr-only" role="status" aria-live="polite">
         {job ? `Current status: ${STATUS_LABELS[job.status]}` : ''}
       </p>
-      <div className="flex justify-end">
-        <Button type="button" variant="outline" size="sm" onClick={openDialog}>
-          <Plus className="size-3.5" /> Change status
-        </Button>
-      </div>
 
       {entries.length === 0 ? (
         <p className="text-muted-foreground text-sm">No status history yet.</p>
       ) : (
-        <ol className="border-border relative space-y-4 border-l pl-5">
+        <ol className="border-line relative space-y-5 border-l pl-5">
           {entries.map((entry) => (
             <li key={entry.id} className="relative">
               <span
                 aria-hidden
                 className={cn(
-                  'ring-background absolute top-1 -left-[1.4375rem] size-2.5 rounded-full ring-4',
+                  'ring-card absolute top-1 -left-[1.4375rem] size-2.5 rounded-full ring-4',
                   STATUS_DOT_CLASS[entry.status],
                 )}
               />
@@ -102,7 +106,7 @@ export function StatusTimeline({ jobId }: { jobId: string }) {
             options={STATUS_OPTIONS}
           />
         </Field>
-        <Field label="Note" hint="Required.">
+        <Field label="Note" required>
           <Textarea
             rows={3}
             value={note}
@@ -111,6 +115,6 @@ export function StatusTimeline({ jobId }: { jobId: string }) {
           />
         </Field>
       </FormDialog>
-    </div>
+    </Section>
   )
 }

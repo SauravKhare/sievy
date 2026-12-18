@@ -152,18 +152,18 @@ export function AuthForm({ mode }: { mode: Mode }) {
   }
 
   return (
-    <div className="bg-card ring-foreground/[0.07] shadow-card rounded-2xl p-7 ring-1 sm:p-9">
+    <div className="bg-card ring-hairline shadow-card rounded-xl p-7 ring-1 sm:p-9">
       <div>
         <p className="text-brand text-2xs flex items-center gap-2 font-mono tracking-[0.12em] uppercase">
           <span aria-hidden className="bg-gold size-1.5 rounded-full" />
           {isSignUp ? 'Create account' : 'Sign in'}
         </p>
-        <h1 className="font-display mt-2.5 text-[2.35rem] leading-[1.05] font-normal tracking-[-0.015em]">
+        <h1 className="font-display text-page-title mt-2.5 font-normal">
           {isSignUp ? 'Create your account' : 'Welcome back'}
         </h1>
         <p className="text-muted-foreground mt-2.5 text-base leading-relaxed">
           {isSignUp
-            ? 'Start tailoring with one master resume.'
+            ? 'Start by putting your experience in one place.'
             : 'Pick up where you left off.'}
         </p>
       </div>
@@ -172,7 +172,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
         {justRegistered ? (
           <p
             role="status"
-            className="border-brand/20 bg-brand-soft/60 text-foreground rounded-lg border px-3.5 py-2.5 text-sm"
+            className="border-line bg-brand-soft text-foreground rounded-lg border px-3.5 py-2.5 text-sm"
           >
             If that email is available, your account is ready. Sign in to
             continue.
@@ -181,7 +181,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
 
         {isSignUp ? (
           <div className="grid gap-2">
-            <Label htmlFor="name" className="text-foreground/85 text-xs">
+            <Label htmlFor="name" className="text-ink-soft text-xs">
               Name
             </Label>
             <Input
@@ -204,7 +204,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
         ) : null}
 
         <div className="grid gap-2">
-          <Label htmlFor="email" className="text-foreground/85 text-xs">
+          <Label htmlFor="email" className="text-ink-soft text-xs">
             Email
           </Label>
           <Input
@@ -227,7 +227,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
         </div>
 
         <div className="grid gap-2">
-          <Label htmlFor="password" className="text-foreground/85 text-xs">
+          <Label htmlFor="password" className="text-ink-soft text-xs">
             Password
           </Label>
           <PasswordInput
@@ -249,7 +249,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
 
         {isSignUp ? (
           <div className="grid gap-2">
-            <Label htmlFor="confirm" className="text-foreground/85 text-xs">
+            <Label htmlFor="confirm" className="text-ink-soft text-xs">
               Confirm password
             </Label>
             <PasswordInput
@@ -273,7 +273,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
         {formError ? (
           <p
             role="alert"
-            className="border-destructive/30 bg-destructive/5 text-destructive rounded-lg border px-3.5 py-2.5 text-sm"
+            className="border-destructive-line bg-destructive-soft text-destructive rounded-lg border px-3.5 py-2.5 text-sm"
           >
             {formError}
           </p>
@@ -293,7 +293,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
       </form>
 
       <p className="text-muted-foreground mt-6 text-center text-sm">
-        {isSignUp ? 'Already have an account?' : 'New to seewe?'}{' '}
+        {isSignUp ? 'Already have an account?' : 'New to Sievy?'}{' '}
         <Link
           href={isSignUp ? '/sign-in' : '/sign-up'}
           className="text-brand font-medium underline-offset-4 hover:underline"

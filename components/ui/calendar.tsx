@@ -115,7 +115,7 @@ export function Calendar({
         month_grid: cn('w-full border-collapse', defaults.month_grid),
         weekdays: cn('flex', defaults.weekdays),
         weekday: cn(
-          'text-muted-foreground flex-1 text-[0.8rem] font-normal select-none',
+          'text-muted-foreground flex-1 text-xs font-normal select-none',
           defaults.weekday,
         ),
         week: cn('mt-2 flex w-full', defaults.week),

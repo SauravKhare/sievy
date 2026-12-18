@@ -70,21 +70,21 @@ export function PreviewAside({
       <Dialog open={expanded} onOpenChange={setExpanded}>
         <DialogContent
           showCloseButton={false}
-          overlayClassName="bg-night/35 backdrop-blur-sm"
-          className="bg-background text-foreground ring-border shadow-lift flex h-[min(94svh,60rem)] w-[min(96vw,64rem)] max-w-none flex-col gap-0 overflow-hidden rounded-2xl p-0 text-sm sm:max-w-none sm:p-0"
+          overlayClassName="bg-scrim backdrop-blur-sm"
+          className="bg-background text-foreground ring-hairline shadow-lift flex h-[min(94svh,60rem)] w-[min(96vw,64rem)] max-w-none flex-col gap-0 overflow-hidden rounded-xl p-0 text-sm sm:max-w-none sm:p-0"
         >
           <DialogTitle className="sr-only">Resume preview</DialogTitle>
           <DialogDescription className="sr-only">
             A larger, read-only view of the same live resume preview.
           </DialogDescription>
 
-          <div className="border-border/70 flex shrink-0 items-center justify-between gap-4 border-b px-5 py-4 sm:px-7 sm:py-5">
+          <div className="border-line flex shrink-0 items-center justify-between gap-4 border-b px-5 py-4 sm:px-7 sm:py-5">
             <div className="min-w-0">
               <Eyebrow className="flex items-center gap-2">
                 <span aria-hidden className="bg-gold size-1.5 rounded-full" />
                 Live preview
               </Eyebrow>
-              <p className="font-display text-foreground mt-1 truncate text-[1.9rem] leading-tight">
+              <p className="font-display text-foreground text-subtitle mt-1 truncate">
                 Your resume, up close
               </p>
             </div>

@@ -46,17 +46,16 @@ export function FormDialog({
               <DialogDescription>{description}</DialogDescription>
             ) : null}
           </DialogHeader>
-          <div className="grid gap-3">{children}</div>
+          <div className="grid gap-4">{children}</div>
           <DialogFooter>
             <Button
               type="button"
               variant="outline"
-              size="sm"
               onClick={() => onOpenChange(false)}
             >
               Cancel
             </Button>
-            <Button type="submit" size="sm" disabled={submitDisabled}>
+            <Button type="submit" disabled={submitDisabled}>
               {submitLabel}
             </Button>
           </DialogFooter>

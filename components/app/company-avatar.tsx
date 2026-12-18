@@ -1,11 +1,20 @@
 import { cn } from '@/lib/utils'
 
-function hueFromName(name: string): number {
+const AVATAR_COLORS = [
+  'bg-avatar-ochre',
+  'bg-avatar-olive',
+  'bg-avatar-clay',
+  'bg-avatar-slate',
+  'bg-avatar-plum',
+  'bg-avatar-teal',
+] as const
+
+function colorFromName(name: string): string {
   let hash = 0
   for (let index = 0; index < name.length; index++) {
     hash = name.charCodeAt(index) + ((hash << 5) - hash)
   }
-  return Math.abs(hash) % 360
+  return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length]
 }
 
 function initials(name: string): string {
@@ -20,7 +29,7 @@ function initials(name: string): string {
   )
 }
 
-/** A deterministic, colourful initials avatar for a company or person. */
+/** A deterministic initials avatar drawn from the muted avatar palette. */
 export function CompanyAvatar({
   name,
   size = 'md',
@@ -30,16 +39,15 @@ export function CompanyAvatar({
   size?: 'sm' | 'md'
   className?: string
 }) {
-  const hue = hueFromName(name)
   return (
     <span
       aria-hidden
       className={cn(
-        'inline-flex shrink-0 items-center justify-center rounded-lg font-semibold text-white',
+        'text-resume-paper inline-flex shrink-0 items-center justify-center rounded-lg font-semibold',
+        colorFromName(name),
         size === 'sm' ? 'text-2xs size-7' : 'size-9 text-xs',
         className,
       )}
-      style={{ backgroundColor: `hsl(${hue} 52% 42%)` }}
     >
       {initials(name)}
     </span>

@@ -78,23 +78,15 @@ export function CompanyForm({ companyId }: { companyId?: string }) {
   }
 
   return (
-    <div className="max-w-2xl space-y-6">
+    <div className="max-w-2xl space-y-7">
       <PageHeading
         eyebrow="Workspace"
         title={companyId ? 'Edit company' : 'New company'}
         description="Companies are reused automatically when you add a job."
-        actions={
-          <Link
-            href="/companies"
-            className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
-          >
-            Cancel
-          </Link>
-        }
       />
 
       <Section title="Details" collapsible={false}>
-        <div className="space-y-3">
+        <div className="space-y-5">
           <Field label="Name" required>
             <Input
               value={draft.name}
@@ -103,7 +95,7 @@ export function CompanyForm({ companyId }: { companyId?: string }) {
               }
             />
           </Field>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
             <Field label="Website">
               <Input
                 value={draft.website}
@@ -123,7 +115,7 @@ export function CompanyForm({ companyId }: { companyId?: string }) {
               />
             </Field>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
             <Field label="Industry">
               <Input
                 value={draft.industry}
@@ -155,19 +147,14 @@ export function CompanyForm({ companyId }: { companyId?: string }) {
         </div>
       </Section>
 
-      <div className="flex justify-end gap-2">
+      <div className="flex justify-end gap-2.5">
         <Link
           href="/companies"
-          className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
+          className={cn(buttonVariants({ variant: 'outline' }))}
         >
           Cancel
         </Link>
-        <Button
-          type="button"
-          size="sm"
-          disabled={!draft.name.trim()}
-          onClick={save}
-        >
+        <Button type="button" disabled={!draft.name.trim()} onClick={save}>
           {companyId ? 'Save company' : 'Add company'}
         </Button>
       </div>

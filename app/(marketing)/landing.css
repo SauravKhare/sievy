@@ -463,7 +463,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.55rem 0.85rem;
-  margin-bottom: 0.95rem;
+  margin-bottom: 0.55rem;
   animation: landing-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) 350ms both;
 }
 
@@ -511,6 +511,36 @@
   background: var(--landing-bone);
   color: var(--landing-ink);
   font-weight: 500;
+}
+
+.landing-demo-context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.3rem 0.75rem;
+  max-width: 32rem;
+  margin: 0 0 0.95rem;
+  text-align: center;
+  animation: landing-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) 450ms both;
+}
+
+.landing-demo-context strong {
+  color: var(--landing-bone);
+  font-size: 0.74rem;
+  font-weight: 500;
+  line-height: 1.35;
+  animation: landing-context-in 240ms ease both;
+}
+
+.landing-demo-context span {
+  color: rgba(244, 238, 226, 0.58);
+  font-family: var(--font-mono);
+  font-size: 0.57rem;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  animation: landing-context-in 240ms ease both;
 }
 
 .landing-demo-stage {
@@ -612,6 +642,17 @@
   to {
     opacity: 1;
     transform: translateY(0) rotate(1.15deg) scale(1);
+  }
+}
+
+@keyframes landing-context-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 

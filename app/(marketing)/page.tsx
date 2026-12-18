@@ -9,23 +9,42 @@ import {
 } from '@/components/marketing/hero-preview'
 import { buildTailoredData, tailoredResumes } from '@/lib/data/fixtures'
 
+const DESCRIPTION =
+  'Write your experience once, shape a focused resume for every role, download an ATS-readable PDF, and keep every application in view.'
+
 export const metadata: Metadata = {
-  title: 'seewe — same experience, better light',
-  description:
-    'One master resume. A focused copy for every role. Tailor your resume, download an ATS-readable PDF, and keep every application in view.',
+  title: 'Sievy — same experience, better light',
+  description: DESCRIPTION,
+  openGraph: {
+    title: 'Sievy — same experience, better light',
+    description: DESCRIPTION,
+    siteName: 'Sievy',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary',
+    title: 'Sievy — same experience, better light',
+    description: DESCRIPTION,
+  },
 }
 
 const HERO_VARIANTS: HeroResumeVariant[] = [
   {
     company: 'Monogram',
+    role: 'Backend Engineer, Payments',
+    focus: 'Payments infrastructure and reliable APIs lead the summary.',
     data: tailoredResumes[1].data,
   },
   {
     company: 'Halcyon',
+    role: 'Platform Engineer',
+    focus: 'Developer experience and dependable infrastructure lead.',
     data: tailoredResumes[2].data,
   },
   {
     company: 'Fieldnote',
+    role: 'Senior Software Engineer',
+    focus: 'Product breadth and shipping across the stack lead.',
     data: buildTailoredData({
       headline: 'Senior Software Engineer',
       summary:
@@ -141,9 +160,10 @@ export default function LandingPage() {
               <em>Better light.</em>
             </h1>
             <p className="landing-hero-sub">
-              One master resume. A focused copy for every role. The source stays
-              untouched, and every download is a PDF that reads cleanly, to the
-              person and the software screening them.
+              Your experience, written down once and kept intact. Shape a
+              focused version for each role without changing the facts, then
+              download a clean, text-based PDF built for both people and
+              screening software.
             </p>
             <div className="landing-hero-actions">
               <Link href="/sign-up" className="landing-btn landing-btn--light">
@@ -156,7 +176,7 @@ export default function LandingPage() {
               </a>
             </div>
             <p className="landing-hero-notes">
-              <span>Master stays untouched</span>
+              <span>Source stays untouched</span>
               <span>ATS-readable PDF</span>
               <span>Private by default</span>
             </p>
@@ -179,16 +199,16 @@ export default function LandingPage() {
                 exactly right in another.
               </p>
               <p>
-                seewe keeps one master resume as your source of truth, then
-                helps you shape a focused copy for each role. You change the
-                emphasis. You never change the facts.
+                Sievy holds your complete experience in one place, then helps
+                you shape a focused copy for each role. You change the emphasis.
+                You never change the facts.
               </p>
             </div>
           </div>
 
           <dl className="landing-thesis-facts">
             <div>
-              <dt>Your master</dt>
+              <dt>Your source</dt>
               <dd>Stays exactly as you wrote it.</dd>
             </div>
             <div>
@@ -209,7 +229,7 @@ export default function LandingPage() {
             <div>
               <p className="landing-label">How it works</p>
               <h2 className="landing-section-title">
-                From one master
+                From your full experience
                 <br />
                 to a PDF <em>for this role.</em>
               </h2>
@@ -226,7 +246,9 @@ export default function LandingPage() {
               <span className="landing-step-num" aria-hidden="true">
                 01
               </span>
-              <h3 className="landing-step-title">Build your master once.</h3>
+              <h3 className="landing-step-title">
+                Put your experience in one place.
+              </h3>
               <div className="landing-step-body">
                 <p>
                   Start from an existing PDF or fill in your roles, projects,
@@ -342,7 +364,7 @@ export default function LandingPage() {
               The application doesn&apos;t end at <em>download.</em>
             </h2>
             <p className="landing-track-lede">
-              seewe marks the role as applied the moment you download your PDF,
+              Sievy moves the role to applied the moment you download your PDF,
               then keeps the rest in one place. Status changes, interviews,
               contacts, attachments, and follow-up dates stay with the job.
             </p>
@@ -402,7 +424,7 @@ export default function LandingPage() {
             <em>your best version.</em>
           </h2>
           <p className="landing-close-sub">
-            Start with the resume you already have. seewe helps you show it in
+            Start with the resume you already have. Sievy helps you show it in
             the right light, then keeps every application in view.
           </p>
           <div className="landing-close-actions">
@@ -414,7 +436,9 @@ export default function LandingPage() {
               Sign in
             </Link>
           </div>
-          <p className="landing-close-note">One master. Every version yours.</p>
+          <p className="landing-close-note">
+            Written once. Shaped for every role.
+          </p>
         </div>
       </section>
     </main>

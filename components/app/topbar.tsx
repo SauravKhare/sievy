@@ -20,12 +20,12 @@ export function Topbar() {
   const [mobileOpen, setMobileOpen] = useState(false)
 
   return (
-    <header className="bg-background/90 border-border/80 sticky top-0 z-30 border-b backdrop-blur-md">
+    <header className="bg-glass border-line sticky top-0 z-30 border-b backdrop-blur-md">
       <div className="app-rail flex h-16 items-center gap-3">
         <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
           <SheetTrigger
             aria-label="Open navigation"
-            className="hover:bg-muted focus-visible:ring-ring inline-flex size-10 items-center justify-center rounded-lg transition-colors focus-visible:ring-2 focus-visible:outline-none lg:hidden"
+            className="hover:bg-hover focus-visible:ring-ring inline-flex size-10 items-center justify-center rounded-lg transition-colors focus-visible:ring-2 focus-visible:outline-none lg:hidden"
           >
             <Menu className="size-5" />
           </SheetTrigger>

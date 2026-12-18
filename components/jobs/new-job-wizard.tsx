@@ -154,7 +154,7 @@ export function NewJobWizard({ jobId }: { jobId?: string }) {
 
   if (!hasMaster(master)) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-7">
         <PageHeading eyebrow="New application" title="New job" />
         <EmptyState
           icon={<FileText />}
@@ -163,7 +163,7 @@ export function NewJobWizard({ jobId }: { jobId?: string }) {
           action={
             <Link
               href="/onboarding"
-              className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
+              className={cn(buttonVariants({ variant: 'outline' }))}
             >
               Build your master
             </Link>
@@ -361,13 +361,10 @@ export function NewJobWizard({ jobId }: { jobId?: string }) {
 
       <div>
         {step === 0 ? (
-          <div className="space-y-4">
+          <div className="space-y-6">
             <Section title="Role" collapsible={false}>
               <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
-                <Field
-                  label="Company"
-                  hint="Suggestions reuse existing companies."
-                >
+                <Field label="Company">
                   <Combobox
                     options={companyOptions}
                     value={companyName}
@@ -422,10 +419,7 @@ export function NewJobWizard({ jobId }: { jobId?: string }) {
                     onChange={(event) => setJobUrl(event.target.value)}
                   />
                 </Field>
-                <Field
-                  label="Applied date"
-                  hint="Leave empty until you have applied."
-                >
+                <Field label="Applied date">
                   <DatePicker
                     value={appliedDate}
                     placeholder="Not applied yet"
@@ -515,11 +509,8 @@ export function NewJobWizard({ jobId }: { jobId?: string }) {
         ) : null}
 
         {step === 1 ? (
-          <div className="space-y-5">
-            <Field
-              label="Job description"
-              hint="Paste the posting exactly as written."
-            >
+          <div className="space-y-6">
+            <Field label="Job description">
               <Textarea
                 rows={12}
                 value={jobDescription}
@@ -528,11 +519,10 @@ export function NewJobWizard({ jobId }: { jobId?: string }) {
               />
             </Field>
             <div>
-              <h3 className="text-sm font-medium">Required skills</h3>
-              <p className="text-muted-foreground mt-1 text-sm">
-                Skills are entered manually. No AI is used in this version.
-              </p>
-              <ul className="mt-3 space-y-2">
+              <h3 className="text-panel-title font-semibold">
+                Required skills
+              </h3>
+              <ul className="mt-4 space-y-2">
                 {skills.map((row, index) => (
                   <li key={index} className="flex items-center gap-2">
                     <span className="flex-1 font-mono text-xs">{row.name}</span>
@@ -587,12 +577,10 @@ export function NewJobWizard({ jobId }: { jobId?: string }) {
         ) : null}
 
         {step === 2 ? (
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-muted-foreground text-xs">
-                Edit a copy of your master. Your master never changes.
-              </p>
-            </div>
+          <div className="space-y-6">
+            <p className="text-muted-foreground text-sm">
+              Edit a copy of your master. Your master never changes.
+            </p>
             {data ? (
               <TailoringEditor
                 data={data}

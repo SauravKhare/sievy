@@ -4,7 +4,7 @@ import type { Metadata } from 'next'
 import { JobsList } from '@/components/jobs/jobs-list'
 
 export const metadata: Metadata = {
-  title: 'Jobs — seewe',
+  title: 'Jobs — Sievy',
 }
 
 export default function JobsPage() {

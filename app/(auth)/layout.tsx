@@ -19,17 +19,17 @@ export default async function AuthLayout({
           <p className="text-gold text-2xs font-mono tracking-[0.14em] uppercase">
             Resume tailor and application tracker
           </p>
-          <p className="font-display mt-5 text-[5rem] leading-[0.9] tracking-[-0.02em]">
+          <p className="font-display text-display-hero mt-5">
             Same experience.
             <em className="text-gold-soft block italic">Better light.</em>
           </p>
-          <p className="text-bone/65 mt-6 max-w-sm text-base leading-relaxed">
-            One master resume. A focused copy for every role. Keep the source
-            untouched and every application in view.
+          <p className="text-night-muted mt-6 max-w-sm text-base leading-relaxed">
+            Your experience, written once. A focused copy for every role, with
+            every application in view.
           </p>
         </div>
-        <p className="text-bone/55 text-2xs font-mono tracking-[0.12em] uppercase">
-          One master. Every version yours.
+        <p className="text-night-subtle text-2xs font-mono tracking-[0.12em] uppercase">
+          Written once. Shaped for every role.
         </p>
       </aside>
 

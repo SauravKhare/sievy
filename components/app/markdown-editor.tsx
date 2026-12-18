@@ -75,11 +75,11 @@ export function MarkdownEditor({
   return (
     <div
       className={cn(
-        'bg-card/60 focus-within:border-ring focus-within:ring-ring/35 rounded-lg border transition-colors focus-within:ring-3',
+        'bg-field border-input focus-within:border-ring focus-within:ring-ring-soft rounded-lg border transition-colors focus-within:ring-3',
         className,
       )}
     >
-      <div className="flex flex-wrap items-center gap-0.5 border-b p-1.5">
+      <div className="border-line flex flex-wrap items-center gap-0.5 border-b p-1.5">
         <Button
           type="button"
           variant="ghost"

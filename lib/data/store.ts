@@ -37,7 +37,6 @@ import type {
   Skill,
   TailoredResume,
   TailoredResumeData,
-  TailoredExperience,
   WorkMode,
 } from '@/lib/types'
 import { skills as seedSkills } from './fixtures'
@@ -139,25 +138,6 @@ const patched = <T extends { id: string }>(list: T[], item: T): T[] => {
 const hasText = (...values: (string | undefined | null)[]): boolean =>
   values.some((value) => (value ?? '').trim().length > 0)
 
-interface LegacyExperience {
-  bullets?: string[]
-  description?: string
-  [key: string]: unknown
-}
-
-/** v1 stored experience bullets as an array; v2 stores a markdown body. */
-function bulletsToDescription(item: LegacyExperience): LegacyExperience {
-  if (item.description !== undefined || !item.bullets) return item
-  const { bullets, ...rest } = item
-  return {
-    ...rest,
-    description: bullets
-      .filter(Boolean)
-      .map((bullet) => `- ${bullet}`)
-      .join('\n'),
-  }
-}
-
 /** A row is "untouched" when nothing in it has been filled in yet. */
 const experienceIsEmpty = (item: Experience): boolean =>
   !hasText(
@@ -238,13 +218,11 @@ function initialState() {
   }
 }
 
-const STORAGE_PREFIX = 'seewe-store:'
+const STORAGE_PREFIX = 'sievy-store:'
 
 /**
  * Per-user local persistence. Each Better Auth user gets their own localStorage
- * key (`seewe-store:<userId>`). The legacy shared `seewe-store` key is never
- * read or written here, so existing demo data is left untouched and is not
- * attached to a newly registered account.
+ * key (`sievy-store:<userId>`).
  */
 let activeStorageKey: string | null = null
 
@@ -711,37 +689,9 @@ export const useAppStore = create<AppState>()(
       },
     }),
     {
-      name: 'seewe-store',
+      name: 'sievy-store',
       storage: createJSONStorage(() => scopedStorage),
-      version: 2,
       skipHydration: true,
-      migrate: (persistedState, version) => {
-        const state = persistedState as {
-          master?: MasterResumeData
-          tailored?: TailoredResume[]
-        }
-        if (version < 2 && state.master) {
-          state.master.experience = state.master.experience.map(
-            (item) =>
-              bulletsToDescription(
-                item as unknown as LegacyExperience,
-              ) as unknown as Experience,
-          )
-          state.tailored = state.tailored?.map((row) => ({
-            ...row,
-            data: {
-              ...row.data,
-              experience: row.data.experience.map(
-                (item) =>
-                  bulletsToDescription(
-                    item as unknown as LegacyExperience,
-                  ) as unknown as TailoredExperience,
-              ),
-            },
-          }))
-        }
-        return state as unknown as AppState
-      },
       // Only primitive/serialisable fields are written back; actions are
       // dropped by JSON.stringify on write and merged in from the initial
       // state on read.

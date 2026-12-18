@@ -86,6 +86,47 @@
   --correction: #b83a41;
   --focus: #845e25;
 
+  /* Semantic surfaces, lines, and interaction tokens. Components consume
+     these instead of mixing opacity variants of the base palette. */
+  --surface-field: #fbf8f2;
+  --surface-subtle: #f3ede4;
+  --surface-hover: #ede6da;
+  --surface-strong: #e5dccd;
+  --surface-disabled: #f0ebe2;
+  --surface-glass: rgb(255 253 248 / 0.92);
+  --surface-glass-strong: rgb(255 253 248 / 0.97);
+  --scrim: rgb(11 10 9 / 0.35);
+  --scrim-soft: rgb(11 10 9 / 0.16);
+  --ink-soft: #4c463c;
+  --border-subtle: #ece5da;
+  --border-strong: #cfc4b4;
+  --hairline: rgb(23 21 18 / 0.08);
+  --focus-soft: rgb(132 94 37 / 0.35);
+  --brand-ring: rgb(132 94 37 / 0.16);
+  --destructive-soft: #f8e8e8;
+  --destructive-soft-hover: #f2dada;
+  --destructive-line: #e9c5c6;
+  --destructive-ring: rgb(184 58 65 / 0.25);
+  --primary-hover: #2a2723;
+  --secondary-hover: #e3dbcf;
+  --night-muted: #b8b1a5;
+  --night-subtle: #8f897f;
+
+  /* Document colors. ResumePaper and the exported PDF intentionally stay
+     true white and black for fidelity. */
+  --resume-paper: #ffffff;
+  --resume-ink: #000000;
+  --resume-rule: #000000;
+  --resume-rule-soft: rgb(0 0 0 / 0.1);
+
+  /* Curated, muted avatar palette (replaces arbitrary HSL hues). */
+  --avatar-ochre: #8a6830;
+  --avatar-olive: #6b7345;
+  --avatar-clay: #9a5a42;
+  --avatar-slate: #4c6478;
+  --avatar-plum: #73566d;
+  --avatar-teal: #3f6b66;
+
   /* Landing-derived constants for the lit resume stage and brand mark. */
   --gold: #ddb878;
   --gold-soft: #efd6a6;
@@ -99,6 +140,28 @@
   --status-interviewing: #2663a3;
   --status-rejected: #b83a41;
   --status-offer: #171512;
+
+  --status-saved-soft: #efebe4;
+  --status-applied-soft: #e4efe8;
+  --status-heard-back-soft: #f4ead7;
+  --status-interviewing-soft: #e4ecf5;
+  --status-rejected-soft: #f8e6e7;
+  --status-offer-soft: #ebe6dd;
+
+  /* Resume stage and auth night panel compositions. */
+  --stage-start: #ede5d8;
+  --stage-end: #e6dccb;
+  --stage-highlight: rgb(255 253 248 / 0.85);
+  --stage-glow: rgb(221 184 120 / 0.18);
+  --stage-line: rgb(53 39 18 / 0.08);
+  --stage-inset: rgb(255 255 255 / 0.7);
+  --stage-line-strong: rgb(53 39 18 / 0.12);
+  --stage-shadow: rgb(53 39 18 / 0.45);
+  --stage-paper-shadow: rgb(53 39 18 / 0.48);
+  --stage-paper-shadow-soft: rgb(53 39 18 / 0.26);
+  --scroll-thumb: rgb(132 94 37 / 0.45);
+  --auth-glow-strong: rgb(221 184 120 / 0.32);
+  --auth-glow-soft: rgb(221 184 120 / 0.1);
 }
 
 @theme inline {
@@ -135,13 +198,53 @@
   --color-correction: var(--correction);
   --color-focus: var(--focus);
 
+  --color-field: var(--surface-field);
+  --color-subtle: var(--surface-subtle);
+  --color-hover: var(--surface-hover);
+  --color-strong: var(--surface-strong);
+  --color-disabled: var(--surface-disabled);
+  --color-glass: var(--surface-glass);
+  --color-glass-strong: var(--surface-glass-strong);
+  --color-scrim: var(--scrim);
+  --color-scrim-soft: var(--scrim-soft);
+  --color-ink-soft: var(--ink-soft);
+  --color-line: var(--border-subtle);
+  --color-line-strong: var(--border-strong);
+  --color-hairline: var(--hairline);
+  --color-ring-soft: var(--focus-soft);
+  --color-brand-ring: var(--brand-ring);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-destructive-soft-hover: var(--destructive-soft-hover);
+  --color-destructive-line: var(--destructive-line);
+  --color-destructive-ring: var(--destructive-ring);
+  --color-primary-hover: var(--primary-hover);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-night-muted: var(--night-muted);
+  --color-night-subtle: var(--night-subtle);
+  --color-resume-paper: var(--resume-paper);
+  --color-resume-ink: var(--resume-ink);
+  --color-resume-rule: var(--resume-rule);
+  --color-avatar-ochre: var(--avatar-ochre);
+  --color-avatar-olive: var(--avatar-olive);
+  --color-avatar-clay: var(--avatar-clay);
+  --color-avatar-slate: var(--avatar-slate);
+  --color-avatar-plum: var(--avatar-plum);
+  --color-avatar-teal: var(--avatar-teal);
+
   --color-status-saved: var(--status-saved);
   --color-status-applied: var(--status-applied);
   --color-status-heard-back: var(--status-heard-back);
   --color-status-interviewing: var(--status-interviewing);
   --color-status-rejected: var(--status-rejected);
   --color-status-offer: var(--status-offer);
+  --color-status-saved-soft: var(--status-saved-soft);
+  --color-status-applied-soft: var(--status-applied-soft);
+  --color-status-heard-back-soft: var(--status-heard-back-soft);
+  --color-status-interviewing-soft: var(--status-interviewing-soft);
+  --color-status-rejected-soft: var(--status-rejected-soft);
+  --color-status-offer-soft: var(--status-offer-soft);
 
+  --radius-xs: 2px;
   --radius-sm: 6px;
   --radius-md: 8px;
   --radius-lg: 10px;
@@ -151,8 +254,6 @@
   --shadow-card:
     0 1px 2px 0 rgb(42 32 16 / 0.05), 0 1px 3px 0 rgb(42 32 16 / 0.04);
   --shadow-lift: 0 16px 34px -18px rgb(42 32 16 / 0.28);
-  --shadow-paper:
-    0 1px 2px rgb(0 0 0 / 0.08), 0 18px 40px -12px rgb(0 0 0 / 0.16);
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
@@ -171,6 +272,25 @@
   --text-sm--line-height: 1.45rem;
   --text-base: 1rem;
   --text-base--line-height: 1.6rem;
+
+  --text-display-hero: 5rem;
+  --text-display-hero--line-height: 0.9;
+  --text-display-hero--letter-spacing: -0.02em;
+  --text-page-title: 2.35rem;
+  --text-page-title--line-height: 1.05;
+  --text-page-title--letter-spacing: -0.015em;
+  --text-page-title-lg: 2.75rem;
+  --text-page-title-lg--line-height: 1.02;
+  --text-page-title-lg--letter-spacing: -0.015em;
+  --text-subtitle: 1.9rem;
+  --text-subtitle--line-height: 1.15;
+  --text-subtitle--letter-spacing: -0.015em;
+  --text-panel-title: 1.125rem;
+  --text-panel-title--line-height: 1.4;
+  --text-panel-title--letter-spacing: -0.015em;
+  --text-stat: 2.15rem;
+  --text-stat--line-height: 1;
+  --text-stat--letter-spacing: -0.035em;
 }
 
 @layer base {
@@ -224,6 +344,15 @@
   background-size: 22px 22px;
 }
 
+/* The resume document itself stays true white/black for PDF parity. */
+.resume-sheet {
+  background: var(--resume-paper);
+  color: var(--resume-ink);
+  box-shadow:
+    0 1px 3px var(--resume-rule-soft),
+    0 0 0 1px var(--resume-rule-soft);
+}
+
 /*
  * The shared resume surface: a warm linen reading mat that makes the white
  * sheet read as paper without putting a black box inside the light workspace.
@@ -238,19 +367,15 @@
   background:
     radial-gradient(
       88% 68% at 72% -8%,
-      rgb(255 253 248 / 0.85),
+      var(--stage-highlight),
       transparent 70%
     ),
-    radial-gradient(
-      60% 55% at 12% 108%,
-      rgb(221 184 120 / 0.18),
-      transparent 72%
-    ),
-    linear-gradient(180deg, #ede5d8 0%, #e6dccb 100%);
+    radial-gradient(60% 55% at 12% 108%, var(--stage-glow), transparent 72%),
+    linear-gradient(180deg, var(--stage-start) 0%, var(--stage-end) 100%);
   box-shadow:
-    inset 0 0 0 1px rgb(53 39 18 / 0.08),
-    inset 0 1px 0 rgb(255 255 255 / 0.7),
-    0 22px 44px -36px rgb(53 39 18 / 0.45);
+    inset 0 0 0 1px var(--stage-line),
+    inset 0 1px 0 var(--stage-inset),
+    0 22px 44px -36px var(--stage-shadow);
 }
 
 .resume-stage::before {
@@ -296,7 +421,7 @@
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: auto;
-  scrollbar-color: rgb(132 94 37 / 0.45) transparent;
+  scrollbar-color: var(--scroll-thumb) transparent;
   scrollbar-width: thin;
 }
 
@@ -310,7 +435,7 @@
 
 .resume-stage__viewport--scroll::-webkit-scrollbar-thumb {
   border-radius: 999px;
-  background: rgb(132 94 37 / 0.4);
+  background: var(--scroll-thumb);
 }
 
 .resume-stage__viewport--scroll:focus-visible {
@@ -327,9 +452,9 @@
   position: relative;
   border-radius: 3px;
   box-shadow:
-    0 0 0 1px rgb(53 39 18 / 0.12),
-    0 30px 55px -30px rgb(53 39 18 / 0.48),
-    0 10px 22px -14px rgb(53 39 18 / 0.26) !important;
+    0 0 0 1px var(--stage-line-strong),
+    0 30px 55px -30px var(--stage-paper-shadow),
+    0 10px 22px -14px var(--stage-paper-shadow-soft) !important;
 }
 
 /* Auth: the landing's night mood beside the warm sign-in card. */
@@ -340,14 +465,10 @@
   background:
     radial-gradient(
       62% 54% at 72% 16%,
-      rgb(221 184 120 / 0.32),
+      var(--auth-glow-strong),
       transparent 68%
     ),
-    radial-gradient(
-      56% 44% at 22% 92%,
-      rgb(221 184 120 / 0.1),
-      transparent 72%
-    ),
+    radial-gradient(56% 44% at 22% 92%, var(--auth-glow-soft), transparent 72%),
     var(--night);
 }
 

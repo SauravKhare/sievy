@@ -24,7 +24,7 @@ export function PageHeading({
     >
       <div className="max-w-3xl space-y-2">
         {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
-        <h1 className="font-display text-[2.35rem] leading-[1.02] font-normal tracking-[-0.015em] text-balance sm:text-[2.75rem]">
+        <h1 className="font-display text-page-title sm:text-page-title-lg font-normal text-balance">
           {title}
         </h1>
         {description ? (

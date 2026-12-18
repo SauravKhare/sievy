@@ -1,7 +1,7 @@
 import { cn } from '@/lib/utils'
 
 const SURFACE =
-  'bg-card ring-foreground/[0.07] shadow-card rounded-xl p-5 text-left ring-1'
+  'bg-card ring-hairline shadow-card rounded-xl p-5 text-left ring-1'
 
 /** A KPI card: label, icon, large value, optional context. */
 export function StatCard({
@@ -26,13 +26,13 @@ export function StatCard({
           {label}
         </span>
         {icon ? (
-          <span className="bg-muted/70 text-brand flex size-8 items-center justify-center rounded-lg [&_svg]:size-4">
+          <span className="bg-hover text-brand flex size-8 items-center justify-center rounded-lg [&_svg]:size-4">
             {icon}
           </span>
         ) : null}
       </div>
       <div className="mt-5 flex items-baseline gap-2">
-        <strong className="text-[2.15rem] leading-none font-semibold tracking-[-0.035em] tabular-nums">
+        <strong className="text-stat font-semibold tabular-nums">
           {value}
         </strong>
         {hint ? (

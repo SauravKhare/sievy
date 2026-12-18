@@ -771,7 +771,7 @@ export function MasterEditor() {
         <div className="min-w-0 space-y-5">
           <nav
             aria-label="Resume sections"
-            className="bg-background/95 border-border sticky top-16 z-20 -mx-1 flex gap-4 overflow-x-auto border-b px-1 py-3 text-sm backdrop-blur"
+            className="bg-glass-strong border-line sticky top-16 z-20 -mx-1 flex gap-4 overflow-x-auto border-b px-1 py-3 text-sm backdrop-blur"
           >
             {SECTIONS.map((section) => {
               const done = sectionComplete(section.key, master, skillName)

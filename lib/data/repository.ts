@@ -32,9 +32,9 @@ export interface JobDetail {
 }
 
 /**
- * The single seam between the UI and its data. Phase 1 provides the local
- * (Zustand + localStorage) implementation. Phase 2 provides a server
- * implementation backed by Drizzle + Postgres behind this same interface.
+ * The single seam between the UI and its data. The local implementation uses
+ * Zustand + localStorage. The future server implementation will use
+ * Drizzle + Postgres behind this same interface.
  */
 export interface Repository {
   getMasterResume(): Promise<MasterResumeData>

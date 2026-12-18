@@ -54,7 +54,7 @@ export function Field({
   return (
     <div className={cn('grid gap-2', className)}>
       {label ? (
-        <Label htmlFor={controlId} className="text-foreground/85 text-xs">
+        <Label htmlFor={controlId} className="text-ink-soft text-xs">
           {label}
           {required ? (
             <span className="text-muted-foreground" aria-hidden>

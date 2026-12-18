@@ -20,7 +20,7 @@ export function SegmentedControl<T extends string>({
       role="tablist"
       aria-label={ariaLabel}
       className={cn(
-        'inline-flex items-center rounded-md border p-0.5',
+        'border-line bg-subtle inline-flex items-center rounded-lg border p-0.5',
         className,
       )}
     >
@@ -34,10 +34,10 @@ export function SegmentedControl<T extends string>({
             aria-selected={active}
             onClick={() => onChange(option.value)}
             className={cn(
-              'focus-visible:ring-ring flex-1 rounded-[4px] px-2.5 py-1 text-center text-xs font-medium transition-colors duration-150 focus-visible:ring-2 focus-visible:outline-none',
+              'focus-visible:ring-ring flex-1 rounded-md px-3 py-1.5 text-center text-sm font-medium transition-colors duration-150 focus-visible:ring-2 focus-visible:outline-none',
               active
-                ? 'bg-primary text-primary-foreground'
-                : 'text-muted-foreground hover:text-foreground',
+                ? 'bg-primary text-primary-foreground shadow-xs'
+                : 'text-muted-foreground hover:bg-hover hover:text-foreground',
             )}
           >
             {option.label}

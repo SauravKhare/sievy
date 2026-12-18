@@ -77,7 +77,7 @@ function Entry({ entry }: { entry: VisualEntry }) {
 function Section({ section }: { section: VisualSection }) {
   return (
     <section className="mb-[0.76em]">
-      <h5 className="border-b border-black pb-[0.1em] text-[1.12em] font-bold tracking-[0.045em] uppercase">
+      <h5 className="border-resume-rule border-b pb-[0.1em] text-[1.12em] font-bold tracking-[0.045em] uppercase">
         {section.heading}
       </h5>
       <div className="mt-[0.42em]">
@@ -155,10 +155,7 @@ export function ResumePaper({
     <article
       data-slot="resume-paper"
       style={{ containerType: 'inline-size' }}
-      className={cn(
-        'overflow-hidden bg-white font-serif text-black shadow-[0_1px_3px_rgba(0,0,0,0.12)] ring-1 ring-black/10',
-        className,
-      )}
+      className={cn('resume-sheet overflow-hidden font-serif', className)}
     >
       <div
         className="aspect-[210/297] w-full p-[7.7%] text-[1em] leading-[1.36]"

@@ -7,6 +7,8 @@ import type { TailoredResumeData } from '@/lib/types'
 
 export interface HeroResumeVariant {
   company: string
+  role: string
+  focus: string
   data: TailoredResumeData
 }
 
@@ -74,6 +76,7 @@ export function HeroPreview({ variants }: { variants: HeroResumeVariant[] }) {
                 aria-controls={`${baseId}-panel`}
                 tabIndex={selected ? 0 : -1}
                 className="landing-demo-tab"
+                title={`${variant.company} — ${variant.role}`}
                 onClick={() => setActive(index)}
                 onKeyDown={onKeyDown}
               >
@@ -82,6 +85,11 @@ export function HeroPreview({ variants }: { variants: HeroResumeVariant[] }) {
             )
           })}
         </div>
+      </div>
+
+      <div className="landing-demo-context" aria-live="polite">
+        <strong key={current.company}>{current.role}</strong>
+        <span key={`${current.company}-focus`}>{current.focus}</span>
       </div>
 
       <div className="landing-demo-stage">
@@ -99,7 +107,7 @@ export function HeroPreview({ variants }: { variants: HeroResumeVariant[] }) {
       </div>
 
       <p className="landing-demo-note">
-        Live preview. Switch roles to watch the emphasis change.
+        Live preview · same facts, different emphasis
       </p>
     </div>
   )

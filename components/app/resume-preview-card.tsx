@@ -19,7 +19,7 @@ export function ResumePreviewCard({
     <div
       data-slot="resume-preview-card"
       className={cn(
-        'bg-card ring-foreground/[0.07] shadow-card rounded-xl p-4 ring-1 sm:p-5',
+        'bg-card ring-hairline shadow-card rounded-xl p-4 ring-1 sm:p-5',
         className,
       )}
     >

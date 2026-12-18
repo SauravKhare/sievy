@@ -24,7 +24,7 @@ export function Wordmark({
     >
       <LogoMark className="size-6" />
       <span>
-        seewe<span className="text-brand">.</span>
+        sievy<span className="text-brand">.</span>
       </span>
     </Link>
   )

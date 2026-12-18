@@ -1,4 +1,4 @@
-# seewe — Development Plan
+# Sievy — Development Plan
 
 Companion to `PLAN.md`, `DATABASE.md`, and `UI.md`.
 
@@ -25,17 +25,16 @@ Phases:
   (light and dark). Tokens come from `UI.md`.
 - Local data phase: Zustand store persisted to localStorage, accessed through
   `lib/data/repository.ts`. After the auth foundation it is keyed per
-  authenticated user (`seewe-store:<userId>`); new accounts start with an empty
-  workspace. The legacy shared `seewe-store` key is left untouched and is not
-  associated with new accounts. Server-owned data replaces this in Phase 2.4.
+  authenticated user (`sievy-store:<userId>`); new accounts start with an empty
+  workspace. Server-owned data replaces this in Phase 2.4.
 - All routes are clickable in Phase 1 and Phase 1.5.
 - Auth: email + password with Better Auth + Drizzle + PostgreSQL (implemented in
   Phase 2.0). Social providers, email verification, password reset, and account
   deletion are deferred; email verification and password reset require a mail
   provider before production launch.
 - No LLM anywhere in the MVP. Job skills are entered manually.
-- Database: **Postgres on Neon** in production; local PostgreSQL (`ceewe`
-  database, `ceewe_app` role) via `DATABASE_URL` for development. **No
+- Database: **Postgres on Neon** in production; local PostgreSQL (`sievy`
+  database, `sievy_app` role) via `DATABASE_URL` for development. **No
   Docker/Compose/MinIO files in the repo** — the local database is user-managed.
   No connection strings are hardcoded in source or docs.
 - File storage: **documents** (resume PDFs, attachments) go to **Cloudflare R2**
@@ -55,7 +54,7 @@ Phases:
 ## Target structure
 
 ```
-seewe/
+sievy/
   docs/            PLAN.md, DATABASE.md, UI.md, DEVELOPMENT.md
   app/
     layout.tsx  globals.css
@@ -104,7 +103,7 @@ better-auth, `@aws-sdk/client-s3`, `@react-pdf/renderer`, `zod`, and Vitest.
 - [x] 0.1 Init git at the repo root and add `.gitignore`.
 - [x] 0.2 Create `docs/` and move `PLAN.md`, `DATABASE.md`, `UI.md` into it.
 - [x] 0.3 Promote the v0 scaffold to the repo root. The generated demo is
-      archived as `seewe-ui-specification.zip` and is not tracked in git.
+      archived and not tracked in git.
 - [x] 0.4 `pnpm install`, add zustand, next-themes, geist, eslint, prettier.
 - [x] 0.5 Map UI.md tokens to Tailwind and shadcn CSS variables, add Geist Sans
       and Geist Mono, wire dark mode with next-themes.
@@ -232,7 +231,7 @@ edges.
 
 ### 1.5.6 Homepage redesign, PDF parity + preview
 
-- [x] Rewrite `app/(marketing)/page.tsx` to full v2 structure (Hero, Problem, Solution, Tracking, How it works) matching `seewe-v2-homepage/app/page.tsx`. Only homepage touched; v2 is read-only reference.
+- [x] Rewrite `app/(marketing)/page.tsx` to the full v2 structure (Hero, Problem, Solution, Tracking, How it works). Only homepage touched.
 - [x] Add `compact?: boolean` (default false) to `ResumePaper` and `AtsParsePanel`. Landing uses compact (trim summary, limit to first experience + max 2 bullets, hide projects/certs/languages where specified).
 - [x] Tweak `MarketingNav`/`MarketingFooter` to match v2 style; preserve links (`#product`, `#how`, Sign in/Start free); no rotate on hero panel; keep word count caption; minimal landing-only CSS in `globals.css`.
 - [x] PDF parity: update `lib/resume.ts` formatting (experience: company,title order; meta `range | location`; education: degree,school with comma). Update `lib/pdf/ats-document.tsx` spacing/styles to match `Saurav_Khare_Resume_2026.pdf`.
@@ -394,7 +393,7 @@ server-side.
 
 The authentication foundation (2.0) is implemented. Server-owned application
 data (2.4) remains the next backend project; until it lands, resume/job/
-company data is browser-local demo data and is not covered by server-side
+company data is browser-local workspace data and is not covered by server-side
 ownership checks.
 
 ### 2.0 Authentication foundation — done
@@ -416,14 +415,14 @@ ownership checks.
       included. Future application tables stay in `public`.
 - [x] **Migrations**: reviewed SQL in
       `drizzle/0000_auth_foundation.sql` generated with `drizzle-kit generate`
-      and applied with `drizzle-kit migrate` using the `ceewe_app` role on the
-      local `ceewe` database. No `push` command is used. `DATABASE_URL_UNPOOLED`
+      and applied with `drizzle-kit migrate` using the `sievy_app` role on the
+      local `sievy` database. No `push` command is used. `DATABASE_URL_UNPOOLED`
       (when set) is used for migrations, otherwise `DATABASE_URL`; the runtime
       client always uses `DATABASE_URL`. Migration scripts: `db:generate`,
       `db:migrate`. The existing `homepage` database was not touched.
 - [x] **Better Auth config** (`lib/auth/auth.ts`): Better Auth with the Drizzle
       adapter, `provider: 'pg'`, `schemaName: 'auth'`, explicit schema, app name
-      `Ceewe`, base URL, secret, trusted origin, 7-day sessions with daily
+      `Sievy`, base URL, secret, trusted origin, 7-day sessions with daily
       rolling updates, and `nextCookies()`.
 - [x] **Email/password**: enabled with password length 8–128. Auto sign-in on
       registration is disabled; with email verification also disabled, Better
@@ -454,20 +453,15 @@ ownership checks.
       Auth errors are generic (no raw provider/database messages, no email
       enumeration on sign-in). Sign-out uses `authClient.signOut` and redirects
       to `/sign-in`.
-- [x] **Removed entirely**: `lib/auth/fake-auth.ts`, fixed demo credentials,
-      client-side cookie writes, localStorage account/password storage, the
-      old `seewe_session=signed-in` cookie check, `DEMO_USER`, exported
-      `USER_ID = 'user_demo'`, Delete account UI, and demo-data reset tools.
-      `LegacyAuthCleanup` removes only the obsolete `seewe_account`
-      localStorage key and expires the obsolete `seewe_session` cookie; it never
-      reads them for auth and never touches `seewe-store`.
-- [x] **Per-user local workspace**: the existing Zustand/localStorage
-      architecture remains, but the store is now keyed `seewe-store:<userId>`
-      for the server-verified Better Auth user. New accounts get an empty
-      workspace (no seeded resume, jobs, companies, or tailored versions). The
-      legacy `seewe-store` key is left untouched and is not loaded or attached
-      to new accounts. `StoreGate`/`StoreHydration` are scoped by the verified
-      user id; existing app data is not silently migrated or deleted.
+- [x] **Removed entirely**: temporary client-side auth, fixed demo credentials,
+      client-side cookie writes, localStorage account/password storage, old
+      session cookie checks, and demo-data reset tools. Delete account UI was
+      also removed.
+- [x] **Per-user local workspace**: the Zustand/localStorage architecture is
+      keyed `sievy-store:<userId>` for the server-verified Better Auth user.
+      New accounts get an empty workspace (no seeded resume, jobs, companies,
+      or tailored versions). `StoreGate`/`StoreHydration` are scoped by the
+      verified user id.
 - [x] **Profile/settings**: sidebar, account menu, and Settings use the real
       session user (name, email, initials). Settings can update `name` through
       `authClient.updateUser`; email is read-only. Delete account and demo data
@@ -486,11 +480,11 @@ ownership checks.
 - [x] Runtime config module (`lib/env.server.ts`) reading and validating server
       environment variables. Manual validation is used instead of adding zod for
       this phase.
-- [x] Local database uses `DATABASE_URL` with the dedicated `ceewe_app` role and
-      `ceewe` database (no hardcoded credentials). Production: Neon pooled URL
+- [x] Local database uses `DATABASE_URL` with the dedicated `sievy_app` role and
+      `sievy` database (no hardcoded credentials). Production: Neon pooled URL
       in `DATABASE_URL`, optional direct URL in `DATABASE_URL_UNPOOLED` for
       migrations.
-- [x] `.data/` and `seewe-ui-specification.zip` are gitignored.
+- [x] `.data/` is gitignored.
 
 ### 2.2 Database and RLS (future application data)
 
@@ -539,9 +533,9 @@ implemented by Phase 2.0, and no current screen uses a server data API.
       mutations, removing the per-user localStorage repository once migration
       is complete.
 - [ ] Design an explicit, opt-in migration path for existing local workspaces:
-      import the per-user `seewe-store:<userId>` data into the signed-in user's
+      import the per-user `sievy-store:<userId>` data into the signed-in user's
       server rows after verifying ownership, with clear user consent. Never
-      auto-associate the legacy shared `seewe-store` data or delete it silently.
+      delete local workspace data silently.
 - [ ] Attachments/PDF storage with per-user ownership checks (Phase 2.5) and
       server-side ATS PDF generation.
 - [ ] Optional dev-only seeding, if needed, must create records only for an
@@ -628,8 +622,7 @@ remain the available project checks.
 - Hydration mismatches from a persisted store are a recurring trap; the
   `StoreGate` (now scoped by server-verified user id) must remain the single
   entry point for store-backed screens. Each Better Auth user reads/writes only
-  `seewe-store:<userId>`; the legacy `seewe-store` key is intentionally not
-  loaded.
+  `sievy-store:<userId>`.
 - Better Auth rate limiting uses the `auth.rate_limit` table; in serverless
   production the client IP must come from a trusted proxy header, otherwise
   clients may share a rate-limit key. Configure proxy trust with the host.

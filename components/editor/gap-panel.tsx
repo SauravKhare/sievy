@@ -21,15 +21,15 @@ function GapRow({
       className={cn(
         'flex items-center gap-2 rounded-lg border px-3 py-2.5',
         required
-          ? 'border-destructive/30 bg-destructive/5'
-          : 'border-border bg-muted/30',
+          ? 'border-destructive-line bg-destructive-soft'
+          : 'border-line bg-subtle',
       )}
     >
       <span
         aria-hidden
         className={cn(
           'size-1.5 rounded-full',
-          required ? 'bg-destructive' : 'bg-muted-foreground',
+          required ? 'bg-destructive' : 'bg-subtle-foreground',
         )}
       />
       <span className="min-w-0 flex-1 truncate font-mono text-xs">{name}</span>

@@ -169,11 +169,11 @@ export function ResumeImport() {
   if (!parsed) {
     return (
       <div className="mx-auto max-w-3xl space-y-5 py-2 lg:py-10">
-        <div className="bg-card ring-foreground/[0.07] shadow-card rounded-2xl p-8 text-center ring-1 sm:p-14">
-          <div className="bg-brand-soft text-brand ring-brand/10 mx-auto flex size-14 items-center justify-center rounded-2xl ring-1">
+        <div className="bg-card ring-hairline shadow-card rounded-xl p-8 text-center ring-1 sm:p-14">
+          <div className="bg-brand-soft text-brand ring-brand-ring mx-auto flex size-14 items-center justify-center rounded-xl ring-1">
             <FileUp className="size-6" />
           </div>
-          <h1 className="font-display mt-5 text-[2.5rem] leading-tight font-normal tracking-[-0.015em]">
+          <h1 className="font-display text-page-title mt-5 font-normal">
             Import your resume
           </h1>
           <p className="text-muted-foreground mx-auto mt-3 max-w-lg text-base leading-relaxed">
@@ -341,7 +341,7 @@ export function ResumeImport() {
               {parsed.experience.map((item, index) => (
                 <div
                   key={index}
-                  className="border-border border-t pt-3 first:border-t-0 first:pt-0"
+                  className="border-line border-t pt-3 first:border-t-0 first:pt-0"
                 >
                   <div className="flex items-center justify-between">
                     <p className="text-xs font-medium">
@@ -455,7 +455,7 @@ export function ResumeImport() {
               {parsed.skills.map((skill, index) => (
                 <span
                   key={`${skill.name}-${index}`}
-                  className="bg-background inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-xs"
+                  className="bg-field border-line inline-flex items-center gap-1 rounded-full border px-2.5 py-1 font-mono text-xs"
                 >
                   {skill.category ? `${skill.category}: ` : ''}
                   {skill.name}
@@ -492,7 +492,7 @@ export function ResumeImport() {
                 {parsed.education.map((item, index) => (
                   <div
                     key={index}
-                    className="border-border flex items-center gap-2 border-t py-2 first:border-t-0"
+                    className="border-line flex items-center gap-2 border-t py-2 first:border-t-0"
                   >
                     <span className="min-w-0 flex-1 truncate text-sm">
                       {item.school || 'Untitled'}

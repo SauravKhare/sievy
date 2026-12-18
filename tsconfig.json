@@ -29,5 +29,5 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"
   ],
-  "exclude": ["node_modules", "seewe-v2-homepage"]
+  "exclude": ["node_modules"]
 }

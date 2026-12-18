@@ -22,11 +22,11 @@ function createDatabase() {
 type Database = ReturnType<typeof createDatabase>
 
 const globalForDb = globalThis as unknown as {
-  __ceeweDb?: Database
+  __sievyDb?: Database
 }
 
-export const db: Database = globalForDb.__ceeweDb ?? createDatabase()
+export const db: Database = globalForDb.__sievyDb ?? createDatabase()
 
 if (process.env.NODE_ENV !== 'production') {
-  globalForDb.__ceeweDb = db
+  globalForDb.__sievyDb = db
 }

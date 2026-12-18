@@ -8,7 +8,7 @@ export function DataList({
   children: React.ReactNode
   className?: string
 }) {
-  return <ul className={cn('divide-border divide-y', className)}>{children}</ul>
+  return <ul className={cn('divide-line divide-y', className)}>{children}</ul>
 }
 
 export function DataListRow({

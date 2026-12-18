@@ -9,6 +9,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
+import { controlHeight, controlSurface } from '@/components/ui/control-styles'
 import { formatDate, formatMonth } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
@@ -18,8 +19,11 @@ const MONTHS = Array.from({ length: 12 }, (_, index) =>
   ),
 )
 
-const triggerClass =
-  'border-input focus-visible:border-ring focus-visible:ring-ring/35 disabled:bg-input/50 flex h-10 w-full items-center justify-between gap-2 rounded-lg border bg-card/60 px-3 text-left text-sm outline-none focus-visible:ring-3 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50'
+const triggerClass = cn(
+  controlSurface,
+  controlHeight,
+  'flex items-center justify-between gap-2 text-left',
+)
 
 function parseMonth(value?: string): { year: number; month: number } | null {
   if (!value) return null
@@ -84,7 +88,7 @@ export function MonthYearPicker({
             type="button"
             aria-label="Previous year"
             onClick={() => setViewYear((year) => year - 1)}
-            className="hover:bg-muted focus-visible:ring-ring inline-flex size-7 items-center justify-center rounded-md focus-visible:ring-2 focus-visible:outline-none"
+            className="hover:bg-hover focus-visible:ring-ring inline-flex size-7 items-center justify-center rounded-md focus-visible:ring-2 focus-visible:outline-none"
           >
             <ChevronLeft className="size-4" />
           </button>
@@ -93,7 +97,7 @@ export function MonthYearPicker({
             type="button"
             aria-label="Next year"
             onClick={() => setViewYear((year) => year + 1)}
-            className="hover:bg-muted focus-visible:ring-ring inline-flex size-7 items-center justify-center rounded-md focus-visible:ring-2 focus-visible:outline-none"
+            className="hover:bg-hover focus-visible:ring-ring inline-flex size-7 items-center justify-center rounded-md focus-visible:ring-2 focus-visible:outline-none"
           >
             <ChevronRight className="size-4" />
           </button>
@@ -109,7 +113,7 @@ export function MonthYearPicker({
                 aria-pressed={selected}
                 onClick={() => selectMonth(index)}
                 className={cn(
-                  'hover:bg-muted focus-visible:ring-ring rounded-md py-1.5 text-sm focus-visible:ring-2 focus-visible:outline-none',
+                  'hover:bg-hover focus-visible:ring-ring rounded-md py-1.5 text-sm focus-visible:ring-2 focus-visible:outline-none',
                   selected &&
                     'bg-primary text-primary-foreground hover:bg-primary',
                 )}

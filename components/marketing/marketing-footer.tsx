@@ -9,8 +9,8 @@ export function MarketingFooter() {
         <div className="landing-footer-brand">
           <Wordmark className="landing-wordmark" />
           <p>
-            One master resume. A considered copy for every role. Every version
-            stays yours.
+            Your experience, written once. A focused copy for every role. Every
+            version stays yours.
           </p>
         </div>
         <nav className="landing-footer-nav" aria-label="Footer">
@@ -19,7 +19,7 @@ export function MarketingFooter() {
           <Link href="/sign-in">Sign in</Link>
           <Link href="/sign-up">Start free</Link>
         </nav>
-        <span className="landing-footer-meta">© 2026 seewe</span>
+        <span className="landing-footer-meta">© 2026 Sievy</span>
       </div>
     </footer>
   )

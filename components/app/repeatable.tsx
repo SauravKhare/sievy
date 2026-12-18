@@ -37,7 +37,7 @@ export function RepeatableList<T>({
           onReorder={onReorder}
           renderItem={renderItem}
           handleLabel={handleLabel}
-          className="divide-border divide-y"
+          className="divide-line divide-y"
         />
       ) : emptyHint ? (
         <p className="text-muted-foreground text-sm">{emptyHint}</p>

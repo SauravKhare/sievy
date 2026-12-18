@@ -4,8 +4,9 @@ import type { Metadata } from 'next'
 import { AuthForm } from '@/components/auth/auth-form'
 
 export const metadata: Metadata = {
-  title: 'Create account — seewe',
-  description: 'Create your seewe account and build your master resume.',
+  title: 'Create account — Sievy',
+  description:
+    'Create your Sievy account, add your experience, and tailor a resume for every role.',
 }
 
 export default function SignUpPage() {

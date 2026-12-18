@@ -9,7 +9,7 @@ import { getServerEnv } from '@/lib/env.server'
 const env = getServerEnv()
 
 export const auth = betterAuth({
-  appName: 'Ceewe',
+  appName: 'Sievy',
   baseURL: env.BETTER_AUTH_URL,
   secret: env.BETTER_AUTH_SECRET,
   trustedOrigins: [env.NEXT_PUBLIC_APP_URL],

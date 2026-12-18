@@ -20,7 +20,7 @@ const UNCATEGORIZED = ''
 
 function SkillChip({ name, onRemove }: { name: string; onRemove: () => void }) {
   return (
-    <span className="bg-background inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-xs">
+    <span className="bg-field border-line inline-flex items-center gap-1 rounded-full border px-2.5 py-1 font-mono text-xs">
       {name}
       <button
         type="button"
@@ -62,7 +62,7 @@ function CategoryGroup({
   }
 
   return (
-    <div className="border-border border-t pt-3 first:border-t-0 first:pt-0">
+    <div className="border-line border-t pt-3 first:border-t-0 first:pt-0">
       <div className="flex items-center gap-2">
         <Input
           value={name}
@@ -170,31 +170,34 @@ export function SkillsField({
         </p>
       )}
 
-      <div className="flex flex-wrap items-end gap-2">
+      <div className="flex flex-wrap items-end gap-x-5 gap-y-4">
         <div className="min-w-56 flex-1">
-          <Field label="Add skills" hint="Separate with commas or new lines.">
+          <Field label="Add skills">
             <Input
               value={bulk}
               onChange={(event) => setBulk(event.target.value)}
               onKeyDown={(event) => {
-                if (event.key === 'Enter') addBulk()
+                if (event.key === 'Enter') {
+                  event.preventDefault()
+                  addBulk()
+                }
               }}
               placeholder="React, TypeScript, PostgreSQL"
             />
           </Field>
         </div>
         <div className="w-44">
-          <Field label="Category" hint="Optional.">
+          <Field label="Category">
             <Input
               value={category}
               onChange={(event) => setCategory(event.target.value)}
               list={datalistId}
-              placeholder="None"
+              placeholder="Optional"
             />
           </Field>
         </div>
         <Button type="button" variant="outline" onClick={addBulk}>
-          <Plus className="size-3.5" /> Add
+          <Plus className="size-4" /> Add
         </Button>
       </div>
 

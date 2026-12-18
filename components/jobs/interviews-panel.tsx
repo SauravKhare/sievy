@@ -6,7 +6,7 @@ import { Plus, Trash2 } from 'lucide-react'
 import { DataList, DataListRow } from '@/components/app/data-list'
 import { DatePicker } from '@/components/app/date-picker'
 import { Field } from '@/components/app/field'
-import { Surface } from '@/components/app/surface'
+import { Section } from '@/components/app/section'
 import { FormDialog } from '@/components/app/form-dialog'
 import { SelectField } from '@/components/app/select-field'
 import { Button } from '@/components/ui/button'
@@ -41,14 +41,15 @@ export function InterviewsPanel({ jobId }: { jobId: string }) {
   }
 
   return (
-    <Surface className="space-y-4 p-5">
-      <div className="flex items-center justify-between">
-        <h2 className="text-sm font-medium">Interviews</h2>
+    <Section
+      title="Interviews"
+      collapsible={false}
+      actions={
         <Button type="button" variant="outline" size="sm" onClick={openDialog}>
-          <Plus className="size-3.5" /> Add interview
+          <Plus className="size-4" /> Add interview
         </Button>
-      </div>
-
+      }
+    >
       {rows.length === 0 ? (
         <p className="text-muted-foreground text-sm">
           No interviews scheduled yet.
@@ -60,7 +61,7 @@ export function InterviewsPanel({ jobId }: { jobId: string }) {
             .sort((a, b) => a.round - b.round)
             .map((row) => (
               <DataListRow key={row.id}>
-                <span className="bg-muted flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-medium">
+                <span className="bg-subtle flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-medium">
                   R{row.round}
                 </span>
                 <div className="min-w-0 flex-1">
@@ -95,11 +96,10 @@ export function InterviewsPanel({ jobId }: { jobId: string }) {
         open={open}
         onOpenChange={setOpen}
         title="Add interview"
-        description="Track each round and its outcome."
         submitLabel="Add interview"
         onSubmit={save}
       >
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-4">
           <Field label="Round">
             <Input
               type="number"
@@ -171,7 +171,7 @@ export function InterviewsPanel({ jobId }: { jobId: string }) {
           />
         </Field>
       </FormDialog>
-    </Surface>
+    </Section>
   )
 }
 

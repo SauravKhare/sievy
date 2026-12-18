@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { EditorPage } from '@/components/editor/editor-page'
 
 export const metadata: Metadata = {
-  title: 'Tailor resume — seewe',
+  title: 'Tailor resume — Sievy',
 }
 
 export default async function TailorEditorPage({

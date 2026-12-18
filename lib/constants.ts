@@ -40,12 +40,12 @@ export const STATUS_DOT_CLASS: Record<ApplicationStatus, string> = {
 
 /** Tinted pill classes for each status. */
 export const STATUS_TINT_CLASS: Record<ApplicationStatus, string> = {
-  saved: 'bg-status-saved/10 text-status-saved',
-  applied: 'bg-status-applied/10 text-status-applied',
-  heard_back: 'bg-status-heard-back/10 text-status-heard-back',
-  interviewing: 'bg-status-interviewing/10 text-status-interviewing',
-  rejected: 'bg-status-rejected/10 text-status-rejected',
-  offer: 'bg-status-offer/10 text-status-offer',
+  saved: 'bg-status-saved-soft text-status-saved',
+  applied: 'bg-status-applied-soft text-status-applied',
+  heard_back: 'bg-status-heard-back-soft text-status-heard-back',
+  interviewing: 'bg-status-interviewing-soft text-status-interviewing',
+  rejected: 'bg-status-rejected-soft text-status-rejected',
+  offer: 'bg-status-offer-soft text-status-offer',
 }
 
 export const WORK_MODE_LABELS: Record<WorkMode, string> = {

@@ -117,17 +117,12 @@ export function Dashboard() {
             description="Track a job here to tailor a resume, send it, and follow up — all in one flow."
             action={
               <div className="flex flex-wrap items-center justify-center gap-2.5">
-                <Link
-                  href="/jobs/new"
-                  className={cn(buttonVariants({ size: 'sm' }))}
-                >
+                <Link href="/jobs/new" className={cn(buttonVariants())}>
                   <Plus className="size-4" /> Add your first job
                 </Link>
                 <Link
                   href={canTailor ? '/editor/new' : '/onboarding'}
-                  className={cn(
-                    buttonVariants({ variant: 'outline', size: 'sm' }),
-                  )}
+                  className={cn(buttonVariants({ variant: 'outline' }))}
                 >
                   Tailor a resume without a job
                 </Link>
@@ -163,9 +158,7 @@ export function Dashboard() {
         <Surface className="min-w-0 2xl:col-span-5">
           <div className="flex items-end justify-between gap-4 p-5 sm:p-6">
             <div>
-              <h2 className="text-[1.125rem] leading-snug font-semibold tracking-[-0.015em]">
-                Follow-ups due
-              </h2>
+              <h2 className="text-panel-title font-semibold">Follow-ups due</h2>
               <p className="text-muted-foreground mt-1 text-sm">
                 Applications with a next follow-up date.
               </p>
@@ -180,11 +173,11 @@ export function Dashboard() {
 
           <div className="px-5 pb-2 sm:px-6">
             {followUps.length === 0 ? (
-              <p className="text-muted-foreground border-border/70 border-t py-6 text-sm">
+              <p className="text-muted-foreground border-line border-t py-6 text-sm">
                 Nothing to follow up on right now.
               </p>
             ) : (
-              <ul className="divide-border border-border/70 divide-y border-t">
+              <ul className="divide-line border-line divide-y border-t">
                 {followUps.map((job) => {
                   const due = followUpLabel(job.nextFollowUpDate ?? '')
                   return (
@@ -196,7 +189,7 @@ export function Dashboard() {
                         className={cn(
                           'flex size-9 shrink-0 items-center justify-center rounded-full',
                           due.overdue
-                            ? 'bg-destructive/10 text-destructive'
+                            ? 'bg-destructive-soft text-destructive'
                             : 'bg-brand-soft text-brand',
                         )}
                       >
@@ -219,8 +212,8 @@ export function Dashboard() {
                           className={cn(
                             'shrink-0 rounded-full px-2.5 py-1 text-xs leading-none font-medium whitespace-nowrap tabular-nums',
                             due.overdue
-                              ? 'bg-destructive/10 text-destructive'
-                              : 'bg-muted text-muted-foreground',
+                              ? 'bg-destructive-soft text-destructive'
+                              : 'bg-subtle text-muted-foreground',
                           )}
                         >
                           {due.text}
@@ -252,7 +245,7 @@ export function Dashboard() {
         <Surface className="min-w-0 overflow-hidden 2xl:col-span-7">
           <div className="flex items-end justify-between gap-4 p-5 sm:p-6">
             <div>
-              <h2 className="text-[1.125rem] leading-snug font-semibold tracking-[-0.015em]">
+              <h2 className="text-panel-title font-semibold">
                 Recent applications
               </h2>
               <p className="text-muted-foreground mt-1 text-sm">
@@ -267,7 +260,7 @@ export function Dashboard() {
             </Link>
           </div>
 
-          <div className="divide-border border-border/70 divide-y border-t sm:hidden">
+          <div className="divide-line border-line divide-y border-t sm:hidden">
             {recent.map((job) => (
               <button
                 key={job.id}
@@ -311,7 +304,7 @@ export function Dashboard() {
                       <Link
                         href={`/jobs/${job.id}`}
                         aria-label={`Open ${job.position} at ${companyName(job.companyId)}`}
-                        className="focus-visible:ring-ring absolute inset-0 rounded-sm focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
+                        className="focus-visible:ring-ring absolute inset-0 rounded-md focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
                       />
                       <span className="flex items-center gap-3">
                         <CompanyAvatar

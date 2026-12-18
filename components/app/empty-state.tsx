@@ -22,14 +22,12 @@ export function EmptyState({
       )}
     >
       {icon ? (
-        <span className="bg-brand-soft text-brand ring-brand/15 flex size-14 items-center justify-center rounded-2xl ring-1 [&_svg]:size-6">
+        <span className="bg-brand-soft text-brand ring-brand-ring flex size-14 items-center justify-center rounded-xl ring-1 [&_svg]:size-6">
           {icon}
         </span>
       ) : null}
       <div className="space-y-2">
-        <h3 className="font-display text-[1.9rem] leading-tight font-normal tracking-[-0.015em]">
-          {title}
-        </h3>
+        <h3 className="font-display text-subtitle font-normal">{title}</h3>
         {description ? (
           <p className="text-muted-foreground mx-auto max-w-md text-base leading-relaxed">
             {description}

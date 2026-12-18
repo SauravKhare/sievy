@@ -164,10 +164,7 @@ export function JobsList() {
           title="No applications yet"
           description="Add a job to track its status, tailor a resume, and stay on top of follow-ups."
           action={
-            <Link
-              href="/jobs/new"
-              className={cn(buttonVariants({ size: 'sm' }))}
-            >
+            <Link href="/jobs/new" className={cn(buttonVariants())}>
               <Plus className="size-3.5" /> Add your first job
             </Link>
           }
@@ -242,7 +239,7 @@ export function JobsList() {
                   'focus-visible:ring-ring focus-visible:ring-offset-background rounded-full border px-3 py-1.5 text-xs leading-none transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none',
                   active
                     ? 'bg-brand-soft text-brand border-transparent font-medium'
-                    : 'text-muted-foreground hover:bg-muted/60',
+                    : 'text-muted-foreground hover:bg-hover',
                 )}
               >
                 {STATUS_LABELS[status]}
@@ -342,7 +339,7 @@ export function JobsList() {
                         <Link
                           href={`/jobs/${job.id}`}
                           aria-label={`Open ${job.position} at ${companyName(job.companyId)}`}
-                          className="focus-visible:ring-ring absolute inset-0 rounded-sm focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
+                          className="focus-visible:ring-ring absolute inset-0 rounded-md focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
                         />
                         <span className="flex items-center gap-3">
                           <CompanyAvatar
@@ -420,7 +417,7 @@ export function JobsList() {
             </div>
 
             {pageCount > 1 ? (
-              <div className="flex items-center justify-between border-t px-5 py-3">
+              <div className="border-line flex items-center justify-between border-t px-5 py-3">
                 <span className="text-muted-foreground text-xs">
                   Page {currentPage + 1} of {pageCount}
                 </span>

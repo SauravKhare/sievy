@@ -5,7 +5,7 @@ import { Mail, Plus, Trash2 } from 'lucide-react'
 
 import { DataList, DataListRow } from '@/components/app/data-list'
 import { Field } from '@/components/app/field'
-import { Surface } from '@/components/app/surface'
+import { Section } from '@/components/app/section'
 import { FormDialog } from '@/components/app/form-dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -33,14 +33,15 @@ export function ContactsPanel({ jobId }: { jobId: string }) {
   }
 
   return (
-    <Surface className="space-y-4 p-5">
-      <div className="flex items-center justify-between">
-        <h2 className="text-sm font-medium">Contacts</h2>
+    <Section
+      title="Contacts"
+      collapsible={false}
+      actions={
         <Button type="button" variant="outline" size="sm" onClick={openDialog}>
-          <Plus className="size-3.5" /> Add contact
+          <Plus className="size-4" /> Add contact
         </Button>
-      </div>
-
+      }
+    >
       {rows.length === 0 ? (
         <p className="text-muted-foreground text-sm">No contacts yet.</p>
       ) : (
@@ -84,7 +85,6 @@ export function ContactsPanel({ jobId }: { jobId: string }) {
         open={open}
         onOpenChange={setOpen}
         title="Add contact"
-        description="Keep the people you talk to on this application."
         submitLabel="Add contact"
         submitDisabled={draft.name.trim().length === 0}
         onSubmit={save}
@@ -106,7 +106,7 @@ export function ContactsPanel({ jobId }: { jobId: string }) {
             }
           />
         </Field>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-4">
           <Field label="Email">
             <Input
               type="email"
@@ -135,7 +135,7 @@ export function ContactsPanel({ jobId }: { jobId: string }) {
           />
         </Field>
       </FormDialog>
-    </Surface>
+    </Section>
   )
 }
 
