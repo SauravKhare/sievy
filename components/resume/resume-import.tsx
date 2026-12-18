@@ -12,13 +12,15 @@ import { Section } from '@/components/app/section'
 import { PageHeading } from '@/components/app/page-heading'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { useAppStore } from '@/lib/data/store'
-import { createId } from '@/lib/id'
+import { useSaveMaster } from '@/lib/client/hooks'
+import { createId, normalizeName } from '@/lib/id'
+import { skillsMatch } from '@/lib/skills'
 import {
   extractPdfText,
   parseResumeText,
   type ParsedResume,
 } from '@/lib/resume-import'
+import type { MasterResumeData, MasterResumeSnapshot } from '@/lib/types'
 
 const EMPTY: ParsedResume = {
   contact: {},
@@ -32,8 +34,9 @@ const EMPTY: ParsedResume = {
   languages: [],
 }
 
-export function ResumeImport() {
+export function ResumeImport({ initial }: { initial: MasterResumeSnapshot }) {
   const router = useRouter()
+  const saveMaster = useSaveMaster()
   const inputRef = useRef<HTMLInputElement>(null)
   const [parsed, setParsed] = useState<ParsedResume | null>(null)
   const [busy, setBusy] = useState(false)
@@ -70,27 +73,31 @@ export function ResumeImport() {
 
   function commit() {
     if (!parsed) return
-    const store = useAppStore.getState()
-    const resumeId = store.master.resume.id
-
-    store.master.experience.forEach((row) => store.removeExperience(row.id))
-    store.master.education.forEach((row) => store.removeEducation(row.id))
-    store.master.projects.forEach((row) => store.removeProject(row.id))
-    store.master.certifications.forEach((row) =>
-      store.removeCertification(row.id),
-    )
-    store.master.languages.forEach((row) => store.removeLanguage(row.id))
-    store.master.skills.forEach((row) => store.removeResumeSkill(row.id))
-
-    store.updateMaster({
-      headline: parsed.headline,
-      summary: parsed.summary,
-      contact: parsed.contact,
+    const resumeId = initial.data.resume.id
+    const skills: MasterResumeData['skills'] = []
+    parsed.skills.forEach((item) => {
+      const name = item.name.trim()
+      if (!name || skills.some((row) => skillsMatch(row.name, name))) return
+      skills.push({
+        id: createId(),
+        resumeId,
+        name,
+        normalized: normalizeName(name),
+        category: item.category,
+        level: 'proficient',
+        sortOrder: skills.length,
+      })
     })
-
-    parsed.experience.forEach((item, index) =>
-      store.upsertExperience({
-        id: createId('exp'),
+    const next: MasterResumeData = {
+      resume: {
+        ...initial.data.resume,
+        headline: parsed.headline,
+        summary: parsed.summary,
+        contact: parsed.contact,
+        updatedAt: new Date().toISOString(),
+      },
+      experience: parsed.experience.map((item, index) => ({
+        id: createId(),
         resumeId,
         company: item.company,
         title: item.title,
@@ -100,70 +107,65 @@ export function ResumeImport() {
         current: item.current,
         description: item.description,
         sortOrder: index,
-      }),
-    )
-    parsed.education.forEach((item, index) =>
-      store.upsertEducation({
-        id: createId('edu'),
+      })),
+      education: parsed.education.map((item, index) => ({
+        id: createId(),
         resumeId,
         school: item.school,
         degree: item.degree,
         field: item.field,
-        location: item.location,
         startDate: item.startDate,
         endDate: item.endDate,
         gpa: item.gpa,
         sortOrder: index,
-      }),
-    )
-    parsed.projects.forEach((item, index) =>
-      store.upsertProject({
-        id: createId('proj'),
+      })),
+      skills,
+      projects: parsed.projects.map((item, index) => ({
+        id: createId(),
         resumeId,
         name: item.name,
         description: item.description,
         techStack: item.techStack,
         link: item.link,
         sortOrder: index,
-      }),
-    )
-    parsed.certifications.forEach((item, index) =>
-      store.upsertCertification({
-        id: createId('cert'),
+      })),
+      certifications: parsed.certifications.map((item, index) => ({
+        id: createId(),
         resumeId,
         name: item.name,
         issuer: item.issuer,
         issuedDate: item.issuedDate,
         link: item.link,
         sortOrder: index,
-      }),
-    )
-    parsed.languages.forEach((item, index) =>
-      store.upsertLanguage({
-        id: createId('lang'),
+      })),
+      languages: parsed.languages.map((item, index) => ({
+        id: createId(),
         resumeId,
         name: item.name,
         proficiency: item.proficiency,
         sortOrder: index,
-      }),
+      })),
+    }
+    saveMaster.mutate(
+      {
+        data: next,
+        expectedVersion: initial.version,
+        mutationId: crypto.randomUUID(),
+      },
+      {
+        onSuccess: () => {
+          toast('Master resume filled from your PDF. Review and refine it.')
+          router.push('/resume')
+        },
+        onError: (error) => {
+          toast.error(
+            error instanceof Error
+              ? error.message
+              : 'Could not save the imported resume.',
+          )
+        },
+      },
     )
-    const addedSkillIds = new Set<string>()
-    parsed.skills.forEach((item, index) => {
-      const skill = store.ensureSkill(item.name)
-      if (addedSkillIds.has(skill.id)) return
-      addedSkillIds.add(skill.id)
-      store.upsertResumeSkill({
-        id: createId('rs'),
-        resumeId,
-        skillId: skill.id,
-        category: item.category,
-        level: 'proficient',
-        sortOrder: index,
-      })
-    })
-
-    toast('Master resume filled from your PDF. Review and refine it.')
-    router.push('/resume')
   }
 
   if (!parsed) {
@@ -178,8 +180,8 @@ export function ResumeImport() {
           </h1>
           <p className="text-muted-foreground mx-auto mt-3 max-w-lg text-base leading-relaxed">
             Upload a PDF and we&apos;ll fill in as much of your master resume as
-            we can. Everything stays on your device, and you can fix anything
-            before saving.
+            we can. The PDF is read in your browser before anything is saved,
+            and you can fix anything before saving.
           </p>
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
             <Button
@@ -241,7 +243,12 @@ export function ResumeImport() {
             >
               Choose another
             </Button>
-            <Button type="button" size="sm" onClick={commit}>
+            <Button
+              type="button"
+              size="sm"
+              onClick={commit}
+              disabled={saveMaster.isPending}
+            >
               <Sparkles className="size-4" /> Fill master resume
             </Button>
           </>

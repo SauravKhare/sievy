@@ -47,9 +47,14 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { STATUS_LABELS, STATUS_ORDER, WORK_MODE_LABELS } from '@/lib/constants'
-import { useAppStore } from '@/lib/data/store'
+import { useDeleteJob, useJobsData } from '@/lib/client/hooks'
 import { effectiveAppliedDate, formatDate } from '@/lib/format'
-import type { ApplicationStatus, JobApplication, WorkMode } from '@/lib/types'
+import type {
+  ApplicationStatus,
+  Company,
+  JobApplication,
+  WorkMode,
+} from '@/lib/types'
 import { cn } from '@/lib/utils'
 
 type SortKey = 'updated' | 'applied' | 'company' | 'followup'
@@ -76,11 +81,17 @@ function appliedMeta(job: JobApplication): string {
   return on ? ` · ${formatDate(on)}` : ''
 }
 
-export function JobsList() {
+export function JobsList({
+  initial,
+}: {
+  initial: { jobs: JobApplication[]; companies: Company[] }
+}) {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const jobs = useAppStore((state) => state.jobs)
-  const companies = useAppStore((state) => state.companies)
+  const jobsQuery = useJobsData(initial)
+  const jobs = jobsQuery.data?.jobs ?? initial.jobs
+  const companies = jobsQuery.data?.companies ?? initial.companies
+  const deleteJob = useDeleteJob()
 
   const [query, setQuery] = useState(() => searchParams.get('q') ?? '')
   const [statuses, setStatuses] = useState<Set<ApplicationStatus>>(
@@ -458,7 +469,7 @@ export function JobsList() {
             <AlertDialogTitle>Delete this application?</AlertDialogTitle>
             <AlertDialogDescription>
               {pendingDelete
-                ? `“${pendingDelete.position}” and everything attached to it — status history, interviews, contacts, attachments, and tailored resume versions — will be removed.`
+                ? `“${pendingDelete.position}” and its status history, interviews, contacts, and tailored resume versions will be removed. This cannot be undone.`
                 : ''}
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -466,8 +477,11 @@ export function JobsList() {
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
-                if (pendingDelete)
-                  useAppStore.getState().deleteJob(pendingDelete.id)
+                if (pendingDelete) {
+                  void deleteJob
+                    .mutateAsync(pendingDelete.id)
+                    .catch(() => undefined)
+                }
                 setPendingDelete(null)
               }}
             >

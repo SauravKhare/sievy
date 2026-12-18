@@ -1,67 +1,74 @@
 'use client'
 
 import { SkillsField, type SkillValue } from '@/components/app/skills-field'
-import { useAppStore } from '@/lib/data/store'
 import { createId } from '@/lib/id'
+import { SKILL_SUGGESTIONS } from '@/lib/skills-catalog'
 import { skillsMatch } from '@/lib/skills'
+import type { MasterResumeData } from '@/lib/types'
 
-/** Master-resume skills: adapts the persisted store to `SkillsField`. */
-export function SkillsEditor() {
-  const master = useAppStore((state) => state.master)
-  const catalog = useAppStore((state) => state.skills)
-
-  const nameOf = (skillId: string) =>
-    catalog.find((skill) => skill.id === skillId)?.name ?? 'Unknown'
-
-  const skills: SkillValue[] = master.skills.map((row) => ({
+export function SkillsEditor({
+  skills: skillRows,
+  onChange,
+}: {
+  skills: MasterResumeData['skills']
+  onChange: (updater: (current: MasterResumeData) => MasterResumeData) => void
+}) {
+  const skills: SkillValue[] = skillRows.map((row) => ({
     id: row.id,
-    name: nameOf(row.skillId),
+    name: row.name,
     category: row.category,
   }))
 
   function add(names: string[], category?: string) {
-    const state = useAppStore.getState()
-    for (const raw of names) {
-      const name = raw.trim()
-      if (!name) continue
-      const skill = state.ensureSkill(name)
-      const existing = state.master.skills.find(
-        (row) => row.skillId === skill.id,
-      )
-      if (existing) {
-        if (category && existing.category !== category) {
-          state.upsertResumeSkill({ ...existing, category })
+    const newNames = names.map((name) => name.trim()).filter(Boolean)
+    if (!newNames.length) return
+    onChange((current) => {
+      const next = current.skills.slice()
+      for (const name of newNames) {
+        const existing = next.find((row) => skillsMatch(row.name, name))
+        if (existing) {
+          if (category && existing.category !== category) {
+            const index = next.indexOf(existing)
+            next[index] = { ...existing, category }
+          }
+          continue
         }
-        continue
+        next.push({
+          id: createId(),
+          resumeId: current.resume.id,
+          name,
+          normalized: name.toLowerCase(),
+          category: category || undefined,
+          level: 'proficient',
+          sortOrder: next.length,
+        })
       }
-      state.upsertResumeSkill({
-        id: createId('rs'),
-        resumeId: state.master.resume.id,
-        skillId: skill.id,
-        category: category || undefined,
-        level: 'proficient',
-        sortOrder: state.master.skills.length,
-      })
-    }
+      return { ...current, skills: next }
+    })
   }
 
   function remove(id: string) {
-    useAppStore.getState().removeResumeSkill(id)
+    onChange((current) => ({
+      ...current,
+      skills: current.skills.filter((row) => row.id !== id),
+    }))
   }
 
   function renameCategory(from: string, to: string) {
-    const state = useAppStore.getState()
     const next = to.trim() || undefined
-    for (const row of state.master.skills) {
-      if ((row.category?.trim() ?? '') === from) {
-        state.upsertResumeSkill({ ...row, category: next })
-      }
-    }
+    onChange((current) => ({
+      ...current,
+      skills: current.skills.map((row) =>
+        (row.category?.trim() ?? '') === from
+          ? { ...row, category: next }
+          : row,
+      ),
+    }))
   }
 
-  const libraryOptions = catalog
-    .filter((skill) => !skills.some((row) => skillsMatch(row.name, skill.name)))
-    .map((skill) => ({ value: skill.name, label: skill.name }))
+  const libraryOptions = SKILL_SUGGESTIONS.filter(
+    (name) => !skills.some((row) => skillsMatch(row.name, name)),
+  ).map((name) => ({ value: name, label: name }))
 
   return (
     <SkillsField

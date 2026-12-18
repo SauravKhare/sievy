@@ -30,11 +30,10 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { STATUS_LABELS, STATUS_ORDER } from '@/lib/constants'
-import { useAppStore } from '@/lib/data/store'
+import { STATUS_LABELS } from '@/lib/constants'
+import { useDashboard, useUpdateJob } from '@/lib/client/hooks'
 import { effectiveAppliedDate, formatDate } from '@/lib/format'
-import { hasMaster } from '@/lib/tailoring'
-import type { ApplicationStatus } from '@/lib/types'
+import type { ApplicationStatus, DashboardData } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
 const STAT_STATUSES: ApplicationStatus[] = [
@@ -73,34 +72,20 @@ function followUpLabel(value: string): { text: string; overdue: boolean } {
   return { text: `In ${diffDays}d`, overdue: false }
 }
 
-export function Dashboard() {
+export function Dashboard({
+  initial,
+  canTailor,
+}: {
+  initial: DashboardData
+  canTailor: boolean
+}) {
   const router = useRouter()
-  const jobs = useAppStore((state) => state.jobs)
-  const companies = useAppStore((state) => state.companies)
-  const master = useAppStore((state) => state.master)
-  const canTailor = hasMaster(master)
+  const query = useDashboard(initial)
+  const { jobs, companies, counts, followUps, recent } = query.data ?? initial
+  const updateJob = useUpdateJob()
 
   const companyName = (id: string) =>
     companies.find((company) => company.id === id)?.name ?? 'Unknown'
-
-  const counts = STATUS_ORDER.reduce<Record<string, number>>(
-    (accumulator, status) => {
-      accumulator[status] = jobs.filter((job) => job.status === status).length
-      return accumulator
-    },
-    {},
-  )
-
-  const followUps = jobs
-    .filter((job) => job.nextFollowUpDate)
-    .sort((a, b) =>
-      (a.nextFollowUpDate ?? '').localeCompare(b.nextFollowUpDate ?? ''),
-    )
-    .slice(0, 5)
-
-  const recent = [...jobs]
-    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
-    .slice(0, 6)
 
   if (jobs.length === 0) {
     return (
@@ -224,11 +209,18 @@ export function Dashboard() {
                           size="xs"
                           className="text-muted-foreground hover:text-foreground shrink-0"
                           aria-label={`Mark follow-up done for ${companyName(job.companyId)}`}
-                          onClick={() =>
-                            useAppStore.getState().updateJob(job.id, {
-                              nextFollowUpDate: undefined,
+                          onClick={() => {
+                            void updateJob.mutateAsync({
+                              id: job.id,
+                              input: {
+                                id: job.id,
+                                companyName: undefined,
+                                expectedVersion: job.version,
+                                mutationId: crypto.randomUUID(),
+                                nextFollowUpDate: null,
+                              },
                             })
-                          }
+                          }}
                         >
                           <Check className="size-3.5" aria-hidden="true" />
                           Done

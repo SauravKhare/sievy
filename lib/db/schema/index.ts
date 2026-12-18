@@ -1,3 +1,4 @@
-// Drizzle schema exports. Better Auth's generated tables live in the dedicated
-// PostgreSQL `auth` schema; future application tables stay in `public`.
+// Better Auth lives in the dedicated `auth` schema. Application tables live in
+// `public` and are protected by RLS.
 export * from './auth'
+export * from './app'

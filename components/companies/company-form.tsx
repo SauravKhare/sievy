@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Building2 } from 'lucide-react'
+import { toast } from 'sonner'
 
 import { EmptyState } from '@/components/app/empty-state'
 import { Field } from '@/components/app/field'
@@ -12,7 +13,8 @@ import { Section } from '@/components/app/section'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { useAppStore } from '@/lib/data/store'
+import { useCreateCompany, useUpdateCompany } from '@/lib/client/hooks'
+import type { Company } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
 interface Draft {
@@ -25,11 +27,17 @@ interface Draft {
 }
 
 /** On-page create/edit form for a company. */
-export function CompanyForm({ companyId }: { companyId?: string }) {
+export function CompanyForm({
+  companyId,
+  initial,
+}: {
+  companyId?: string
+  initial?: Company
+}) {
   const router = useRouter()
-  const company = useAppStore((state) =>
-    companyId ? state.companies.find((row) => row.id === companyId) : undefined,
-  )
+  const company = initial
+  const createCompany = useCreateCompany()
+  const updateCompany = useUpdateCompany()
   const [draft, setDraft] = useState<Draft>(() => ({
     name: company?.name ?? '',
     website: company?.website ?? '',
@@ -59,22 +67,24 @@ export function CompanyForm({ companyId }: { companyId?: string }) {
 
   function save() {
     if (!draft.name.trim()) return
-    const store = useAppStore.getState()
-    const patch = {
+    const input = {
       name: draft.name.trim(),
-      website: draft.website || undefined,
-      careersUrl: draft.careersUrl || undefined,
-      industry: draft.industry || undefined,
-      size: draft.size || undefined,
-      notes: draft.notes || undefined,
+      website: draft.website || null,
+      careersUrl: draft.careersUrl || null,
+      industry: draft.industry || null,
+      size: draft.size || null,
+      notes: draft.notes || null,
     }
+    const onSuccess = () => router.push('/companies')
+    const onError = (error: unknown) =>
+      toast.error(
+        error instanceof Error ? error.message : 'Could not save the company.',
+      )
     if (companyId) {
-      store.updateCompany(companyId, patch)
+      updateCompany.mutate({ id: companyId, input }, { onSuccess, onError })
     } else {
-      const created = store.createCompany(draft.name.trim())
-      store.updateCompany(created.id, patch)
+      createCompany.mutate(input, { onSuccess, onError })
     }
-    router.push('/companies')
   }
 
   return (

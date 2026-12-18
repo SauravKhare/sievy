@@ -102,7 +102,7 @@ Scale (raised for comfortable reading; no text below `12px`):
 /dashboard            Overview: status counts, follow-ups, recent applications
 /jobs                 Applications list (dense table)
 /jobs/new             New-job wizard (details -> JD -> tailor -> download -> applied)
-/jobs/[id]            Job detail (timeline, interviews, contacts, attachments, notes)
+/jobs/[id]            Job detail (timeline, interviews, contacts, notes)
 /editor/[id]          Tailoring editor for a job (editor + live preview)
 /editor/new           Standalone tailoring (no job required)
 /resume               Master resume view and edit
@@ -135,7 +135,7 @@ Job: make the visitor feel the shift from one static resume to a version shaped 
 - "Why tailor": one resume cannot speak to every role. Three ruled facts cover the source resume, each tailored copy, and every download.
 - "How it works": three numbered rows (build the master, tailor a copy, download and track). The numbers are a real sequence.
 - "The proof": the same tailored resume shown as **Visual** (full `ResumePaper`) and **ATS text** (a scrollable monospace extraction). Three notes confirm selectable text, single-column structure, and parity between preview and PDF.
-- "After you send it": status timeline, interviews, contacts, attachments, and follow-ups, demonstrated with a paper ledger of four applications and a next follow-up.
+- "After you send it": status timeline, interviews, contacts, and follow-ups, demonstrated with a paper ledger of four applications and a next follow-up.
 - Closing CTA: "Your next role deserves your best version." over a low warm horizon glow. Minimal dark footer.
 
 States: role tabs (selected/unselected, keyboard arrow/Home/End navigation, `aria-selected` tab panel); the ATS text region is keyboard scrollable. Hero copy, light, and paper have a short load sequence; the sheet re-enters on role change. Reduced motion disables all animation and transitions. No external hero imagery is loaded.
@@ -228,7 +228,7 @@ States: per-step validation, disabled next until valid, generating spinner on th
 - Left column: role details (location, work mode, employment type, salary, source, follow-up, expected salary, equity, bonus), the pasted JD in a 48rem-max scroll box, notes capped near reading measure.
 - Right column (400px at `2xl`, 360px at `lg`): the current tailored resume in a compact `ResumeStage` linen mat (version badge, download, open editor), then the status timeline. The aside scrolls with the page rather than sticking, since its content can exceed the viewport.
 - Below header: the **status timeline**, oldest to newest, each node showing status, timestamp, and note. A control to change status opens a small dialog that requires a note and appends to history.
-- Tabs or stacked sections: Overview, Interviews (round, type, scheduled time, outcome, notes), Contacts (name, role, email, phone, notes), Attachments.
+- Tabs or stacked sections: Overview, Interviews (round, type, scheduled time, outcome, notes), Contacts (name, role, email, phone, notes).
 
 States: no tailored resume yet (shows a prompt to tailor), no interviews, no contacts, status change success.
 

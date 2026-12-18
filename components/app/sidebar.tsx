@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import {
   BriefcaseBusiness,
   Building2,
+  FileStack,
   FileText,
   LayoutDashboard,
   Settings,
@@ -17,13 +18,13 @@ import {
   userInitials,
 } from '@/components/auth/session-provider'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
-import { useAppStore } from '@/lib/data/store'
 import { cn } from '@/lib/utils'
 
 const NAV_ITEMS = [
   { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
   { label: 'Jobs', href: '/jobs', icon: BriefcaseBusiness },
   { label: 'Master resume', href: '/resume', icon: FileText },
+  { label: 'Tailored resumes', href: '/resumes', icon: FileStack },
   { label: 'Companies', href: '/companies', icon: Building2 },
 ] as const
 
@@ -36,10 +37,6 @@ export function Sidebar({
 }) {
   const pathname = usePathname()
   const user = useSessionUser()
-  const storeReady = useAppStore(
-    (state) => state.hydrated && state.activeUserId === user.id,
-  )
-  const jobCount = useAppStore((state) => state.jobs.length)
 
   const isActive = (href: string) =>
     pathname === href || pathname.startsWith(`${href}/`)
@@ -65,18 +62,6 @@ export function Sidebar({
           >
             <item.icon className="size-[18px]" strokeWidth={1.8} />
             <span className="flex-1">{item.label}</span>
-            {storeReady && item.href === '/jobs' && jobCount > 0 ? (
-              <span
-                className={cn(
-                  'text-2xs min-w-5 rounded-full px-1.5 py-0.5 text-center font-mono leading-none tabular-nums',
-                  active
-                    ? 'bg-brand-soft text-brand'
-                    : 'bg-subtle text-muted-foreground',
-                )}
-              >
-                {jobCount}
-              </span>
-            ) : null}
           </Link>
         )
       })}

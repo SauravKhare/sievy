@@ -13,7 +13,11 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { INTERVIEW_TYPE_LABELS } from '@/lib/constants'
-import { useAppStore } from '@/lib/data/store'
+import {
+  useDeleteInterview,
+  useJobDetail,
+  useSaveInterview,
+} from '@/lib/client/hooks'
 import { formatDateTime } from '@/lib/format'
 import { createId } from '@/lib/id'
 import type { Interview, InterviewType } from '@/lib/types'
@@ -23,7 +27,10 @@ const TYPE_OPTIONS = (
 ).map((type) => ({ value: type, label: INTERVIEW_TYPE_LABELS[type] }))
 
 export function InterviewsPanel({ jobId }: { jobId: string }) {
-  const interviews = useAppStore((state) => state.interviews)
+  const detail = useJobDetail(jobId)
+  const interviews = detail.data?.interviews ?? []
+  const saveInterview = useSaveInterview()
+  const deleteInterview = useDeleteInterview()
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState<Interview>(() => emptyInterview(jobId))
 
@@ -36,8 +43,10 @@ export function InterviewsPanel({ jobId }: { jobId: string }) {
 
   function save() {
     if (!draft.type) return
-    useAppStore.getState().upsertInterview(draft)
-    setOpen(false)
+    void saveInterview
+      .mutateAsync({ id: jobId, input: draft })
+      .then(() => setOpen(false))
+      .catch(() => undefined)
   }
 
   return (
@@ -83,7 +92,12 @@ export function InterviewsPanel({ jobId }: { jobId: string }) {
                   variant="ghost"
                   size="icon-sm"
                   aria-label="Remove interview"
-                  onClick={() => useAppStore.getState().removeInterview(row.id)}
+                  onClick={() => {
+                    void deleteInterview.mutateAsync({
+                      id: row.id,
+                      jobId,
+                    })
+                  }}
                 >
                   <Trash2 className="size-3.5" />
                 </Button>

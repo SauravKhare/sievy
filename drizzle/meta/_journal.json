@@ -8,6 +8,20 @@
       "when": 1797442994595,
       "tag": "0000_auth_foundation",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797620051544,
+      "tag": "0001_purple_black_bolt",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797620057753,
+      "tag": "0002_rls_policies",
+      "breakpoints": true
     }
   ]
 }

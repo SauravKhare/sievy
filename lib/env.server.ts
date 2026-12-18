@@ -6,6 +6,7 @@
 
 export interface ServerEnv {
   DATABASE_URL: string
+  MIGRATION_DATABASE_URL?: string
   BETTER_AUTH_SECRET: string
   BETTER_AUTH_URL: string
   NEXT_PUBLIC_APP_URL: string
@@ -48,8 +49,20 @@ export function getServerEnv(): ServerEnv {
     throw new Error('BETTER_AUTH_SECRET must be at least 32 characters')
   }
 
+  const migrationDatabaseUrl =
+    process.env.MIGRATION_DATABASE_URL?.trim() || undefined
+  if (
+    migrationDatabaseUrl &&
+    !/^postgres(ql)?:\/\//.test(migrationDatabaseUrl)
+  ) {
+    throw new Error(
+      'MIGRATION_DATABASE_URL must be a PostgreSQL connection string',
+    )
+  }
+
   cachedEnv = {
     DATABASE_URL: databaseUrl,
+    MIGRATION_DATABASE_URL: migrationDatabaseUrl,
     BETTER_AUTH_SECRET: secret,
     BETTER_AUTH_URL: readUrl(
       'BETTER_AUTH_URL',

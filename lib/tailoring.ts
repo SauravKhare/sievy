@@ -8,7 +8,6 @@ import type {
   ListKey,
   MasterResumeData,
   RemovedItems,
-  Skill,
   TailoredResumeData,
 } from '@/lib/types'
 
@@ -67,11 +66,7 @@ export function restoreItem<K extends ListKey>(
 /** Builds a fresh tailored snapshot from the current master resume. */
 export function tailoredFromMaster(
   master: MasterResumeData,
-  skills: Skill[],
 ): TailoredResumeData {
-  const skillName = (id: string) =>
-    skills.find((skill) => skill.id === id)?.name ?? 'Unknown'
-
   return {
     headline: master.resume.headline,
     summary: master.resume.summary,
@@ -95,7 +90,7 @@ export function tailoredFromMaster(
       gpa: item.gpa,
     })),
     skills: master.skills.map((item) => ({
-      name: skillName(item.skillId),
+      name: item.name,
       category: item.category,
       level: item.level,
     })),

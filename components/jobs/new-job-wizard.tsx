@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import {
@@ -31,12 +31,23 @@ import {
   SALARY_PERIOD_LABELS,
   WORK_MODE_LABELS,
 } from '@/lib/constants'
-import { useAppStore, type CreateJobInput } from '@/lib/data/store'
+import {
+  useChangeJobStatus,
+  useCompanies,
+  useCreateJob,
+  useSaveTailored,
+  useUpdateJob,
+} from '@/lib/client/hooks'
 import { detectCurrency } from '@/lib/currency'
+import { createId } from '@/lib/id'
+import { SKILL_SUGGESTIONS } from '@/lib/skills-catalog'
 import { skillsMatch } from '@/lib/skills'
 import { hasMaster, tailoredFromMaster } from '@/lib/tailoring'
 import type {
+  Company,
   EmploymentType,
+  JobDetail,
+  MasterResumeSnapshot,
   SalaryPeriod,
   TailoredResumeData,
   WorkMode,
@@ -60,16 +71,38 @@ interface SkillRow {
   required: boolean
 }
 
-export function NewJobWizard({ jobId }: { jobId?: string }) {
+export function NewJobWizard({
+  initialMaster,
+  initialCompanies,
+  initialJob,
+}: {
+  initialMaster: MasterResumeSnapshot
+  initialCompanies: Company[]
+  initialJob?: JobDetail
+}) {
   const router = useRouter()
-  const master = useAppStore((state) => state.master)
-  const catalog = useAppStore((state) => state.skills)
-  const companies = useAppStore((state) => state.companies)
-  const existingJob = useAppStore((state) =>
-    jobId ? state.jobs.find((job) => job.id === jobId) : undefined,
+  const master = initialMaster.data
+  const companiesQuery = useCompanies(initialCompanies)
+  const companies = companiesQuery.data ?? initialCompanies
+  const existingJob = initialJob?.job
+  const existingJobSkills = initialJob?.skills ?? []
+  const tailored = initialJob?.tailored ?? []
+  const createJob = useCreateJob()
+  const updateJob = useUpdateJob()
+  const saveTailored = useSaveTailored()
+  const changeStatus = useChangeJobStatus()
+  const [newJobId] = useState(() => createId())
+  const [savedJobId, setSavedJobId] = useState(existingJob?.id)
+  const [savedJobVersion, setSavedJobVersion] = useState(
+    existingJob?.version ?? 1,
   )
-  const existingJobSkills = useAppStore((state) => state.jobSkills)
-  const tailored = useAppStore((state) => state.tailored)
+  const existingSeries = tailored[0]
+  const [seriesId, setSeriesId] = useState<string | undefined>(
+    existingSeries?.tailoredResumeId,
+  )
+  const [seriesVersion, setSeriesVersion] = useState(
+    existingSeries?.version ?? 0,
+  )
 
   const [step, setStep] = useState(0)
   const [companyName, setCompanyName] = useState(
@@ -116,17 +149,48 @@ export function NewJobWizard({ jobId }: { jobId?: string }) {
   )
   const [skills, setSkills] = useState<SkillRow[]>(() => {
     if (!existingJob) return []
-    return existingJobSkills
-      .filter((row) => row.jobApplicationId === existingJob.id)
-      .map((row) => ({
-        name:
-          catalog.find((skill) => skill.id === row.skillId)?.name ?? 'Unknown',
-        required: row.required,
-      }))
+    return existingJobSkills.map((row) => ({
+      name: row.name,
+      required: row.required,
+    }))
   })
 
   const [data, setData] = useState<TailoredResumeData | null>(null)
   const [dirty, setDirty] = useState(false)
+
+  useEffect(() => {
+    if (savedJobId && !dirty) return
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault()
+      event.returnValue = ''
+    }
+    const onClick = (event: MouseEvent) => {
+      if (!event.cancelable || event.defaultPrevented || event.button !== 0)
+        return
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+        return
+      const anchor = (event.target as HTMLElement | null)?.closest('a')
+      if (!anchor) return
+      if (anchor.target === '_blank' || anchor.hasAttribute('download')) return
+      const target = new URL(anchor.href, window.location.href)
+      if (target.origin !== window.location.origin) return
+      if (
+        target.pathname === window.location.pathname &&
+        target.search === window.location.search
+      )
+        return
+      event.preventDefault()
+      if (window.confirm('Leave without saving this application?')) {
+        router.push(`${target.pathname}${target.search}${target.hash}`)
+      }
+    }
+    window.addEventListener('beforeunload', warn)
+    document.addEventListener('click', onClick, true)
+    return () => {
+      window.removeEventListener('beforeunload', warn)
+      document.removeEventListener('click', onClick, true)
+    }
+  }, [dirty, router, savedJobId])
 
   const [fileName, setFileName] = useState(() => {
     const prior = existingJob
@@ -180,11 +244,7 @@ export function NewJobWizard({ jobId }: { jobId?: string }) {
           .filter((row) => row.jobApplicationId === existingJob.id)
           .sort((a, b) => b.version - a.version)[0]
       : undefined
-    setData(
-      latest
-        ? structuredClone(latest.data)
-        : tailoredFromMaster(master, catalog),
-    )
+    setData(latest ? structuredClone(latest.data) : tailoredFromMaster(master))
   }
 
   function goNext() {
@@ -233,80 +293,104 @@ export function NewJobWizard({ jobId }: { jobId?: string }) {
     }
   }
 
-  function upsertJob(): string | undefined {
-    const store = useAppStore.getState()
-    if (existingJob) {
-      const company = companyName.trim()
-        ? store.createCompany(companyName.trim())
-        : undefined
-      store.updateJob(existingJob.id, {
-        ...detailsPatch(),
-        ...(company ? { companyId: company.id } : {}),
+  async function saveJob(): Promise<JobDetail> {
+    if (!detailsValid) throw new Error('Add a company and position first')
+    const mutationId = crypto.randomUUID()
+    if (savedJobId) {
+      const detail = await updateJob.mutateAsync({
+        id: savedJobId,
+        input: {
+          ...detailsPatch(),
+          id: savedJobId,
+          companyName: companyName.trim(),
+          position: position.trim(),
+          skills,
+          expectedVersion: savedJobVersion,
+          mutationId,
+        },
       })
-      store.setJobSkills(existingJob.id, skills)
-      return existingJob.id
+      setSavedJobVersion(detail.job.version)
+      return detail
     }
-    const input: CreateJobInput = {
+    const detail = await createJob.mutateAsync({
       ...detailsPatch(),
+      id: newJobId,
       companyName: companyName.trim(),
       position: position.trim(),
       skills,
-    }
-    return store.createJob(input).id
+    })
+    setSavedJobId(detail.job.id)
+    setSavedJobVersion(detail.job.version)
+    return detail
+  }
+
+  async function saveVersion(jobId: string) {
+    if (!data) return
+    const result = await saveTailored.mutateAsync({
+      id: createId(),
+      seriesId,
+      jobApplicationId: jobId,
+      expectedVersion: seriesVersion,
+      data,
+      fileName: fileName.trim(),
+      mutationId: crypto.randomUUID(),
+    })
+    setSeriesId(result.series.id)
+    setSeriesVersion(result.series.currentVersion)
+    setDirty(false)
   }
 
   async function downloadAndMarkApplied() {
     if (!data || !fileName.trim()) return
     setGenerating(true)
     try {
+      const detail = await saveJob()
+      if (dirty || !seriesId) {
+        await saveVersion(detail.job.id)
+      }
       const { downloadResumePdf } = await import('@/lib/pdf/ats-document')
       await downloadResumePdf(data, fileName.trim())
-    } catch {
-      toast.error('Could not generate the PDF. Try again.')
+      if (detail.job.status !== 'applied') {
+        await changeStatus.mutateAsync({
+          id: detail.job.id,
+          status: 'applied',
+          note: 'Applied with tailored resume.',
+          expectedVersion: detail.job.version,
+          mutationId: crypto.randomUUID(),
+        })
+      }
+      toast('Resume downloaded. Application marked applied.')
+      router.push(`/jobs/${detail.job.id}`)
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : 'Could not save or generate the PDF. Try again.',
+      )
+    } finally {
       setGenerating(false)
-      return
     }
-
-    const targetId = upsertJob()
-    setGenerating(false)
-    if (!targetId) return
-
-    const store = useAppStore.getState()
-    const job = store.jobs.find((row) => row.id === targetId)
-    const willApply = job?.status !== 'applied'
-    if (dirty) {
-      store.saveTailored({
-        jobApplicationId: targetId,
-        data,
-        fileName: fileName.trim(),
-        markApplied: willApply,
-      })
-    } else if (willApply) {
-      store.changeStatus(targetId, 'applied', 'Applied with tailored resume.')
-    }
-    setDirty(false)
-
-    toast(
-      willApply
-        ? 'Resume downloaded. Application marked applied.'
-        : 'Resume downloaded.',
-    )
-    router.push(`/jobs/${targetId}`)
   }
 
-  function saveAsDraft() {
-    const targetId = upsertJob()
-    if (!targetId) return
-    if (dirty && data) {
-      useAppStore.getState().saveTailored({
-        jobApplicationId: targetId,
-        data,
-        fileName: fileName.trim(),
-      })
-      setDirty(false)
+  async function saveAsDraft() {
+    if (!detailsValid) return
+    setGenerating(true)
+    try {
+      const detail = await saveJob()
+      if (data && (dirty || !seriesId)) {
+        await saveVersion(detail.job.id)
+      }
+      toast('Draft saved. Not marked as applied.')
+      router.push(`/jobs/${detail.job.id}`)
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : 'Could not save the draft. Try again.',
+      )
+    } finally {
+      setGenerating(false)
     }
-    toast('Draft saved. Not marked as applied.')
-    router.push(`/jobs/${targetId}`)
   }
 
   return (
@@ -557,14 +641,10 @@ export function NewJobWizard({ jobId }: { jobId?: string }) {
               </ul>
               <div className="mt-3 max-w-xs">
                 <Combobox
-                  options={catalog
-                    .filter(
-                      (skill) =>
-                        !skills.some((row) =>
-                          skillsMatch(row.name, skill.name),
-                        ),
-                    )
-                    .map((skill) => ({ value: skill.name, label: skill.name }))}
+                  options={SKILL_SUGGESTIONS.filter(
+                    (name) =>
+                      !skills.some((row) => skillsMatch(row.name, name)),
+                  ).map((name) => ({ value: name, label: name }))}
                   onSelect={addSkill}
                   onCreate={addSkill}
                   placeholder="Add a skill"
@@ -587,6 +667,7 @@ export function NewJobWizard({ jobId }: { jobId?: string }) {
                 onChange={handleDataChange}
                 jd={jobDescription}
                 jobSkills={skills}
+                master={master}
               />
             ) : null}
           </div>
@@ -605,15 +686,15 @@ export function NewJobWizard({ jobId }: { jobId?: string }) {
                 <Button
                   type="button"
                   variant="outline"
-                  disabled={!detailsValid}
-                  onClick={saveAsDraft}
+                  disabled={!detailsValid || generating}
+                  onClick={() => void saveAsDraft()}
                 >
                   Save
                 </Button>
                 <Button
                   type="button"
                   disabled={generating || !fileName.trim() || !data}
-                  onClick={downloadAndMarkApplied}
+                  onClick={() => void downloadAndMarkApplied()}
                 >
                   <Download className="size-4" />
                   {generating ? 'Generating…' : 'Download and mark applied'}
@@ -649,7 +730,7 @@ export function NewJobWizard({ jobId }: { jobId?: string }) {
             <Button
               type="button"
               variant="outline"
-              onClick={saveAsDraft}
+              onClick={() => void saveAsDraft()}
               disabled={!detailsValid}
             >
               Save as draft

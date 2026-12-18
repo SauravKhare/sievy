@@ -20,7 +20,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { DEFAULT_HEADER_FIELDS } from '@/lib/constants'
-import { useAppStore } from '@/lib/data/store'
+import { SKILL_SUGGESTIONS } from '@/lib/skills-catalog'
 import { skillsMatch } from '@/lib/skills'
 import {
   computeGaps,
@@ -39,6 +39,7 @@ import type {
   TailoredProject,
   TailoredResumeData,
   TailoredSkill,
+  MasterResumeData,
 } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
@@ -211,16 +212,16 @@ export function TailoringEditor({
   onChange,
   jd,
   jobSkills,
+  master,
   className,
 }: {
   data: TailoredResumeData
   onChange: (data: TailoredResumeData) => void
   jd?: string
   jobSkills: EditorJobSkill[]
+  master: MasterResumeData
   className?: string
 }) {
-  const master = useAppStore((state) => state.master)
-  const catalog = useAppStore((state) => state.skills)
   const [pane, setPane] = useState<Pane>('resume')
 
   const gaps = useMemo(() => computeGaps(data, jobSkills), [data, jobSkills])
@@ -252,10 +253,7 @@ export function TailoringEditor({
 
   function addSkill(name: string, category?: string) {
     if (data.skills.some((s) => skillsMatch(s.name, name))) return
-    const fromMaster = master.skills.find((row) => {
-      const catalogSkill = catalog.find((s) => s.id === row.skillId)
-      return catalogSkill && skillsMatch(catalogSkill.name, name)
-    })
+    const fromMaster = master.skills.find((row) => skillsMatch(row.name, name))
     onChange({
       ...data,
       skills: [
@@ -281,11 +279,9 @@ export function TailoringEditor({
     category: skill.category,
   }))
 
-  const libraryOptions = catalog
-    .filter(
-      (skill) => !data.skills.some((row) => skillsMatch(row.name, skill.name)),
-    )
-    .map((skill) => ({ value: skill.name, label: skill.name }))
+  const libraryOptions = SKILL_SUGGESTIONS.filter(
+    (name) => !data.skills.some((row) => skillsMatch(row.name, name)),
+  ).map((name) => ({ value: name, label: name }))
 
   function renderEditable(key: ResumeSectionKey) {
     switch (key) {

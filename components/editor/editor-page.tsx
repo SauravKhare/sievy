@@ -7,6 +7,7 @@ import { ArrowLeft, ChevronDown, Download, FileText } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { EmptyState } from '@/components/app/empty-state'
+import { Field } from '@/components/app/field'
 import { TailoringEditor } from '@/components/editor/tailoring-editor'
 import { Button, buttonVariants } from '@/components/ui/button'
 import {
@@ -24,37 +25,57 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { Field } from '@/components/app/field'
 import { Input } from '@/components/ui/input'
-import { useAppStore } from '@/lib/data/store'
+import { useJobDetail, useSaveTailored } from '@/lib/client/hooks'
+import { createId } from '@/lib/id'
+import { formatDate } from '@/lib/format'
 import { hasMaster, tailoredFromMaster } from '@/lib/tailoring'
-import type { TailoredResumeData } from '@/lib/types'
+import type {
+  JobDetail,
+  MasterResumeSnapshot,
+  TailoredResume,
+  TailoredResumeData,
+  TailoredSeriesDetail,
+} from '@/lib/types'
 import { cn } from '@/lib/utils'
 
-export function EditorPage({ jobId }: { jobId?: string }) {
+export function EditorPage({
+  initialMaster,
+  initialJob,
+  initialSeries,
+}: {
+  initialMaster: MasterResumeSnapshot
+  initialJob?: JobDetail
+  initialSeries?: TailoredSeriesDetail
+}) {
   const router = useRouter()
-  const standalone = jobId === undefined
-  const job = useAppStore((state) =>
-    jobId ? state.jobs.find((row) => row.id === jobId) : undefined,
-  )
-  const company = useAppStore((state) =>
-    job ? state.companies.find((row) => row.id === job.companyId) : undefined,
-  )
-  const tailored = useAppStore((state) => state.tailored)
-  const master = useAppStore((state) => state.master)
-  const catalog = useAppStore((state) => state.skills)
-  const jobSkills = useAppStore((state) => state.jobSkills)
+  const master = initialMaster.data
+  const jobId = initialJob?.job.id
+  const standalone = !jobId
+  const jobQuery = useJobDetail(jobId ?? '', initialJob, Boolean(jobId))
+  const job = jobQuery.data?.job
+  const company = jobQuery.data?.company
+  const saveTailored = useSaveTailored()
 
-  const versions = tailored
-    .filter((row) => row.jobApplicationId === jobId)
-    .sort((a, b) => b.version - a.version)
-  const latest = versions[0]
-
+  const initialVersions = initialSeries?.versions ?? []
+  const [seriesId, setSeriesId] = useState<string | undefined>(
+    initialSeries?.series.id,
+  )
+  const [seriesName, setSeriesName] = useState(
+    initialSeries?.series.name ??
+      `Resume · ${formatDate(new Date().toISOString())}`,
+  )
+  const [versions, setVersions] = useState<TailoredResume[]>(initialVersions)
+  const latest = initialVersions[0]
+  const [currentVersion, setCurrentVersion] = useState(
+    initialSeries?.series.currentVersion ?? 0,
+  )
   const [data, setData] = useState<TailoredResumeData>(() =>
-    latest ? structuredClone(latest.data) : tailoredFromMaster(master, catalog),
+    latest ? structuredClone(latest.data) : tailoredFromMaster(master),
   )
   const [version, setVersion] = useState(latest?.version ?? 0)
   const [dirty, setDirty] = useState(false)
+  const [saving, setSaving] = useState(false)
   const [dialogOpen, setDialogOpen] = useState(false)
   const [pendingHref, setPendingHref] = useState<string | null>(null)
   const [generating, setGenerating] = useState(false)
@@ -66,14 +87,14 @@ export function EditorPage({ jobId }: { jobId?: string }) {
   })
 
   useEffect(() => {
-    if (!dirty) return
+    if (!dirty && !saving) return
     const warn = (event: BeforeUnloadEvent) => {
       event.preventDefault()
       event.returnValue = ''
     }
     window.addEventListener('beforeunload', warn)
     return () => window.removeEventListener('beforeunload', warn)
-  }, [dirty])
+  }, [dirty, saving])
 
   useEffect(() => {
     if (!dirty) return
@@ -136,14 +157,10 @@ export function EditorPage({ jobId }: { jobId?: string }) {
   }
 
   const editorSkills = jobId
-    ? jobSkills
-        .filter((row) => row.jobApplicationId === jobId)
-        .map((row) => ({
-          name:
-            catalog.find((skill) => skill.id === row.skillId)?.name ??
-            'Unknown',
-          required: row.required,
-        }))
+    ? (jobQuery.data?.skills ?? []).map((row) => ({
+        name: row.name,
+        required: row.required,
+      }))
     : []
 
   function update(next: TailoredResumeData) {
@@ -158,28 +175,56 @@ export function EditorPage({ jobId }: { jobId?: string }) {
     setVersion(target.version)
     setFileName(target.fileName ?? fileName)
     setDirty(false)
-    toast(`Loaded v${target.version}.`)
+    toast(`Loaded v${target.version}. Use Save to create a new version.`)
   }
 
-  function save() {
-    if (!dirty && version > 0) return
-    const saved = useAppStore.getState().saveTailored({
-      jobApplicationId: jobId,
-      data,
-      fileName,
-    })
-    setVersion(saved.version)
-    setDirty(false)
-    toast(`Saved as v${saved.version}.`)
+  async function save(): Promise<TailoredResumeData | null> {
+    if (!dirty && version > 0) return data
+    if (saving) return null
+    setSaving(true)
+    try {
+      const result = await saveTailored.mutateAsync({
+        id: createId(),
+        seriesId,
+        jobApplicationId: jobId,
+        expectedVersion: currentVersion,
+        data,
+        fileName,
+        name: seriesName,
+        mutationId: crypto.randomUUID(),
+      })
+      setSeriesId(result.series.id)
+      setSeriesName(result.series.name)
+      setVersions(result.versions)
+      setCurrentVersion(result.series.currentVersion)
+      setVersion(result.version.version)
+      setData(result.version.data)
+      setDirty(false)
+      if (!jobId) {
+        router.replace(`/editor/resume/${result.series.id}`)
+      }
+      toast(`Saved as v${result.version.version}.`)
+      return result.version.data
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : 'Could not save this version. Your changes are still here.',
+      )
+      return null
+    } finally {
+      setSaving(false)
+    }
   }
 
   async function download() {
-    if (dirty) save()
     setDialogOpen(false)
     setGenerating(true)
     try {
+      const saved = await save()
+      if (!saved) return
       const { downloadResumePdf } = await import('@/lib/pdf/ats-document')
-      await downloadResumePdf(data, fileName)
+      await downloadResumePdf(saved, fileName)
       toast('PDF downloaded.')
     } catch {
       toast.error('Could not generate the PDF. Try again.')
@@ -189,14 +234,14 @@ export function EditorPage({ jobId }: { jobId?: string }) {
   }
 
   const contextLabel = standalone
-    ? 'New resume'
+    ? seriesName
     : `${company?.name ?? 'Application'} — ${job?.position ?? ''}`
 
   return (
     <div className="space-y-7">
       <div className="bg-glass border-line shadow-card sticky top-20 z-20 flex flex-wrap items-center gap-3 rounded-xl border px-4 py-2.5 backdrop-blur-md">
         <Link
-          href={standalone ? '/dashboard' : `/jobs/${jobId}`}
+          href={standalone ? '/resumes' : `/jobs/${jobId}`}
           className="text-muted-foreground hover:text-foreground focus-visible:ring-ring flex items-center gap-1.5 rounded-md text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none"
         >
           <ArrowLeft className="size-4" /> Back
@@ -237,9 +282,11 @@ export function EditorPage({ jobId }: { jobId?: string }) {
         <span className="text-muted-foreground hidden text-sm sm:inline">
           {dirty
             ? 'Unsaved changes'
-            : version > 0
-              ? `Saved v${version}`
-              : 'Not saved yet'}
+            : saving
+              ? 'Saving…'
+              : version > 0
+                ? `Saved v${version}`
+                : 'Not saved yet'}
         </span>
 
         <div className="ml-auto flex items-center gap-2">
@@ -247,15 +294,16 @@ export function EditorPage({ jobId }: { jobId?: string }) {
             type="button"
             variant="outline"
             className="hidden lg:inline-flex"
-            onClick={save}
+            onClick={() => void save()}
+            disabled={saving}
           >
-            Save
+            {saving ? 'Saving…' : 'Save'}
           </Button>
           <Button
             type="button"
             className="hidden lg:inline-flex"
             onClick={() => setDialogOpen(true)}
-            disabled={generating}
+            disabled={generating || saving}
           >
             <Download className="size-4" /> Download
           </Button>
@@ -267,6 +315,7 @@ export function EditorPage({ jobId }: { jobId?: string }) {
         onChange={update}
         jd={job?.jobDescription}
         jobSkills={editorSkills}
+        master={master}
       />
 
       <div className="bg-glass-strong border-line shadow-lift sticky bottom-4 z-20 flex items-center gap-2.5 rounded-xl border p-2.5 backdrop-blur-md lg:hidden">
@@ -274,15 +323,16 @@ export function EditorPage({ jobId }: { jobId?: string }) {
           type="button"
           variant="outline"
           className="flex-1"
-          onClick={save}
+          onClick={() => void save()}
+          disabled={saving}
         >
-          Save
+          {saving ? 'Saving…' : 'Save'}
         </Button>
         <Button
           type="button"
           className="flex-1"
           onClick={() => setDialogOpen(true)}
-          disabled={generating}
+          disabled={generating || saving}
         >
           <Download className="size-4" /> Download
         </Button>
@@ -298,7 +348,7 @@ export function EditorPage({ jobId }: { jobId?: string }) {
           <DialogHeader>
             <DialogTitle>Discard unsaved changes?</DialogTitle>
             <DialogDescription>
-              This resume has changes that aren&apos;t saved as a version yet.
+              This resume has changes that are not saved as a version yet.
               Leaving now discards them.
             </DialogDescription>
           </DialogHeader>
@@ -330,7 +380,7 @@ export function EditorPage({ jobId }: { jobId?: string }) {
           <DialogHeader>
             <DialogTitle>Download resume</DialogTitle>
             <DialogDescription>
-              Saves your changes as a version, then downloads the PDF.
+              Saves your changes as a new version, then downloads the PDF.
               {standalone
                 ? ' This resume is not attached to an application.'
                 : ''}
@@ -350,7 +400,7 @@ export function EditorPage({ jobId }: { jobId?: string }) {
             >
               Cancel
             </Button>
-            <Button type="button" onClick={download}>
+            <Button type="button" onClick={() => void download()}>
               <Download className="size-4" /> Download
             </Button>
           </DialogFooter>

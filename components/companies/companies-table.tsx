@@ -16,12 +16,18 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { useAppStore } from '@/lib/data/store'
+import { useJobsData } from '@/lib/client/hooks'
+import type { Company, JobApplication } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
-export function CompaniesTable() {
-  const companies = useAppStore((state) => state.companies)
-  const jobs = useAppStore((state) => state.jobs)
+export function CompaniesTable({
+  initial,
+}: {
+  initial: { companies: Company[]; jobs: JobApplication[] }
+}) {
+  const query = useJobsData(initial)
+  const companies = query.data?.companies ?? initial.companies
+  const jobs = query.data?.jobs ?? initial.jobs
 
   const sorted = [...companies].sort((a, b) => a.name.localeCompare(b.name))
 

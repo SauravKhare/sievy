@@ -1,8 +1,7 @@
 import { AppShell } from '@/components/app/app-shell'
 import { SessionProvider } from '@/components/auth/session-provider'
-import { StoreGate } from '@/components/store-gate'
-import { StoreHydration } from '@/components/store-hydration'
 import { requireServerSession } from '@/lib/auth/server'
+import { QueryProvider } from '@/lib/client/query-provider'
 
 export default async function AppLayout({
   children,
@@ -19,10 +18,9 @@ export default async function AppLayout({
 
   return (
     <SessionProvider user={user}>
-      <StoreHydration userId={user.id} />
-      <AppShell>
-        <StoreGate userId={user.id}>{children}</StoreGate>
-      </AppShell>
+      <QueryProvider key={user.id}>
+        <AppShell>{children}</AppShell>
+      </QueryProvider>
     </SessionProvider>
   )
 }

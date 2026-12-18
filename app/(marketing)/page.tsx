@@ -7,7 +7,10 @@ import {
   HeroPreview,
   type HeroResumeVariant,
 } from '@/components/marketing/hero-preview'
-import { buildTailoredData, tailoredResumes } from '@/lib/data/fixtures'
+import {
+  buildTailoredData,
+  tailoredResumes,
+} from '@/lib/marketing/sample-resume'
 
 const DESCRIPTION =
   'Write your experience once, shape a focused resume for every role, download an ATS-readable PDF, and keep every application in view.'
@@ -366,11 +369,11 @@ export default function LandingPage() {
             <p className="landing-track-lede">
               Sievy moves the role to applied the moment you download your PDF,
               then keeps the rest in one place. Status changes, interviews,
-              contacts, attachments, and follow-up dates stay with the job.
+              contacts, and follow-up dates stay with the job.
             </p>
             <ul className="landing-track-points">
               <li>A status timeline that keeps every change and note.</li>
-              <li>Interviews, contacts, and attachments for each role.</li>
+              <li>Interviews and contacts for each role.</li>
               <li>Follow-up dates, so nothing waits on memory.</li>
             </ul>
           </div>

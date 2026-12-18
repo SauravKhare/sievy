@@ -24,8 +24,6 @@ export type JobSkillSource = 'manual'
 
 export type InterviewType = 'phone' | 'technical' | 'onsite' | 'virtual'
 
-export type AttachmentType = 'resume' | 'cover_letter' | 'jd'
-
 export type ResumeSectionKey =
   | 'summary'
   | 'contact'
@@ -123,16 +121,11 @@ export interface Resume {
   updatedAt: string
 }
 
-export interface Skill {
-  id: ID
-  name: string
-  normalized: string
-}
-
 export interface ResumeSkill {
   id: ID
   resumeId: ID
-  skillId: ID
+  name: string
+  normalized: string
   category?: string
   level?: SkillLevel
   sortOrder: number
@@ -141,7 +134,8 @@ export interface ResumeSkill {
 export interface JobSkill {
   id: ID
   jobApplicationId: ID
-  skillId: ID
+  name: string
+  normalized: string
   required: boolean
   source: JobSkillSource
 }
@@ -184,7 +178,7 @@ export interface JobApplication {
   statusChangedAt?: string
   nextFollowUpDate?: string
   notes?: string
-  tailoredResumeId?: ID
+  version: number
   createdAt: string
   updatedAt: string
 }
@@ -215,14 +209,6 @@ export interface ContactPerson {
   email?: string
   phone?: string
   notes?: string
-}
-
-export interface JobAttachment {
-  id: ID
-  jobApplicationId: ID
-  type: AttachmentType
-  pdfKey?: string
-  fileName: string
 }
 
 /**
@@ -312,12 +298,23 @@ export interface TailoredSkill {
 export interface TailoredResume {
   id: ID
   userId: ID
+  tailoredResumeId: ID
   resumeId: ID
   jobApplicationId?: ID
   version: number
   data: TailoredResumeData
-  pdfKey?: string
   fileName?: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface TailoredResumeSeries {
+  id: ID
+  userId: ID
+  masterResumeId: ID
+  jobApplicationId?: ID
+  name: string
+  currentVersion: number
   createdAt: string
   updatedAt: string
 }
@@ -345,3 +342,98 @@ export interface MasterResumeData {
 /** Master collections that can hold half-finished, prunable rows. */
 export type PrunableMasterSection =
   'experience' | 'education' | 'projects' | 'certifications' | 'languages'
+
+export interface MasterResumeSnapshot {
+  data: MasterResumeData
+  version: number
+}
+
+export type JobSkillView = JobSkill
+
+export interface JobDetail {
+  job: JobApplication
+  company?: Company
+  history: ApplicationStatusHistory[]
+  interviews: Interview[]
+  contacts: ContactPerson[]
+  skills: JobSkillView[]
+  tailored: TailoredResume[]
+}
+
+export interface CreateJobInput {
+  id?: ID
+  companyName: string
+  position: string
+  jobDescription?: string
+  jobUrl?: string
+  location?: string
+  workMode?: WorkMode
+  employmentType?: EmploymentType
+  salaryMin?: number
+  salaryMax?: number
+  salaryCurrency?: string
+  salaryPeriod?: SalaryPeriod
+  expectedSalary?: number
+  equity?: string
+  bonus?: string
+  benefits?: string
+  source?: string
+  appliedDate?: string
+  nextFollowUpDate?: string
+  notes?: string
+  status?: ApplicationStatus
+  skills?: { name: string; required: boolean }[]
+}
+
+export type UpdateJobInput = Partial<
+  Omit<CreateJobInput, 'nextFollowUpDate'>
+> & {
+  id: string
+  expectedVersion: number
+  mutationId: string
+  nextFollowUpDate?: string | null
+}
+
+export interface SaveTailoredInput {
+  id?: ID
+  seriesId?: ID
+  jobApplicationId?: ID
+  expectedVersion?: number
+  data: TailoredResumeData
+  fileName?: string
+  name?: string
+  mutationId: string
+}
+
+export interface SaveMasterInput {
+  data: MasterResumeData
+  expectedVersion: number
+  mutationId: string
+}
+
+export interface SaveMasterResult {
+  data: MasterResumeData
+  version: number
+}
+
+export interface StandaloneTailoredSummary extends TailoredResumeSeries {
+  latestVersion?: TailoredResume
+}
+
+export interface DashboardData {
+  counts: Record<ApplicationStatus, number>
+  total: number
+  followUps: JobApplication[]
+  recent: JobApplication[]
+  companies: Company[]
+  jobs: JobApplication[]
+}
+
+export interface TailoredSeriesDetail {
+  series: TailoredResumeSeries
+  versions: TailoredResume[]
+}
+
+export interface TailoredSaveResult extends TailoredSeriesDetail {
+  version: TailoredResume
+}

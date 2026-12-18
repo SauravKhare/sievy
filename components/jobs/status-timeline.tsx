@@ -12,7 +12,7 @@ import { StatusPill } from '@/components/app/status-pill'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { STATUS_DOT_CLASS, STATUS_LABELS, STATUS_ORDER } from '@/lib/constants'
-import { useAppStore } from '@/lib/data/store'
+import { useChangeJobStatus, useJobDetail } from '@/lib/client/hooks'
 import { formatDateTime } from '@/lib/format'
 import type { ApplicationStatus } from '@/lib/types'
 import { cn } from '@/lib/utils'
@@ -23,8 +23,10 @@ const STATUS_OPTIONS = STATUS_ORDER.map((status) => ({
 }))
 
 export function StatusTimeline({ jobId }: { jobId: string }) {
-  const history = useAppStore((state) => state.statusHistory)
-  const job = useAppStore((state) => state.jobs.find((row) => row.id === jobId))
+  const detail = useJobDetail(jobId)
+  const job = detail.data?.job
+  const history = detail.data?.history ?? []
+  const changeStatus = useChangeJobStatus()
 
   const [open, setOpen] = useState(false)
   const [status, setStatus] = useState<ApplicationStatus>('applied')
@@ -42,9 +44,23 @@ export function StatusTimeline({ jobId }: { jobId: string }) {
 
   function submit() {
     if (!job || note.trim().length === 0) return
-    useAppStore.getState().changeStatus(job.id, status, note.trim())
-    toast('Status updated.')
-    setOpen(false)
+    void changeStatus
+      .mutateAsync({
+        id: job.id,
+        status,
+        note: note.trim(),
+        expectedVersion: job.version,
+        mutationId: crypto.randomUUID(),
+      })
+      .then(() => {
+        toast('Status updated.')
+        setOpen(false)
+      })
+      .catch((error) => {
+        toast.error(
+          error instanceof Error ? error.message : 'Could not update status.',
+        )
+      })
   }
 
   return (

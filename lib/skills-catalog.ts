@@ -1,0 +1,22 @@
+/** Suggestions offered in skill pickers. They are not persisted records. */
+export const SKILL_SUGGESTIONS = [
+  'TypeScript',
+  'JavaScript',
+  'React',
+  'Next.js',
+  'Node.js',
+  'PostgreSQL',
+  'GraphQL',
+  'AWS',
+  'Docker',
+  'Kubernetes',
+  'Terraform',
+  'CI/CD',
+  'Testing',
+  'System Design',
+  'Go',
+  'Python',
+  'Redis',
+  'Kafka',
+  'Microservices',
+] as const

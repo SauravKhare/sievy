@@ -10,7 +10,6 @@ import { PageHeading } from '@/components/app/page-heading'
 import { ResumeStage } from '@/components/app/resume-stage'
 import { Section } from '@/components/app/section'
 import { StatusPill } from '@/components/app/status-pill'
-import { AttachmentsPanel } from '@/components/jobs/attachments-panel'
 import { ContactsPanel } from '@/components/jobs/contacts-panel'
 import { InterviewsPanel } from '@/components/jobs/interviews-panel'
 import { StatusTimeline } from '@/components/jobs/status-timeline'
@@ -18,7 +17,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { EMPLOYMENT_TYPE_LABELS, WORK_MODE_LABELS } from '@/lib/constants'
-import { useAppStore } from '@/lib/data/store'
+import { useJobDetail } from '@/lib/client/hooks'
 import {
   effectiveAppliedDate,
   formatDate,
@@ -26,12 +25,20 @@ import {
   normalizeJobUrl,
   safeJobHref,
 } from '@/lib/format'
+import type { JobDetail as JobDetailData } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
-export function JobDetail({ jobId }: { jobId: string }) {
-  const job = useAppStore((state) => state.jobs.find((row) => row.id === jobId))
-  const companies = useAppStore((state) => state.companies)
-  const tailored = useAppStore((state) => state.tailored)
+export function JobDetail({
+  jobId,
+  initial,
+}: {
+  jobId: string
+  initial?: JobDetailData
+}) {
+  const detail = useJobDetail(jobId, initial)
+  const job = detail.data?.job
+  const company = detail.data?.company
+  const tailored = detail.data?.tailored ?? []
   const [downloading, setDownloading] = useState(false)
 
   if (!job) {
@@ -52,7 +59,6 @@ export function JobDetail({ jobId }: { jobId: string }) {
     )
   }
 
-  const company = companies.find((row) => row.id === job.companyId)
   const jobHref = safeJobHref(job.jobUrl)
   const jobUrlLabel = normalizeJobUrl(job.jobUrl)
   const appliedOn = effectiveAppliedDate(job)
@@ -123,7 +129,6 @@ export function JobDetail({ jobId }: { jobId: string }) {
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="interviews">Interviews</TabsTrigger>
             <TabsTrigger value="contacts">Contacts</TabsTrigger>
-            <TabsTrigger value="attachments">Attachments</TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview">
@@ -204,10 +209,6 @@ export function JobDetail({ jobId }: { jobId: string }) {
 
           <TabsContent value="contacts">
             <ContactsPanel jobId={job.id} />
-          </TabsContent>
-
-          <TabsContent value="attachments">
-            <AttachmentsPanel jobId={job.id} />
           </TabsContent>
         </Tabs>
       </div>

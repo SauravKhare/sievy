@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import {
   Building2,
   BriefcaseBusiness,
+  FileStack,
   FileText,
   LayoutDashboard,
   ListChecks,
@@ -22,18 +23,15 @@ import {
   CommandList,
   CommandSeparator,
 } from '@/components/ui/command'
-import { useSessionUser } from '@/components/auth/session-provider'
-import { useAppStore } from '@/lib/data/store'
+import { useJobsData } from '@/lib/client/hooks'
 
 export function CommandPalette() {
   const router = useRouter()
-  const user = useSessionUser()
   const [open, setOpen] = useState(false)
-  const storeReady = useAppStore(
-    (state) => state.hydrated && state.activeUserId === user.id,
-  )
-  const jobs = useAppStore((state) => state.jobs)
-  const companies = useAppStore((state) => state.companies)
+  const jobsQuery = useJobsData()
+  const jobs = jobsQuery.data?.jobs ?? []
+  const companies = jobsQuery.data?.companies ?? []
+  const storeReady = !jobsQuery.isPending
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -141,6 +139,9 @@ export function CommandPalette() {
             </CommandItem>
             <CommandItem onSelect={() => run('/resume')}>
               <FileText aria-hidden="true" /> Master resume
+            </CommandItem>
+            <CommandItem onSelect={() => run('/resumes')}>
+              <FileStack aria-hidden="true" /> Tailored resumes
             </CommandItem>
             <CommandItem onSelect={() => run('/companies')}>
               <ListChecks aria-hidden="true" /> Companies

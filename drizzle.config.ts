@@ -5,11 +5,13 @@ import { defineConfig } from 'drizzle-kit'
 config({ path: '.env.local', quiet: true })
 
 const databaseUrl =
-  process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL
+  process.env.MIGRATION_DATABASE_URL ||
+  process.env.DATABASE_URL_UNPOOLED ||
+  process.env.DATABASE_URL
 
 if (!databaseUrl) {
   throw new Error(
-    'DATABASE_URL is required to generate or apply Drizzle migrations',
+    'MIGRATION_DATABASE_URL, DATABASE_URL_UNPOOLED, or DATABASE_URL is required to generate or apply Drizzle migrations',
   )
 }
 

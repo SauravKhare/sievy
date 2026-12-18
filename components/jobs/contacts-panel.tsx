@@ -10,12 +10,19 @@ import { FormDialog } from '@/components/app/form-dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { useAppStore } from '@/lib/data/store'
+import {
+  useDeleteContact,
+  useJobDetail,
+  useSaveContact,
+} from '@/lib/client/hooks'
 import { createId } from '@/lib/id'
 import type { ContactPerson } from '@/lib/types'
 
 export function ContactsPanel({ jobId }: { jobId: string }) {
-  const contacts = useAppStore((state) => state.contacts)
+  const detail = useJobDetail(jobId)
+  const contacts = detail.data?.contacts ?? []
+  const saveContact = useSaveContact()
+  const deleteContact = useDeleteContact()
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState<ContactPerson>(() => emptyContact(jobId))
 
@@ -28,8 +35,13 @@ export function ContactsPanel({ jobId }: { jobId: string }) {
 
   function save() {
     if (draft.name.trim().length === 0) return
-    useAppStore.getState().upsertContact({ ...draft, name: draft.name.trim() })
-    setOpen(false)
+    void saveContact
+      .mutateAsync({
+        id: jobId,
+        input: { ...draft, name: draft.name.trim() },
+      })
+      .then(() => setOpen(false))
+      .catch(() => undefined)
   }
 
   return (
@@ -72,7 +84,9 @@ export function ContactsPanel({ jobId }: { jobId: string }) {
                 variant="ghost"
                 size="icon-sm"
                 aria-label={`Remove ${row.name}`}
-                onClick={() => useAppStore.getState().removeContact(row.id)}
+                onClick={() => {
+                  void deleteContact.mutateAsync({ id: row.id, jobId })
+                }}
               >
                 <Trash2 className="size-3.5" />
               </Button>
